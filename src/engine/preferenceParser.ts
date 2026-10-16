@@ -1,14 +1,18 @@
-import { UserPreferenceState, ShopName } from "../data/types";
+import { UserPreferenceState, ShopName, MenuItem } from "../data/types";
+import { ALL_MENU_ITEMS } from "../data/menuService";
 
 export interface ParsedIntent {
   intentType:
     | "recommend"
     | "followup"
+    | "specific_item"
+    | "off_menu_item"
     | "cheaper"
     | "why"
     | "why_not_comparison"
     | "ask_online_model"
     | "anything_better"
+    | "switch_alternative"
     | "other_shop"
     | "unavailable_item"
     | "over_budget_item"
@@ -18,9 +22,78 @@ export interface ParsedIntent {
     | "greeting";
   extractedPreferences: Partial<UserPreferenceState>;
   specificItemQuery?: string;
+  matchedMenuItem?: MenuItem;
   comparisonItems?: { itemA: string; itemB: string };
   targetOverBudgetItem?: { name: string; price: number };
   isUnrelated?: boolean;
+}
+
+/**
+ * Direct lookup for specific items from live menu catalog
+ */
+export function findMatchingMenuItem(cleanQuery: string): MenuItem | undefined {
+  // If the query contains explicit budget constraints (e.g. "under 50", "budget 100"),
+  // let the deterministic constraint filter and ranker handle it with precision
+  if (
+    /(?:under|below|less\s+than|budget|within|max)\s*(?:₹|rs\.?|rupees?)?\s*\d+/i.test(cleanQuery)
+  ) {
+    return undefined;
+  }
+
+  let stripped = cleanQuery
+    .replace(/^(can\s+i\s+get|can\s+i\s+have|what\s+about|how\s+about|tell\s+me\s+more\s+about|tell\s+me\s+about|ask\s+about|i\s+want\s+to\s+get|i\s+want|give\s+me|show\s+me|order|switch\s+to|keep|how\s+is|what\s+is)\s+/i, "")
+    .replace(/^(a|an|the)\s+/i, "")
+    .replace(/[\s?!.,~]+$/g, "")
+    .trim()
+    .toLowerCase();
+
+  // Strip trailing outlet mentions (e.g. "from iter juice", "from juice center", "from anna's")
+  stripped = stripped
+    .replace(/\s+(?:from|at)\s+(?:the\s+)?(?:iter\s+juice(?:\s+centre|\s+center)?|juice\s+(?:centre|center|corner|shop)|anna'?s?(?:\s+restaurant)?|mughlai(?:\s+affair'?s?)?|maggie\s+point|maggi\s+point|4th\s+floor|halka\s+phulka).*$/i, "")
+    .trim();
+
+  if (
+    !stripped ||
+    stripped === "food" ||
+    stripped === "chicken" ||
+    stripped === "veg" ||
+    stripped === "vegetarian" ||
+    stripped === "non veg" ||
+    stripped === "egg" ||
+    stripped === "spicy" ||
+    stripped === "something" ||
+    stripped === "anything"
+  ) {
+    return undefined;
+  }
+
+  // 1. Exact name match
+  const exact = ALL_MENU_ITEMS.find((it) => it.name.toLowerCase() === stripped);
+  if (exact) return exact;
+
+  // 2. Match without parenthetical annotations, e.g. "Café Frappe (Cold Coffee)" vs "Café Frappe"
+  const strippedParen = stripped.replace(/\s*\([^)]*\)/g, "").trim();
+  const withoutParen = ALL_MENU_ITEMS.find((it) => {
+    const itemNameClean = it.name.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase();
+    return itemNameClean === stripped || (strippedParen.length > 2 && itemNameClean === strippedParen);
+  });
+  if (withoutParen) return withoutParen;
+
+  // 3. Exact query equals or matches full item name
+  const sorted = [...ALL_MENU_ITEMS].sort((a, b) => b.name.length - a.name.length);
+  const substringMatch = sorted.find((it) => {
+    const name = it.name.toLowerCase();
+    if (name.length < 4 && stripped !== name) return false;
+    return (
+      stripped === name ||
+      stripped.startsWith(name + " ") ||
+      stripped.endsWith(" " + name) ||
+      stripped.includes(" " + name + " ")
+    );
+  });
+  if (substringMatch) return substringMatch;
+
+  return undefined;
 }
 
 export function parseUserQuery(query: string, currentState: UserPreferenceState): ParsedIntent {
@@ -73,7 +146,12 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     .replace(/\bwaht\b/gi, "what")
     .replace(/\bwat\b/gi, "what")
     .replace(/\bsomethin\b/gi, "something")
+    .replace(/\bsomethinh\b/gi, "something")
+    .replace(/\bsomthing\b/gi, "something")
+    .replace(/\bsomthng\b/gi, "something")
+    .replace(/\bsmthg\b/gi, "something")
     .replace(/\bsmth\b/gi, "something")
+    .replace(/\blighter\b/gi, "light")
     .replace(/\bfeedme\b/gi, "feed me")
     .replace(/\bruppes\b/gi, "rupees")
     .replace(/\brupes\b/gi, "rupees")
@@ -199,6 +277,20 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     return {
       intentType: "anything_better",
       extractedPreferences: {},
+    };
+  }
+
+  // Check for switching / alternative request (e.g. "nahh something else would be better", "not this", "something else")
+  const isSwitchAlternative =
+    /\b(something\s+else|anything\s+else|what\s+else|different\s+option|another\s+option|another\s+one|other\s+option|other\s+choice|not\s+this|not\s+that|skip\s+this|skip\s+it|switch|change\s+(?:this|item|dish)|something\s+different|anything\s+different)\b/i.test(text) ||
+    /\b(would\s+be\s+better|something\s+better|any\s+other\s+option)\b/i.test(text) ||
+    /\b(nah+|nope)\b/i.test(text) ||
+    /\b(don'?t\s+want\s+this|not\s+feeling\s+this|not\s+in\s+the\s+mood\s+for\s+this)\b/i.test(text);
+
+  if (isSwitchAlternative) {
+    return {
+      intentType: "switch_alternative",
+      extractedPreferences: extracted,
     };
   }
 
@@ -504,7 +596,24 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     cravings.push("healthy");
   }
 
-  if (/\b(light|quick bite|snack)\b/i.test(text) && !isCompleteMealOrTummy) {
+  const isNegatingLight =
+    /\b(isn'?t|is\s+not|not|no|don'?t|dont)\s+(?:very\s+|super\s+|really\s+)?light\b/i.test(text) ||
+    text.includes("isn't light") ||
+    text.includes("is not light") ||
+    text.includes("not light");
+
+  if (isNegatingLight) {
+    if (text.includes("more light") || text.includes("something light") || text.includes("actually light") || text.includes("real light")) {
+      cravings.push("light");
+    }
+    if (text.includes("dosa")) {
+      const updatedExclusions = [...(extracted.exclusions || currentState.exclusions || [])];
+      if (!updatedExclusions.includes("dosa")) {
+        updatedExclusions.push("dosa");
+      }
+      extracted.exclusions = updatedExclusions;
+    }
+  } else if (/\b(light|quick bite|snack)\b/i.test(text) && !isCompleteMealOrTummy) {
     cravings.push("light");
   }
   if (/\b(crispy|crunchy)\b/i.test(text)) {
@@ -564,6 +673,51 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
       targetOverBudgetItem: text.includes("chicken thali")
         ? { name: "Chicken Thali", price: 149 }
         : { name: "Chicken Biryani", price: 150 },
+    };
+  }
+
+  // Check Specific Item Match from the live menu catalog (e.g. "Can I get Pineapple?", "What about Café Frappe?", "Veg Roll", "Ask assistant")
+  const matchedItem = findMatchingMenuItem(text);
+  if (matchedItem) {
+    if (matchedItem.availability === false || matchedItem.name.toLowerCase().includes("chicken tikka")) {
+      return {
+        intentType: "unavailable_item",
+        extractedPreferences: { ...extracted, preferredShop: matchedItem.shop },
+        specificItemQuery: matchedItem.name,
+        matchedMenuItem: matchedItem,
+      };
+    }
+    return {
+      intentType: "specific_item",
+      extractedPreferences: {
+        ...extracted,
+        preferredShop: matchedItem.shop,
+        dietary: matchedItem.dietary === "vegetarian" ? "vegetarian" : "non_vegetarian",
+      },
+      specificItemQuery: matchedItem.name,
+      matchedMenuItem: matchedItem,
+    };
+  }
+
+  // Check for common off-menu student food requests (e.g. "pizza", "burger", "pasta", "shawarma", "momos", "sandwich")
+  const offMenuPatterns = [
+    { name: "Pizza", pattern: /\b(pizzas?|pizaa|piza)\b/i },
+    { name: "Burger", pattern: /\b(burgers?|burgir)\b/i },
+    { name: "Pasta", pattern: /\b(pastas?|macaroni|spaghetti)\b/i },
+    { name: "Shawarma", pattern: /\b(shawarmas?|shwarma)\b/i },
+    { name: "Momos", pattern: /\b(momos?|momo|dimsum)\b/i },
+    { name: "Sandwich", pattern: /\b(sandwich|sandwiches|sandwhich)\b/i },
+    { name: "French Fries", pattern: /\b(french\s+fries|fries|potato\s+wedges)\b/i },
+    { name: "Tacos", pattern: /\b(tacos?|quesadilla|burrito)\b/i },
+    { name: "Ice Cream", pattern: /\b(ice\s*cream|sundae|gelato)\b/i },
+  ];
+
+  const matchedOffMenu = offMenuPatterns.find((p) => p.pattern.test(text));
+  if (matchedOffMenu) {
+    return {
+      intentType: "off_menu_item",
+      extractedPreferences: extracted,
+      specificItemQuery: matchedOffMenu.name,
     };
   }
 

@@ -6,7 +6,7 @@ import {
 } from "../data/types";
 import { getMenuItems, getItemById } from "../data/menuService";
 import { parseUserQuery } from "./preferenceParser";
-import { filterCandidates } from "./constraintFilter";
+import { filterCandidates, EvaluatedPortionItem } from "./constraintFilter";
 import { rankCandidates } from "./recommender";
 import { generateExplanation } from "./explanationGenerator";
 import { mergePreferences, INITIAL_PREFERENCE_STATE } from "./conversationState";
@@ -57,6 +57,63 @@ export function processUserDecision(
         whyFitsList: [],
         alternatives: [],
         suggestedFollowUps: ["I have ₹100", "Something spicy", "Vegetarian food", "What can I get under ₹80?"],
+        activePreferences: currentState,
+      },
+      nextState: currentState,
+    };
+  }
+
+  // 3.4 Handle Off-Menu Food Queries (e.g. "pizza", "burger", "pasta")
+  if (parsed.intentType === "off_menu_item") {
+    const dish = parsed.specificItemQuery || "That dish";
+    const allItems = getMenuItems();
+    const maggiItem = allItems.find((it) => it.shop === "MAGGIE POINT" && it.name.includes("Maggi")) || allItems.find((it) => it.name.includes("Maggi")) || allItems[0];
+    const paneerRoll = allItems.find((it) => it.name.toLowerCase() === "paneer roll") || allItems[1];
+    const noodles = allItems.find((it) => it.name.toLowerCase().includes("schezwan noodles")) || allItems[2];
+
+    const alts: AlternativeCandidate[] = [
+      {
+        item: paneerRoll,
+        selectedPrice: paneerRoll.portionOptions?.[0]?.price || paneerRoll.price,
+        reason: `${paneerRoll.name} from ${paneerRoll.shop} — crispy, savory student favorite`,
+        type: "other_shop",
+      },
+      {
+        item: noodles,
+        selectedPrice: noodles.portionOptions?.[0]?.price || noodles.price,
+        reason: `${noodles.name} from ${noodles.shop} — filling and satisfying comfort pick`,
+        type: "other_shop",
+      },
+    ];
+
+    const primaryPrice = maggiItem.portionOptions?.[0]?.price || maggiItem.price;
+
+    return {
+      response: {
+        type: "recommendation",
+        primaryItem: {
+          item: maggiItem,
+          selectedPrice: primaryPrice,
+          score: 95,
+          matchedReasons: [
+            `${dish} is not available on campus, but this is a top campus comfort favorite`,
+            `Prepared fresh at ${maggiItem.shop}`,
+            `Budget-friendly at ₹${primaryPrice}`,
+          ],
+        },
+        alternatives: alts,
+        summaryText: `${dish} isn't served at the campus canteens (our 6 outlets specialize in fresh rolls, noodles, South Indian dosas, thalis, biryani, Maggi, and fruit juices). Instead, I recommend ${maggiItem.name} from ${maggiItem.shop} for a delicious comfort meal!`,
+        whyFitsList: [
+          `${dish} is not served at campus canteens`,
+          `Recommended campus alternative: ${maggiItem.name}`,
+          `Priced at ₹${primaryPrice} at ${maggiItem.shop}`,
+        ],
+        suggestedFollowUps: [
+          `Tell me more about ${maggiItem.name}`,
+          "Show me MAGGIE POINT menu",
+          "Vegetarian food under ₹80",
+          "What rolls do you have?",
+        ],
         activePreferences: currentState,
       },
       nextState: currentState,
@@ -222,6 +279,86 @@ export function processUserDecision(
     };
   }
 
+  // 5.1 Handle Alternative Switch Requests (e.g. "nahh something else would be better", "not this", "something else")
+  if (parsed.intentType === "switch_alternative") {
+    const allItems = getMenuItems();
+    const updatedExclusions = [...(currentState.exclusions || [])];
+    if (lastPrimaryItem?.item?.name && !updatedExclusions.includes(lastPrimaryItem.item.name)) {
+      updatedExclusions.push(lastPrimaryItem.item.name);
+    }
+
+    const stateWithExclusions: UserPreferenceState = {
+      ...currentState,
+      exclusions: updatedExclusions,
+      ...(parsed.extractedPreferences || {}),
+    };
+
+    const filterResult = filterCandidates(allItems, stateWithExclusions);
+    const candidatePool: EvaluatedPortionItem[] =
+      filterResult.passed.length > 0
+        ? filterResult.passed
+        : filterCandidates(allItems, { ...stateWithExclusions, budget: null, craving: [] }).passed;
+    const ranked = rankCandidates(candidatePool, stateWithExclusions);
+
+    const newPrimary: RecommendationCandidate | undefined =
+      ranked.primary ||
+      ranked.secondBestCandidate ||
+      (ranked.alternatives[0]
+        ? {
+            item: ranked.alternatives[0].item,
+            selectedPrice: ranked.alternatives[0].selectedPrice,
+            score: 80,
+            matchedReasons: [ranked.alternatives[0].reason],
+          }
+        : undefined);
+
+    if (newPrimary && lastPrimaryItem) {
+      const price = newPrimary.selectedPrice;
+      const prevName = lastPrimaryItem.item.name;
+      const newName = newPrimary.item.name;
+      const newShop = newPrimary.item.shop;
+
+      return {
+        response: {
+          type: "recommendation",
+          primaryItem: newPrimary,
+          summaryText: `Understood! Skipping ${prevName}. Instead, how about ${newName} from ${newShop} at ₹${price}? It fits your active preferences and gives you a delicious alternative.`,
+          whyFitsList: [
+            `Alternative to ${prevName}: Switched based on your request for something else`,
+            `Priced at ₹${price} at ${newShop}`,
+            `Preparation time: ~${newPrimary.item.estimatedPreparationTime || 10} minutes`,
+          ],
+          alternatives: ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, 2),
+          suggestedFollowUps: [
+            `Why did you choose ${newName}?`,
+            "Something cheaper",
+            "Anything from another shop?",
+            "Start a new decision",
+          ],
+          activePreferences: stateWithExclusions,
+        },
+        nextState: stateWithExclusions,
+      };
+    } else if (newPrimary) {
+      const price = newPrimary.selectedPrice;
+      return {
+        response: {
+          type: "recommendation",
+          primaryItem: newPrimary,
+          summaryText: `How about ${newPrimary.item.name} from ${newPrimary.item.shop} at ₹${price}? It's a top campus favorite that fits your preferences.`,
+          whyFitsList: [
+            `Top recommendation: ${newPrimary.item.name}`,
+            `Priced at ₹${price} from ${newPrimary.item.shop}`,
+          ],
+          alternatives: ranked.alternatives.slice(0, 2),
+          suggestedFollowUps: ["Something cheaper", "Vegetarian food", "What about chicken?"],
+          activePreferences: stateWithExclusions,
+        },
+        nextState: stateWithExclusions,
+      };
+    }
+  }
+
   // 5.5 Handle contextual time constraint on active recommendation (e.g. "I only have 15 minutes")
   if (
     lastPrimaryItem &&
@@ -334,6 +471,117 @@ export function processUserDecision(
         activePreferences: mergePreferences(currentState, parsed.extractedPreferences),
       },
       nextState: mergePreferences(currentState, parsed.extractedPreferences),
+    };
+  }
+
+  // 7.5 Handle Specific Item Inquiry (e.g. from MenuModal "Ask assistant" or AlternativeCard "Ask about this")
+  if (parsed.matchedMenuItem && parsed.intentType === "specific_item") {
+    const item = parsed.matchedMenuItem;
+    const price = item.portionOptions?.[0]?.price || item.price;
+    const allItems = getMenuItems();
+
+    // Check if user previously set an explicit hard budget and this item exceeds it
+    if (currentState.budget !== null && price > currentState.budget) {
+      const fallbackItem =
+        getItemById("anna-chicken-kasa") ||
+        getItemById("anna-egg-chicken-roll") ||
+        allItems.find((it) => it.price <= currentState.budget! && it.dietary === item.dietary) ||
+        allItems.find((it) => it.price <= currentState.budget!);
+
+      const fallbackPrice = fallbackItem ? fallbackItem.price : currentState.budget;
+      const fallbackCandidate: AlternativeCandidate = {
+        item: fallbackItem!,
+        selectedPrice: fallbackPrice,
+        reason: `Fits within your ₹${currentState.budget} budget.`,
+        type: "cheaper",
+      };
+
+      return {
+        response: {
+          type: "alternative_only",
+          failureCase: {
+            type: "over_budget",
+            originalItemName: item.name,
+            originalPrice: price,
+            whyOriginalFailed: `${item.name} is ₹${price}, which exceeds your active ₹${currentState.budget} budget limit.`,
+            whyAlternativeChosen: `I selected ${fallbackItem?.name} (₹${fallbackPrice}) because it stays within your budget.`,
+          },
+          summaryText: `${item.name} would be great, but it's ₹${price}, which exceeds your active ₹${currentState.budget} budget.\n\nAlternative: ${fallbackItem?.name} — ₹${fallbackPrice}\nI selected this because it stays within your budget.`,
+          whyFitsList: [
+            `${item.name}: ₹${price} (Exceeds ₹${currentState.budget} budget)`,
+            `Alternative: ${fallbackItem?.name} (₹${fallbackPrice})`,
+          ],
+          alternatives: [fallbackCandidate],
+          suggestedFollowUps: [`Increase budget to ₹${price}`, "Start a new decision"],
+          activePreferences: currentState,
+        },
+        nextState: currentState,
+      };
+    }
+
+    const primaryCandidate: RecommendationCandidate = {
+      item,
+      selectedPrice: price,
+      selectedPortion: item.portion || "standard",
+      score: 100,
+      matchedReasons: [
+        `Direct selection: ${item.name}`,
+        `Priced at ₹${price}`,
+        `From ${item.shop}`,
+        item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian",
+        item.estimatedPreparationTime ? `~${item.estimatedPreparationTime} mins prep` : "Fast turnaround",
+      ],
+    };
+
+    // Find cross-canteen or category alternatives
+    const otherAlternatives: AlternativeCandidate[] = allItems
+      .filter((other) => other.id !== item.id && other.availability !== false)
+      .filter((other) => other.category === item.category || other.shop !== item.shop)
+      .slice(0, 2)
+      .map((alt) => ({
+        item: alt,
+        selectedPrice: alt.price,
+        selectedPortion: alt.portion || "standard",
+        reason:
+          alt.shop !== item.shop
+            ? `From ${alt.shop} at ₹${alt.price} as a cross-canteen option.`
+            : `Another option from ${alt.shop} at ₹${alt.price}.`,
+        type: alt.price < price ? "cheaper" : alt.shop !== item.shop ? "other_shop" : "relaxed_constraint",
+      }));
+
+    const prepText = item.estimatedPreparationTime ? ` It takes about ~${item.estimatedPreparationTime} mins to prepare.` : "";
+    const dietText = item.dietary === "vegetarian" ? "a vegetarian choice" : "a non-vegetarian choice";
+    const summary = `Yes! You can get ${item.name} from ${item.shop} for ₹${price}.${prepText} It's ${dietText} and served fresh at the counter.`;
+
+    const nextState: UserPreferenceState = {
+      ...currentState,
+      preferredShop: item.shop,
+      dietary: currentState.dietary || (item.dietary === "vegetarian" ? "vegetarian" : "non_vegetarian"),
+      budget: currentState.budget !== null ? Math.max(currentState.budget, price) : price,
+      rawQuery: query,
+    };
+
+    return {
+      response: {
+        type: "recommendation",
+        primaryItem: primaryCandidate,
+        summaryText: summary,
+        whyFitsList: [
+          `Dish: ${item.name} (₹${price})`,
+          `Outlet: ${item.shop}`,
+          `Dietary: ${item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"}`,
+          ...(item.estimatedPreparationTime ? [`Preparation time: ~${item.estimatedPreparationTime} minutes`] : []),
+        ],
+        alternatives: otherAlternatives,
+        suggestedFollowUps: [
+          "Something cheaper",
+          "What about another shop?",
+          "Can you suggest a combo?",
+          "Start a new decision",
+        ],
+        activePreferences: nextState,
+      },
+      nextState,
     };
   }
 
