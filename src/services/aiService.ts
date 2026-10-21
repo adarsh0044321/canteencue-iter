@@ -27,7 +27,7 @@ const TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000; // 3 Days in milliseconds
 
 const envGeminiKey = ((import.meta as any).env?.VITE_GEMINI_API_KEY || "").trim();
 const envMultipleKeysRaw = ((import.meta as any).env?.VITE_GEMINI_API_KEYS || "").trim();
-const envModel = (import.meta as any).env?.VITE_GEMINI_MODEL || "gemini-2.5-flash";
+const envModel = (import.meta as any).env?.VITE_GEMINI_MODEL || "gemini-flash-latest";
 
 // Extensible System Key Pool: Combines VITE_GEMINI_API_KEYS and VITE_GEMINI_API_KEY
 const initialPool: string[] = [
@@ -157,8 +157,8 @@ export function getStoredAiConfig(): AiConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_AI_CONFIG;
     const parsed = JSON.parse(raw);
-    if (!parsed.model) {
-      parsed.model = "gemini-2.5-flash";
+    if (!parsed.model || parsed.model === "gemini-2.5-flash" || parsed.model === "gemini-2.0-flash" || parsed.model === "gemini-1.5-flash") {
+      parsed.model = envModel;
     }
     return { ...DEFAULT_AI_CONFIG, ...parsed };
   } catch {
@@ -247,7 +247,7 @@ export async function testAiConnection(config: AiConfig): Promise<{ success: boo
 
   try {
     if (config.provider === "gemini") {
-      const targetModel = config.model || "gemini-2.5-flash";
+      const targetModel = config.model || "gemini-flash-latest";
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -324,8 +324,8 @@ export function sanitizeErrorMessage(msg: string): string {
   sanitized = sanitized.replace(/Bearer\s+[a-zA-Z0-9_.-]+/gi, "Bearer [REDACTED]");
   // Redact API key query parameters
   sanitized = sanitized.replace(/key=[a-zA-Z0-9_-]+/gi, "key=[REDACTED]");
-  // Redact Google AI Studio / Gemini API key patterns
-  sanitized = sanitized.replace(/AIza[0-9A-Za-z-_]{20,}/g, "[REDACTED_API_KEY]");
+  // Redact Google AI Studio / Gemini API key patterns (both legacy AIza... and new AQ.... formats)
+  sanitized = sanitized.replace(/(?:AIza[0-9A-Za-z-_]{20,}|AQ\.[0-9A-Za-z-_]{20,})/g, "[REDACTED_API_KEY]");
   // Redact OpenAI API key patterns
   sanitized = sanitized.replace(/sk-[a-zA-Z0-9_-]{20,}/g, "[REDACTED_API_KEY]");
   // Redact full URLs to prevent exposing endpoint internals
@@ -362,6 +362,36 @@ export async function processAiDecision(
     console.warn("AI API request failed, evaluating fallback behavior:", err);
   }
 
+  // Check if failure is due to a revoked, deleted, or invalid personal API key
+  const isCustomKeyFailure =
+    apiError?.message?.includes("CUSTOM_KEY_INVALID") ||
+    apiError?.message?.includes("deleted, revoked, or is invalid") ||
+    apiError?.message?.toLowerCase().includes("api key not valid") ||
+    apiError?.message?.includes("API_KEY_INVALID");
+
+  const trialInfo = getAiTrialInfo(config.apiKey);
+
+  // If the student's personal key was deleted in Google AI Studio BUT their 3-day free trial is still active,
+  // automatically failover to CanteenCue's shared system key so their lunch decision is not disrupted!
+  if (isCustomKeyFailure && trialInfo.isTrialActive && config.provider === "gemini") {
+    try {
+      const fallbackConfig: AiConfig = { ...config, apiKey: SYSTEM_GEMINI_KEY };
+      const systemResult = await callGeminiApi(fallbackConfig, query, history, currentState, lastPrimaryItem);
+      return {
+        response: {
+          ...systemResult.response,
+          whyFitsList: [
+            ...(systemResult.response.whyFitsList || []),
+            "⚡ Your personal Gemini API key was invalid or deleted in Google AI Studio. Seamlessly fell back to CanteenCue's free trial key (update your key in AI Settings)."
+          ],
+        },
+        nextState: systemResult.nextState,
+      };
+    } catch (sysErr) {
+      console.warn("Seamless fallback to system trial key also failed:", sysErr);
+    }
+  }
+
   const rawErrorMsg = sanitizeErrorMessage(apiError?.message || "Connection to external AI service failed.");
   const offlineResult = processUserDecision(query, currentState, lastPrimaryItem);
 
@@ -394,7 +424,9 @@ export async function processAiDecision(
   // If the query is complex, conversational, or the offline engine cannot handle it:
   // Provide clear, actionable feedback directing the user to configure their own API key
   const friendlyErrorMsg =
-    rawErrorMsg.includes("429") || rawErrorMsg.toLowerCase().includes("quota")
+    isCustomKeyFailure
+      ? `Your personal Google Gemini API key has been deleted or invalidated in Google AI Studio. Since your 3-day trial has ended, please generate a new free key in AI Settings (⚙️) or switch to the Built-in Engine.`
+      : rawErrorMsg.includes("429") || rawErrorMsg.toLowerCase().includes("quota")
       ? `API quota or rate limit reached on ${config.provider.toUpperCase()}. Please configure your own API key in AI Settings (⚙️).`
       : rawErrorMsg.includes("400") || rawErrorMsg.toLowerCase().includes("key")
       ? `Invalid or inactive API key for ${config.provider.toUpperCase()}. Please update your API key in AI Settings (⚙️).`
@@ -404,17 +436,24 @@ export async function processAiDecision(
     type: "clarification",
     summaryText: `⚠️ Live AI Service Notice: ${friendlyErrorMsg}\n\nSince this query requires open-ended conversational reasoning, the offline engine could not fulfill it. Please configure or use your own API key in AI Settings, or ask with specific budget/dietary constraints.`,
     whyFitsList: [
-      `Live model (${config.provider.toUpperCase()}) error: ${rawErrorMsg}`,
+      `Live model (${config.provider.toUpperCase()}) notice: ${rawErrorMsg}`,
       "Tap 'AI Settings' in the sidebar to configure your personal Gemini or OpenAI API key",
       "Or state a specific budget (e.g. ₹100) or craving (e.g. spicy roll) to use the built-in offline engine"
     ],
     alternatives: [],
-    suggestedFollowUps: [
-      "Open AI Settings",
-      "Vegetarian food under ₹80",
-      "Something spicy and filling",
-      "What can I get for ₹100?"
-    ],
+    suggestedFollowUps: isCustomKeyFailure
+      ? [
+          "Open AI Settings",
+          "Reset to Built-in",
+          "Watch Video Guide",
+          "Vegetarian food under ₹80",
+        ]
+      : [
+          "Open AI Settings",
+          "Vegetarian food under ₹80",
+          "Something spicy and filling",
+          "What can I get for ₹100?",
+        ],
     activePreferences: currentState,
     apiErrorDetails: {
       provider: config.provider,
@@ -504,7 +543,7 @@ async function callGeminiApi(
     },
   };
 
-  const targetModel = config.model || "gemini-2.5-flash";
+  const targetModel = config.model || "gemini-flash-latest";
   const proxyPayload = {
     ...payload,
     model: targetModel,
