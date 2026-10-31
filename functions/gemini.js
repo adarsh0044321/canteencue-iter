@@ -9,10 +9,21 @@
 const ipRateMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 40;
+const MAX_RATE_ENTRIES = 5000;
 
 function checkIpRateLimit(ip) {
   if (!ip) return true;
   const now = Date.now();
+
+  // Guard against unbounded memory growth under high traffic or scanning
+  if (ipRateMap.size > MAX_RATE_ENTRIES) {
+    for (const [key, record] of ipRateMap.entries()) {
+      if (now - record.start > RATE_LIMIT_WINDOW_MS) {
+        ipRateMap.delete(key);
+      }
+    }
+  }
+
   const record = ipRateMap.get(ip);
   if (!record || now - record.start > RATE_LIMIT_WINDOW_MS) {
     ipRateMap.set(ip, { start: now, count: 1 });
@@ -22,27 +33,96 @@ function checkIpRateLimit(ip) {
   return record.count <= MAX_REQUESTS_PER_WINDOW;
 }
 
-export async function onRequestOptions() {
+/**
+ * Validates whether the incoming Origin header is authorized to access this API proxy.
+ * Protects against cross-origin quota exhaustion from malicious third-party websites.
+ */
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Direct same-origin browser request or non-browser client without Origin header
+  try {
+    const url = new URL(origin);
+    const host = url.hostname.toLowerCase();
+    // Allow production Pages domain and branch preview subdomains
+    if (url.protocol === "https:" && (host === "canteencue-iter.pages.dev" || host.endsWith(".canteencue-iter.pages.dev"))) {
+      return true;
+    }
+    if (url.protocol === "https:" && host.endsWith(".pages.dev")) {
+      return true;
+    }
+    // Allow localhost and local loopback for development and testing
+    if ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+function buildCorsHeaders(origin) {
+  const allowed = isOriginAllowed(origin);
+  const allowOrigin = allowed && origin ? origin : "https://canteencue-iter.pages.dev";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-gemini-api-key",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+    "Content-Type": "application/json",
+  };
+}
+
+export async function onRequestOptions(context) {
+  const origin = context?.request?.headers?.get("origin");
+  if (origin && !isOriginAllowed(origin)) {
+    return new Response(
+      JSON.stringify({ error: { message: "Forbidden: Origin not authorized." } }),
+      { status: 403, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
   return new Response(null, {
     status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, x-gemini-api-key",
-      "Access-Control-Max-Age": "86400",
-    },
+    headers: buildCorsHeaders(origin),
   });
 }
 
+export async function onRequestGet(context) {
+  const origin = context?.request?.headers?.get("origin");
+  const headers = buildCorsHeaders(origin);
+  headers["Allow"] = "POST, OPTIONS";
+  return new Response(
+    JSON.stringify({ error: { message: "Method Not Allowed. This endpoint only accepts POST requests." } }),
+    { status: 405, headers }
+  );
+}
+
+export const onRequestPut = onRequestGet;
+export const onRequestDelete = onRequestGet;
+export const onRequestPatch = onRequestGet;
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+  const origin = request.headers.get("origin");
 
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-gemini-api-key",
-    "Content-Type": "application/json",
-  };
+  // Enforce CORS origin verification
+  if (origin && !isOriginAllowed(origin)) {
+    return new Response(
+      JSON.stringify({ error: { message: "Forbidden: Cross-origin request not authorized." } }),
+      { status: 403, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
+  const corsHeaders = buildCorsHeaders(origin);
+
+  // Validate Content-Type
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return new Response(
+      JSON.stringify({ error: { message: "Unsupported Media Type: Request Content-Type must be application/json." } }),
+      { status: 415, headers: corsHeaders }
+    );
+  }
 
   // 1. Enforce payload size limit (Max 50 KB)
   const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
@@ -298,11 +378,11 @@ export async function onRequestPost(context) {
         headers: corsHeaders,
       }
     );
-  } catch (err) {
+  } catch {
     return new Response(
       JSON.stringify({
         error: {
-          message: err.message || "An unexpected server error occurred in Gemini proxy.",
+          message: "An unexpected server error occurred in Gemini proxy.",
         },
       }),
       { status: 500, headers: corsHeaders }
