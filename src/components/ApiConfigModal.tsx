@@ -532,6 +532,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
                       <input
                         type={showKey ? "text" : "password"}
                         value={aiConfig.apiKey}
+                        maxLength={200}
                         onChange={(e) => {
                           setAiConfig({ ...aiConfig, apiKey: e.target.value });
                           setAiTestResult(null);
@@ -670,6 +671,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
                     <input
                       type={showKey ? "text" : "password"}
                       value={aiConfig.apiKey}
+                      maxLength={200}
                       onChange={(e) => {
                         setAiConfig({ ...aiConfig, apiKey: e.target.value });
                         setAiTestResult(null);

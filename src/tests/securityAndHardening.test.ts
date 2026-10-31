@@ -283,6 +283,20 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(content).toContain("CUSTOM_KEY_INVALID");
       expect(content).toContain("API_KEY_INVALID");
     });
+
+    it("verifies functions/gemini.js implements origin-checked CORS and blocks unauthorized cross-origin requests", () => {
+      const funcPath = path.resolve(process.cwd(), "functions/gemini.js");
+      const content = fs.readFileSync(funcPath, "utf-8");
+
+      expect(content).toContain("isOriginAllowed");
+      expect(content).toContain("canteencue-iter.pages.dev");
+      expect(content).toContain("buildCorsHeaders");
+      expect(content).toContain("Forbidden: Cross-origin request not authorized.");
+      expect(content).toContain("export async function onRequestGet");
+      expect(content).toContain("Method Not Allowed");
+      expect(content).toContain("415");
+      expect(content).toContain("MAX_RATE_ENTRIES");
+    });
   });
 
   describe("10. Phonetic & Colloquial Dish Alias Mapping", () => {
@@ -296,6 +310,56 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(content).toContain("Pani Puri");
       expect(content).toContain("vada pav");
       expect(content).toContain("Classic Vada Pav");
+    });
+  });
+
+  describe("11. Static Security & Secrets Non-Exposure Verification", () => {
+    it("ensures .env.example contains purely placeholders without real secrets", () => {
+      const envExamplePath = path.resolve(process.cwd(), ".env.example");
+      expect(fs.existsSync(envExamplePath)).toBe(true);
+
+      const content = fs.readFileSync(envExamplePath, "utf-8");
+      expect(content).not.toContain("AQ.Ab");
+      expect(content).not.toContain("AIzaSy");
+      expect(content).toContain("your_gemini_api_key_here");
+      expect(content).toContain("your-project.supabase.co");
+      expect(content).toContain("your_supabase_anon_jwt_token_here");
+    });
+
+    it("ensures public/_headers protects /gemini API from proxy caching and credential leaks", () => {
+      const headersPath = path.resolve(process.cwd(), "public/_headers");
+      const content = fs.readFileSync(headersPath, "utf-8");
+
+      expect(content).toContain("/gemini*");
+      expect(content).toContain("Cache-Control: no-store, no-cache, must-revalidate");
+      expect(content).toContain("X-Permitted-Cross-Domain-Policies: none");
+    });
+
+    it("ensures application source code contains zero dangerouslySetInnerHTML calls", () => {
+      const srcDir = path.resolve(process.cwd(), "src");
+      function scanDir(dir: string): string[] {
+        let results: string[] = [];
+        const list = fs.readdirSync(dir);
+        list.forEach((file) => {
+          const filePath = path.join(dir, file);
+          const stat = fs.statSync(filePath);
+          if (stat && stat.isDirectory()) {
+            if (file !== "tests") {
+              results = results.concat(scanDir(filePath));
+            }
+          } else if (file.endsWith(".tsx") || file.endsWith(".ts")) {
+            results.push(filePath);
+          }
+        });
+        return results;
+      }
+
+      const files = scanDir(srcDir);
+      expect(files.length).toBeGreaterThan(15);
+      for (const file of files) {
+        const text = fs.readFileSync(file, "utf-8");
+        expect(text).not.toContain("dangerouslySetInnerHTML");
+      }
     });
   });
 });

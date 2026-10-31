@@ -500,6 +500,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="student@soa.ac.in or your email"
                         value={email}
+                        maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         disabled={isLoading}
@@ -516,6 +517,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="••••••••"
                         value={password}
+                        maxLength={128}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         disabled={isLoading}
@@ -625,6 +627,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="e.g. Jai Singh"
                         value={fullName}
+                        maxLength={60}
                         onChange={(e) => setFullName(e.target.value)}
                         disabled={isLoading}
                       />
@@ -640,6 +643,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="student@soa.ac.in"
                         value={email}
+                        maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         disabled={isLoading}
@@ -675,6 +679,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="••••••••"
                         value={password}
+                        maxLength={128}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         disabled={isLoading}
@@ -699,6 +704,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="••••••••"
                         value={confirmPassword}
+                        maxLength={128}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
                         disabled={isLoading}
@@ -818,6 +824,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="login-input"
                         placeholder="Enter your password"
                         value={password}
+                        maxLength={128}
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={isLoading}
                         autoFocus
