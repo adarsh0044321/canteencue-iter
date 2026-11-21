@@ -858,16 +858,9 @@ export async function syncCustomAiConfigToProfile(config: {
     const { data: { user } } = await client.auth.getUser();
     if (!user) return false;
 
-    let trialStart = localStorage.getItem("canteencue_trial_started_at");
-    if (!trialStart) {
-      trialStart = String(Date.now());
-      localStorage.setItem("canteencue_trial_started_at", trialStart);
-    }
-
     await client.auth.updateUser({
       data: {
         custom_ai_config: config,
-        trial_started_at: user.user_metadata?.trial_started_at || trialStart,
       },
     });
     return true;

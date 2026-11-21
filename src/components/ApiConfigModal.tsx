@@ -7,7 +7,6 @@ import {
   testAiConnection,
   SYSTEM_GEMINI_KEY,
   isSystemGeminiKey,
-  getAiTrialInfo,
   YOUTUBE_TUTORIAL_URL,
 } from "../services/aiService";
 import {
@@ -27,7 +26,6 @@ import {
   RefreshCw,
   Play,
   ExternalLink,
-  Clock,
 } from "lucide-react";
 
 interface ApiConfigModalProps {
@@ -84,8 +82,6 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
       return updated;
     });
   };
-
-  const trialInfo = getAiTrialInfo(aiConfig.apiKey);
 
   if (!isOpen) return null;
 
@@ -252,7 +248,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
         </div>
 
         {/* AI CONFIGURATION & MODEL SELECTOR */}
-        {/* Trial & Account Profile Sync Status Banner */}
+        {/* Account Profile Sync Status & Video Guide Banner */}
         <div
           style={{
             marginBottom: "18px",
@@ -260,13 +256,9 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
             borderRadius: "14px",
             background: isCustomKeyMode
               ? "linear-gradient(135deg, rgba(20, 184, 166, 0.14) 0%, rgba(13, 148, 136, 0.08) 100%)"
-              : trialInfo.isTrialExpired
-              ? "linear-gradient(135deg, rgba(239, 68, 68, 0.18) 0%, rgba(185, 28, 28, 0.1) 100%)"
               : "linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.08) 100%)",
             border: isCustomKeyMode
               ? "1px solid rgba(45, 212, 191, 0.4)"
-              : trialInfo.isTrialExpired
-              ? "1px solid rgba(239, 68, 68, 0.45)"
               : "1px solid rgba(59, 130, 246, 0.35)",
             display: "flex",
             alignItems: "center",
@@ -278,25 +270,19 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             {isCustomKeyMode ? (
               <ShieldCheck size={18} color="#2dd4bf" />
-            ) : trialInfo.isTrialExpired ? (
-              <AlertCircle size={18} color="#ef4444" />
             ) : (
-              <Clock size={18} color="#60a5fa" />
+              <Zap size={18} color="#60a5fa" />
             )}
             <div>
               <div style={{ fontSize: "13px", fontWeight: 600, color: "#ffffff" }}>
                 {isCustomKeyMode
                   ? "Personal API Key Active (Permanent)"
-                  : trialInfo.isTrialExpired
-                  ? "3-Day Free Trial Expired"
-                  : `Free AI Trial Active: ${trialInfo.daysRemaining} day${trialInfo.daysRemaining === 1 ? "" : "s"} remaining`}
+                  : "System AI Engine Active"}
               </div>
               <div style={{ fontSize: "11px", color: "#cbd5e1", lineHeight: 1.4 }}>
                 {isCustomKeyMode
                   ? "Saved to your account profile across login/logout on all your devices"
-                  : trialInfo.isTrialExpired
-                  ? "Please configure your personal free Gemini API key to continue online reasoning"
-                  : "Enjoy pre-configured rotating campus API keys. After 3 days, easily add your personal key"}
+                  : "Connected via pre-configured campus key pool. You can also switch to your custom key anytime."}
               </div>
             </div>
           </div>
