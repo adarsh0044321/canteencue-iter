@@ -145,14 +145,15 @@ export const App: React.FC = () => {
         saveAiConfig(customConfig);
         setAiConfig(customConfig);
       }
-      if (loggedInUser.user_metadata?.trial_started_at) {
-        try {
-          localStorage.setItem("canteencue_trial_started_at", String(loggedInUser.user_metadata.trial_started_at));
-        } catch {}
-      }
+      try {
+        localStorage.removeItem("canteencue_trial_started_at");
+      } catch {}
     };
 
     async function initAuth() {
+      try {
+        localStorage.removeItem("canteencue_trial_started_at");
+      } catch {}
       try {
         const { user } = await getInitialSession();
         if (isMounted) {

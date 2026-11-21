@@ -22,8 +22,6 @@ export interface AiConfig {
 export const YOUTUBE_TUTORIAL_URL = "https://youtu.be/ruecxk8So4Q";
 
 const STORAGE_KEY = "canteencue_ai_config";
-const TRIAL_STORAGE_KEY = "canteencue_trial_started_at";
-const TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000; // 3 Days in milliseconds
 
 const envGeminiKey = ((import.meta as any).env?.VITE_GEMINI_API_KEY || "").trim();
 const envMultipleKeysRaw = ((import.meta as any).env?.VITE_GEMINI_API_KEYS || "").trim();
@@ -97,52 +95,6 @@ export function isSystemGeminiKey(key: string): boolean {
     key === envGeminiKey ||
     SYSTEM_GEMINI_KEYS_POOL.includes(key.trim())
   );
-}
-
-export interface AiTrialInfo {
-  trialStartedAt: number;
-  isTrialActive: boolean;
-  isTrialExpired: boolean;
-  daysRemaining: number;
-  hoursRemaining: number;
-  hasCustomKey: boolean;
-}
-
-export function getAiTrialInfo(apiKey?: string): AiTrialInfo {
-  const currentKey = apiKey ?? getStoredAiConfig().apiKey;
-  const hasCustomKey = !isSystemGeminiKey(currentKey) && !!currentKey.trim();
-
-  let startedAt = 0;
-  try {
-    const raw = typeof window !== "undefined" ? localStorage.getItem(TRIAL_STORAGE_KEY) : null;
-    if (raw) {
-      startedAt = parseInt(raw, 10);
-    }
-    if (!startedAt || isNaN(startedAt)) {
-      startedAt = Date.now();
-      if (typeof window !== "undefined") {
-        localStorage.setItem(TRIAL_STORAGE_KEY, String(startedAt));
-      }
-    }
-  } catch {
-    startedAt = Date.now();
-  }
-
-  const elapsed = Date.now() - startedAt;
-  const remainingMs = Math.max(0, TRIAL_DURATION_MS - elapsed);
-  const isTrialExpired = !hasCustomKey && elapsed >= TRIAL_DURATION_MS;
-  const isTrialActive = !hasCustomKey && !isTrialExpired;
-  const daysRemaining = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
-  const hoursRemaining = Math.ceil(remainingMs / (60 * 60 * 1000));
-
-  return {
-    trialStartedAt: startedAt,
-    isTrialActive,
-    isTrialExpired,
-    daysRemaining,
-    hoursRemaining,
-    hasCustomKey,
-  };
 }
 
 export const DEFAULT_AI_CONFIG: AiConfig = {
@@ -369,11 +321,9 @@ export async function processAiDecision(
     apiError?.message?.toLowerCase().includes("api key not valid") ||
     apiError?.message?.includes("API_KEY_INVALID");
 
-  const trialInfo = getAiTrialInfo(config.apiKey);
-
-  // If the student's personal key was deleted in Google AI Studio BUT their 3-day free trial is still active,
+  // If the student's personal key was deleted or invalid in Google AI Studio,
   // automatically failover to CanteenCue's shared system key so their lunch decision is not disrupted!
-  if (isCustomKeyFailure && trialInfo.isTrialActive && config.provider === "gemini") {
+  if (isCustomKeyFailure && config.provider === "gemini") {
     try {
       const fallbackConfig: AiConfig = { ...config, apiKey: SYSTEM_GEMINI_KEY };
       const systemResult = await callGeminiApi(fallbackConfig, query, history, currentState, lastPrimaryItem);
@@ -382,13 +332,13 @@ export async function processAiDecision(
           ...systemResult.response,
           whyFitsList: [
             ...(systemResult.response.whyFitsList || []),
-            "⚡ Your personal Gemini API key was invalid or deleted in Google AI Studio. Seamlessly fell back to CanteenCue's free trial key (update your key in AI Settings)."
+            "⚡ Your personal Gemini API key was invalid or deleted in Google AI Studio. Seamlessly fell back to CanteenCue's system key (update your key in AI Settings)."
           ],
         },
         nextState: systemResult.nextState,
       };
     } catch (sysErr) {
-      console.warn("Seamless fallback to system trial key also failed:", sysErr);
+      console.warn("Seamless fallback to system key also failed:", sysErr);
     }
   }
 
@@ -425,7 +375,7 @@ export async function processAiDecision(
   // Provide clear, actionable feedback directing the user to configure their own API key
   const friendlyErrorMsg =
     isCustomKeyFailure
-      ? `Your personal Google Gemini API key has been deleted or invalidated in Google AI Studio. Since your 3-day trial has ended, please generate a new free key in AI Settings (⚙️) or switch to the Built-in Engine.`
+      ? `Your personal Google Gemini API key has been deleted or invalidated in Google AI Studio. Please generate a new free key in AI Settings (⚙️) or switch to the System Key / Built-in Engine.`
       : rawErrorMsg.includes("429") || rawErrorMsg.toLowerCase().includes("quota")
       ? `API quota or rate limit reached on ${config.provider.toUpperCase()}. Please configure your own API key in AI Settings (⚙️).`
       : rawErrorMsg.includes("400") || rawErrorMsg.toLowerCase().includes("key")
