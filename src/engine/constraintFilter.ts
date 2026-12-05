@@ -163,17 +163,25 @@ export function filterCandidates(
 
     let explanation = `I couldn't find an option that satisfies all constraints under ₹${state.budget}.`;
     let suggestedRelaxation = "";
+    const catalogMinChicken = allPortions
+      .filter((c) => c.item.dietary === "non_vegetarian")
+      .sort((a, b) => a.price - b.price)[0];
+    const catalogMinPaneer = allPortions
+      .filter((c) => c.item.name.toLowerCase().includes("paneer"))
+      .sort((a, b) => a.price - b.price)[0];
 
     if (state.preferredProtein === "chicken") {
-      const minChickenPrice = closestOverBudget ? closestOverBudget.price : 79;
-      explanation = `The current canteen menu doesn't have a chicken option under ₹${state.budget}. Chicken options start at ₹${minChickenPrice} (such as ${closestOverBudget?.item.name || "Egg Chicken Roll"}).`;
+      const refCandidate = closestOverBudget || catalogMinChicken;
+      const minChickenPrice = refCandidate ? refCandidate.price : 70;
+      explanation = `The current canteen menu doesn't have a chicken option under ₹${state.budget}. Chicken options start at ₹${minChickenPrice} (such as ${refCandidate?.item.name || "Chicken Roll"}).`;
       suggestedRelaxation = `If ₹${state.budget} is fixed, I can suggest great vegetarian or beverage options within your budget. If chicken is essential, stretching your budget to ₹${minChickenPrice} will work.`;
     } else if (state.preferredProtein === "paneer") {
-      const minPaneerPrice = closestOverBudget ? closestOverBudget.price : 69;
-      explanation = `All paneer options on the canteen menu start at ₹${minPaneerPrice} (such as ${closestOverBudget?.item.name || "Paneer Roll"}), which exceeds your active ₹${state.budget} budget.`;
-      suggestedRelaxation = `You could adjust your budget to ₹${minPaneerPrice} to get ${closestOverBudget?.item.name || "Paneer Roll"}, or choose budget bites under ₹${state.budget}.`;
+      const refCandidate = closestOverBudget || catalogMinPaneer;
+      const minPaneerPrice = refCandidate ? refCandidate.price : 69;
+      explanation = `All paneer options on the canteen menu start at ₹${minPaneerPrice} (such as ${refCandidate?.item.name || "Paneer Roll"}), which exceeds your active ₹${state.budget} budget.`;
+      suggestedRelaxation = `You could adjust your budget to ₹${minPaneerPrice} to get ${refCandidate?.item.name || "Paneer Roll"}, or choose budget bites under ₹${state.budget}.`;
     } else {
-      const minPrice = closestOverBudget ? closestOverBudget.price : 59;
+      const minPrice = closestOverBudget ? closestOverBudget.price : 50;
       explanation = `The options matching your active preferences start at ₹${minPrice}${closestOverBudget ? ` (${closestOverBudget.item.name})` : ""}, which is above your ₹${state.budget} budget.`;
       suggestedRelaxation = `You could either increase your budget slightly to ₹${minPrice} or explore other meal types.`;
     }

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { ALL_MENU_ITEMS } from "../data/menuService";
+import { ALL_MENU_ITEMS, formatShopWithFloor } from "../data/menuService";
 import { ShopName } from "../data/types";
 import { X, Sparkles, ArrowUpDown, Clock, Search, Star, Filter } from "lucide-react";
 
@@ -377,7 +377,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
 
                     <div className="menu-item-meta" style={{ marginTop: "6px" }}>
                       <span className="badge-meta" style={{ color: "#2dd4bf", borderColor: "rgba(20, 184, 166, 0.3)" }}>
-                        {item.shop}
+                        {formatShopWithFloor(item.shop, item.floor)}
                       </span>
 
                       <span className="badge-meta">{item.category}</span>

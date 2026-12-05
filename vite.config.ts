@@ -45,7 +45,7 @@ async function proxyToCloudflareHandler(
     })
 
     const handlerName = `onRequest${method.charAt(0)}${method.slice(1).toLowerCase()}`
-    const handlerFn = mod[handlerName] || mod.onRequestGet
+    const handlerFn = typeof mod[handlerName] === 'function' ? mod[handlerName] : mod.onRequestGet
     const webRes: Response = await handlerFn({ request: webReq, env })
 
     const outHeaders: Record<string, string> = {}
@@ -83,6 +83,18 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/@supabase')) return 'vendor-supabase'
+            if (id.includes('node_modules/lucide-react')) return 'vendor-icons'
+            if (id.includes('node_modules/react')) return 'vendor-react'
+            if (id.includes('src/data/menu.json')) return 'menu-catalog'
+          },
+        },
+      },
+    },
     server: {
       port: 3000,
       host: true,

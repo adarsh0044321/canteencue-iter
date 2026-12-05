@@ -159,7 +159,13 @@ ALTER TABLE public.product_reviews ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public read reviews" ON public.product_reviews
     FOR SELECT USING (true);
 CREATE POLICY "Allow public write reviews" ON public.product_reviews
-    FOR INSERT WITH CHECK (true);
+    FOR INSERT TO authenticated
+    WITH CHECK (
+        rating >= 1.0
+        AND rating <= 5.0
+        AND char_length(trim(user_name)) BETWEEN 1 AND 80
+        AND char_length(coalesce(comment, '')) <= 1000
+    );
 
 -- ==============================================================================
 -- 7. SEED DATA: OUTLETS

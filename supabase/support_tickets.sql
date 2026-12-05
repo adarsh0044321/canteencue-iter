@@ -23,15 +23,7 @@ CREATE TABLE IF NOT EXISTS public.support_tickets (
 
 ALTER TABLE public.support_tickets ENABLE ROW LEVEL SECURITY;
 
--- Allow inserts only (rate-limited via Cloudflare Pages Function /support).
--- Public clients CANNOT read, update, or delete anyone else's support tickets.
+-- Only server-side /support Cloudflare Function (using SUPABASE_SERVICE_ROLE_KEY) should insert rows.
+-- Public/anonymous browser clients CANNOT insert, read, update, or delete tickets directly via PostgREST.
 DROP POLICY IF EXISTS "Allow support ticket inserts" ON public.support_tickets;
-CREATE POLICY "Allow support ticket inserts"
-  ON public.support_tickets
-  FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (
-    char_length(name) BETWEEN 1 AND 80
-    AND char_length(email) BETWEEN 5 AND 254
-    AND char_length(message) BETWEEN 10 AND 2000
-  );
+REVOKE INSERT, SELECT, UPDATE, DELETE ON public.support_tickets FROM anon, authenticated;

@@ -9,6 +9,7 @@ import {
 import { ALL_MENU_ITEMS, getItemPriceForPortion, formatShopWithFloor } from "../data/menuService";
 import { processUserDecision } from "../engine";
 import { syncCustomAiConfigToProfile } from "./authService";
+import { getSupabaseClient } from "./supabaseClient";
 
 export type AiProvider = "system" | "gemini" | "builtin";
 
@@ -178,6 +179,15 @@ export function getStoredAiConfig(): AiConfig {
   }
 }
 
+export function resetStoredAiConfig(syncProfile = false): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_AI_CONFIG));
+    if (syncProfile) {
+      syncCustomAiConfigToProfile(DEFAULT_AI_CONFIG).catch(() => {});
+    }
+  } catch {}
+}
+
 export function saveAiConfig(config: AiConfig): void {
   try {
     const normalized: AiConfig = {
@@ -241,9 +251,9 @@ RULES:
 3. Respond politely to greetings ("type":"clarification","primaryItemName":null). Redirect non-canteen queries ("type":"redirect","primaryItemName":null).
 4. For truly off-menu requests (shawarma/tacos/quesadilla/burrito/sushi/croissant): explain our 9 campus outlets serve campus canteen dishes instead and suggest the closest catalog item (e.g., Paneer Pizza, Crispy Paneer Wrap, Italiano Maggi, or Korean Paneer Wrap). Pizza, burger, pasta, momos, sandwich, french fries, waffles, wraps, bao, corn dogs, ice cream, thalis, noodles, biryani, juices, and coffee ARE on the menu!
 5. On reactions/negations ("not this", "lighter", "something else"): acknowledge naturally, update exclusions, and recommend a fresh matching dish.
-6. TONE & VOICE: Always reply in a consistent, warm, concise, natural English voice across the entire conversation. Even if the student writes casual Hinglish or slang ("arre", "yaar", "bhookh"), understand their intent silently without switching into Hinglish, heavy slang, or exclamation/emoji overload. Avoid emojis in summaryText, keep replies crisp (2-3 concise sentences max), never start with bracket tags like "[Recommended: ...]", and include 2-3 specific reasons in whyFitsList.
+6. TONE & VOICE: Always reply in a consistent, warm, concise, natural English voice across the entire conversation. Even if the student writes casual Hinglish or slang ("arre", "yaar", "bhookh"), understand their intent silently without switching into Hinglish, heavy slang, or exclamation/emoji overload. Avoid emojis in summaryText, keep replies complete and crisp (2-3 complete sentences ending in proper punctuation—never trail off mid-sentence), never start with bracket tags like "[Recommended: ...]", and include 2-3 specific reasons in whyFitsList.
 7. CONFIRMATIONS: When the student confirms or accepts a recommendation ("its final now", "done", "ok", "sounds good", "i'll take it"), confirm that exact previously recommended dish briefly (keep primaryItemName set to that dish, set "combination": null and "alternatives": []) and never switch to a different dish.
-8. FULL OUTLET NAME & FLOOR: Whenever mentioning a canteen in summaryText or whyFitsList, ALWAYS include both its FULL outlet name and floor matching the catalog headers (e.g., URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor), ITER JUICE CENTRE). Never abbreviate store names.
+8. FULL OUTLET NAME & FLOOR: Whenever mentioning a canteen in summaryText or whyFitsList, ALWAYS include both its FULL outlet name and floor matching the catalog headers (e.g., URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE (Ground Floor), SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)). Never abbreviate store names.
 
 OFFICIAL CANTEEN MENU CATALOG:
 ${COMPACT_MENU_PROMPT}`;
@@ -296,9 +306,136 @@ function findBalancedJsonSlice(text: string): string | null {
   return null;
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findWholePhraseMenuItem(text: string, preferredDietary?: "vegetarian" | "non_vegetarian" | null) {
+  const candidates = MENU_ITEMS_BY_NAME_LENGTH.filter((item) => {
+    if (item.availability === false) return false;
+    if (preferredDietary === "vegetarian" && item.dietary !== "vegetarian") return false;
+    return true;
+  });
+
+  const shopMention = candidates.find((item) =>
+    text.toLowerCase().includes(item.shop.toLowerCase())
+  )?.shop;
+
+  const findMatchInPool = (pool: typeof candidates) =>
+    pool.find((item) => {
+      const pattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(item.name)}(?:$|[^a-z0-9])`, "i");
+      return pattern.test(text);
+    });
+
+  if (shopMention) {
+    const shopMatch = findMatchInPool(candidates.filter((i) => i.shop === shopMention));
+    if (shopMatch) return shopMatch;
+  }
+
+  return findMatchInPool(candidates);
+}
+
+/**
+ * Detects whether a model summaryText stopped mid-phrase/mid-word even inside valid closed JSON.
+ */
+export function isSummaryLikelyTruncated(summaryText: string): boolean {
+  const clean = String(summaryText || "").trim();
+  if (!clean) return true;
+
+  if (/[,:;(/\\\-—]\s*$/.test(clean) || /(?:Rs|No|vs|etc)\.\s*$/i.test(clean)) {
+    return true;
+  }
+
+  if (/[.!?…]["')\]*]*\s*$/.test(clean)) {
+    return false;
+  }
+
+  if (
+    /\b(?:a|an|the|and|or|but|so|yet|nor|with|without|for|from|to|at|in|on|of|by|as|into|onto|near|under|below|above|around|about|through|between|during|before|after|is|am|are|was|were|be|been|being|has|have|had|do|does|did|can|could|will|would|shall|should|may|might|must|get|getting|got|try|trying|grab|grabbing|order|ordering|pick|picking|enjoy|enjoying|have|having|recommend|suggest|choose|paired|pair|served|available|located|made|topped|your|our|my|their|its|this|that|these|those|some|any|such|which|who|where|when|how|here|there|only|just|also|either|neither|both|very|more|most|rupees|rs)\s*$/i.test(
+      clean
+    ) ||
+    /₹\s*$/.test(clean) ||
+    /\b(?:chilli|garlic|peri|korean|bbq|crispy|butter|masala|fried|steamed|baked|loaded|double|triple|schezwan|tandoori|manchurian|hakka|afghani|mughlai|hyderabadi|kadhai|mix|white|red)\s*$/i.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+
+  const colonIdx = clean.lastIndexOf(":");
+  if (colonIdx !== -1) {
+    const tailAfterColon = clean.slice(colonIdx + 1).trim();
+    if (
+      tailAfterColon.length > 0 &&
+      tailAfterColon.length <= 45 &&
+      !/(?:₹|\brs\.?|\brupees?)\s*\d+/i.test(tailAfterColon)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Completes or cleanly repairs a cut-off summary using verified canteen item metadata so a broken
+ * half-sentence never reaches the chat UI.
+ */
+export function completeTruncatedSummary(
+  summaryText: string,
+  primaryCandidate?: RecommendationCandidate,
+  smartCombo?: MealCombination,
+  alternatives: AlternativeCandidate[] = []
+): string {
+  const clean = String(summaryText || "").trim();
+  if (!isSummaryLikelyTruncated(clean)) {
+    return clean;
+  }
+
+  if (primaryCandidate) {
+    const shopLabel = formatShopWithFloor(primaryCandidate.item.shop, primaryCandidate.item.floor);
+    const price = primaryCandidate.selectedPrice;
+    const itemDesc = `${primaryCandidate.item.name} from ${shopLabel} for ₹${price}`;
+
+    // Cut-off immediately after a colon + incomplete dish modifier (e.g. "... Mini: Chilli Garlic")
+    const colonCut = clean.match(/^(.+?):\s*([^.!?\n]{1,45})$/);
+    if (colonCut && !/(?:₹|\brs\.?|\brupees?)\s*\d+/i.test(colonCut[2])) {
+      return `${colonCut[1].trim()} — try ${itemDesc}.`;
+    }
+
+    if (/\b(?:from|at)\s*$/i.test(clean)) {
+      return `${clean} ${shopLabel} (${primaryCandidate.item.name} for ₹${price}).`;
+    }
+
+    if (/\bfor\s*$/i.test(clean)) {
+      return `${clean} ₹${price}: ${primaryCandidate.item.name} from ${shopLabel}.`;
+    }
+
+    if (/\b(?:get|getting|try|trying|have|having|order|ordering|grab|grabbing|pick|picking|enjoy|enjoying|recommend|suggest|with|a|an|the|your|our)\s*$/i.test(clean)) {
+      return `${clean} ${itemDesc}.`;
+    }
+
+    if (/[,:;(\-—]\s*$/.test(clean)) {
+      return `${clean.replace(/[,:;(\-—]+\s*$/, "")}: ${itemDesc}.`;
+    }
+
+    return `${clean} — try ${itemDesc}.`;
+  }
+
+  if (smartCombo) {
+    return `You can go for ${smartCombo.mainItem.name} + ${smartCombo.pairingItem.name} for ₹${smartCombo.totalPrice} total.`;
+  }
+
+  if (alternatives.length > 0) {
+    return `Here are ${alternatives.length} options from the campus canteen menu that match what you're looking for.`;
+  }
+
+  return "Tell me your budget, dietary preference, or preferred canteen floor and I'll pick the best option for you!";
+}
+
 /**
  * Extracts and parses a JSON decision object even if wrapped in thinking tags,
- * markdown fences, or natural conversational prose. Never fails on readable AI prose.
+ * markdown fences, or natural conversational prose. Flags truncated/cut-off responses safely.
  */
 export function parseLlmJsonSafely(rawText: string): any {
   const withoutThinking = cleanRawLlmText(rawText);
@@ -313,50 +450,63 @@ export function parseLlmJsonSafely(rawText: string): any {
 
   // 1. Direct JSON parse (fixing any trailing commas)
   try {
-    return JSON.parse(fenceStripped.replace(/,\s*([}\]])/g, "$1"));
+    const parsed = JSON.parse(fenceStripped.replace(/,\s*([}\]])/g, "$1"));
+    if (parsed && typeof parsed.summaryText === "string" && isSummaryLikelyTruncated(parsed.summaryText)) {
+      return { ...parsed, _summaryCutOff: true };
+    }
+    return parsed;
   } catch {}
 
   // 2. Balanced brace scan respecting strings/escapes
   const balancedSlice = findBalancedJsonSlice(fenceStripped);
   if (balancedSlice) {
     try {
-      return JSON.parse(balancedSlice.replace(/,\s*([}\]])/g, "$1"));
+      const parsed = JSON.parse(balancedSlice.replace(/,\s*([}\]])/g, "$1"));
+      if (parsed && typeof parsed.summaryText === "string" && isSummaryLikelyTruncated(parsed.summaryText)) {
+        return { ...parsed, _summaryCutOff: true };
+      }
+      return parsed;
     } catch {}
   }
 
-  // 3. Partial truncated JSON recovery (e.g. if token cap cut off closing brace)
-  const summaryMatch = fenceStripped.match(/"summaryText"\s*:\s*"((?:[^"\\]|\\.)*)/);
-  if (summaryMatch && summaryMatch[1]) {
+  // 3. Partial truncated JSON recovery (detect mid-sentence cutoffs like "...Mini: Chilli Garlic")
+  const summaryClosedMatch = fenceStripped.match(/"summaryText"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const summaryOpenMatch = fenceStripped.match(/"summaryText"\s*:\s*"((?:[^"\\]|\\.)*)/);
+  const rawSummaryCaptured = summaryClosedMatch?.[1] ?? summaryOpenMatch?.[1] ?? "";
+  if (rawSummaryCaptured) {
     const itemMatch = fenceStripped.match(/"primaryItemName"\s*:\s*"([^"]+)"/);
     const typeMatch = fenceStripped.match(/"type"\s*:\s*"([^"]+)"/);
     const portionMatch = fenceStripped.match(/"selectedPortion"\s*:\s*"([^"]+)"/);
-    let decodedSummary = summaryMatch[1];
+    let decodedSummary = rawSummaryCaptured;
     try {
-      decodedSummary = JSON.parse(`"${summaryMatch[1]}"`);
+      decodedSummary = JSON.parse(`"${rawSummaryCaptured}"`);
     } catch {
       decodedSummary = decodedSummary.replace(/\\n/g, "\n").replace(/\\"/g, '"');
     }
+    decodedSummary = decodedSummary.trim();
+    const isStringUnterminated = !summaryClosedMatch;
+    const summaryIncomplete = isSummaryLikelyTruncated(decodedSummary);
+
     return {
       type: typeMatch?.[1] || (itemMatch?.[1] ? "recommendation" : "clarification"),
       primaryItemName: itemMatch?.[1] || null,
       selectedPortion: portionMatch?.[1] || null,
-      summaryText: decodedSummary.trim(),
+      summaryText: decodedSummary,
       whyFitsList: [],
       alternatives: [],
+      _wasTruncated: isStringUnterminated || (!itemMatch?.[1] && summaryIncomplete),
+      _summaryCutOff: summaryIncomplete,
     };
   }
 
-  // 4. Conversational plain-text prose recovery -> ground directly to authentic menu catalog
+  // 4. Conversational plain-text prose recovery -> ground cleanly using word boundaries
   const readableProse = fenceStripped
     .replace(/^[{\s]+/, "")
     .replace(/\*{1,2}([^*]+)\*{1,2}/g, "$1")
     .trim();
 
   if (readableProse && !readableProse.startsWith("{")) {
-    const lowerProse = readableProse.toLowerCase();
-    const matchedItem = MENU_ITEMS_BY_NAME_LENGTH.find((item) =>
-      lowerProse.includes(item.name.toLowerCase())
-    );
+    const matchedItem = findWholePhraseMenuItem(readableProse);
     const enrichedReasons: string[] = [];
     if (matchedItem) {
       const dietaryLabel =
@@ -368,13 +518,15 @@ export function parseLlmJsonSafely(rawText: string): any {
       enrichedReasons.push(`Served at ${matchedItem.shop} (~${matchedItem.estimatedPreparationTime || 15} mins prep)`);
       enrichedReasons.push(`${dietaryLabel} • Priced at ₹${matchedItem.price}`);
     }
+    const proseSummary = readableProse.slice(0, 650);
     return {
       type: matchedItem ? "recommendation" : "clarification",
       primaryItemName: matchedItem ? matchedItem.name : null,
       selectedPortion: matchedItem?.portionOptions ? "half" : null,
-      summaryText: readableProse.slice(0, 650),
+      summaryText: proseSummary,
       whyFitsList: enrichedReasons,
       alternatives: [],
+      _summaryCutOff: isSummaryLikelyTruncated(proseSummary),
     };
   }
 
@@ -717,10 +869,10 @@ async function callAdaptionApi(
     return true;
   });
 
-  const recentHistory = filteredHistory.slice(-8);
+  const recentHistory = filteredHistory.slice(-6);
   for (const msg of recentHistory) {
     if (msg.sender === "user") {
-      const text = msg.text?.trim() || "";
+      const text = (msg.text?.trim() || "").slice(0, 700);
       if (!text) continue;
       if (inputMessages.length > 0 && inputMessages[inputMessages.length - 1].role === "user") {
         inputMessages[inputMessages.length - 1].content += `\n${text}`;
@@ -728,7 +880,7 @@ async function callAdaptionApi(
         inputMessages.push({ role: "user", content: text });
       }
     } else {
-      const replyText = buildCleanAssistantHistoryText(msg);
+      const replyText = buildCleanAssistantHistoryText(msg).slice(0, 700);
       if (!replyText) continue;
       if (inputMessages.length > 0 && inputMessages[inputMessages.length - 1].role === "assistant") {
         inputMessages[inputMessages.length - 1].content += `\n${replyText}`;
@@ -748,35 +900,73 @@ async function callAdaptionApi(
     ? config.model
     : ADAPTION_DEFAULT_MODEL;
 
-  const res = await fetch("/adaption", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-canteencue-client": "canteencue-web",
-    },
-    body: JSON.stringify({
-      model: targetModel,
-      instructions: buildSystemInstruction(),
-      input: inputMessages,
-      temperature: 0.2,
-      max_output_tokens: 1000,
-    }),
-  });
+  let authToken = "";
+  try {
+    const sb = getSupabaseClient();
+    const sessionRes = sb ? await sb.auth.getSession() : null;
+    authToken = sessionRes?.data?.session?.access_token || "";
+  } catch {}
 
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const errorMsg = errorJson?.error?.message || `HTTP ${res.status}: ${res.statusText}`;
-    throw new Error(`System AI error: ${errorMsg}`);
+  const requestHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    "x-canteencue-client": "canteencue-web",
+    ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+  };
+
+  const instructionsText = buildSystemInstruction();
+
+  const executeAdaptionFetch = async (modelToUse: string) => {
+    const res = await fetch("/adaption", {
+      method: "POST",
+      headers: requestHeaders,
+      body: JSON.stringify({
+        model: modelToUse,
+        instructions: instructionsText,
+        input: inputMessages,
+        temperature: 0.2,
+        max_output_tokens: 1800,
+      }),
+    });
+
+    if (!res.ok) {
+      const errorJson = await res.json().catch(() => ({}));
+      const errorMsg = errorJson?.error?.message || `HTTP ${res.status}: ${res.statusText}`;
+      throw new Error(`System AI error: ${errorMsg}`);
+    }
+
+    const data = await res.json();
+    const textResponse = data?.text;
+    if (!textResponse || typeof textResponse !== "string") {
+      throw new Error("Empty response from System Settings AI service");
+    }
+
+    const parsed = parseLlmJsonSafely(textResponse);
+    const hasHardTruncation = Boolean(parsed?._wasTruncated || (data?.incomplete && !parsed?.primaryItemName && !parsed?.summaryText));
+    const hasRepairableCutoff = Boolean(data?.incomplete || parsed?._summaryCutOff);
+    return {
+      parsed,
+      isIncomplete: hasHardTruncation,
+      needsRetry: hasHardTruncation || hasRepairableCutoff,
+    };
+  };
+
+  let resultAttempt = await executeAdaptionFetch(targetModel);
+  if (resultAttempt.needsRetry) {
+    // Retry once on a fast non-reasoning model so truncated JSON or half-finished summaries rarely surface
+    const retryModel = targetModel === "gemma-4-31b-it" ? "qwen3.8-27b" : "gemma-4-31b-it";
+    try {
+      const retryAttempt = await executeAdaptionFetch(retryModel);
+      if (!retryAttempt.needsRetry || (!retryAttempt.isIncomplete && resultAttempt.isIncomplete)) {
+        resultAttempt = retryAttempt;
+      }
+    } catch {}
   }
 
-  const data = await res.json();
-  const textResponse = data?.text;
-  if (!textResponse || typeof textResponse !== "string") {
-    throw new Error("Empty response from System Settings AI service");
+  if (resultAttempt.isIncomplete) {
+    throw new Error("System AI returned an incomplete truncated response.");
   }
 
-  const parsed = parseLlmJsonSafely(textResponse);
-  return mapLlmJsonToDecisionResponse(parsed, currentState, query, _lastPrimaryItem);
+  return mapLlmJsonToDecisionResponse(resultAttempt.parsed, currentState, query, _lastPrimaryItem);
 }
 
 /**
@@ -803,10 +993,10 @@ async function callGeminiApi(
     return true;
   });
 
-  const recentHistory = filteredHistory.slice(-8);
+  const recentHistory = filteredHistory.slice(-6);
   for (const msg of recentHistory) {
     if (msg.sender === "user") {
-      const text = msg.text?.trim() || "";
+      const text = (msg.text?.trim() || "").slice(0, 700);
       if (!text) continue;
       if (contents.length > 0 && contents[contents.length - 1].role === "user") {
         contents[contents.length - 1].parts[0].text += `\n${text}`;
@@ -817,7 +1007,7 @@ async function callGeminiApi(
         });
       }
     } else {
-      const replyText = buildCleanAssistantHistoryText(msg);
+      const replyText = buildCleanAssistantHistoryText(msg).slice(0, 700);
       if (!replyText) continue;
       if (contents.length > 0 && contents[contents.length - 1].role === "model") {
         contents[contents.length - 1].parts[0].text += `\n${replyText}`;
@@ -849,7 +1039,7 @@ async function callGeminiApi(
     },
     contents,
     generationConfig: {
-      maxOutputTokens: 900,
+      maxOutputTokens: 1800,
       responseMimeType: "application/json",
     },
   };
@@ -878,7 +1068,57 @@ async function callGeminiApi(
   }
 
   const parsed = parseLlmJsonSafely(textResponse);
+  if (data?.incomplete || parsed?._wasTruncated) {
+    throw new Error(`Incomplete truncated response from Gemini (${targetModel})`);
+  }
   return mapLlmJsonToDecisionResponse(parsed, currentState, query, _lastPrimaryItem);
+}
+
+/**
+ * Resolves a menu item name while honoring availability, outlet context in summaryText,
+ * dietary boundaries, and optional price disambiguation (e.g. two Cappuccinos in Foods and Fun).
+ */
+function findContextualMenuItem(
+  itemName: string,
+  contextText: string,
+  preferredDietary: "vegetarian" | "non_vegetarian" | null,
+  excludeIds: Set<string> = new Set()
+) {
+  const target = itemName.trim().toLowerCase();
+  if (!target) return undefined;
+
+  const availablePool = ALL_MENU_ITEMS.filter(
+    (m) => m.availability !== false && !excludeIds.has(m.id)
+  );
+  const dietaryPool =
+    preferredDietary === "vegetarian"
+      ? availablePool.filter((m) => m.dietary === "vegetarian")
+      : availablePool;
+
+  const exactMatches = dietaryPool.filter((m) => m.name.toLowerCase() === target);
+  const fuzzyMatches =
+    exactMatches.length > 0
+      ? exactMatches
+      : dietaryPool.filter(
+          (m) => m.name.toLowerCase().includes(target) || target.includes(m.name.toLowerCase())
+        );
+
+  if (fuzzyMatches.length === 0) return undefined;
+  if (fuzzyMatches.length === 1) return fuzzyMatches[0];
+
+  const lowerContext = contextText.toLowerCase();
+  const byShop = fuzzyMatches.find((m) => lowerContext.includes(m.shop.toLowerCase()));
+  if (byShop) {
+    const sameShopAll = fuzzyMatches.filter((m) => m.shop === byShop.shop);
+    const byPrice = sameShopAll.find(
+      (m) =>
+        lowerContext.includes(`₹${m.price}`) ||
+        lowerContext.includes(`rs ${m.price}`) ||
+        lowerContext.includes(`rs. ${m.price}`)
+    );
+    return byPrice || byShop;
+  }
+  return fuzzyMatches[0];
 }
 
 // Convert LLM output to strongly typed DecisionResponse and ensure 100% menu grounding
@@ -893,40 +1133,46 @@ function mapLlmJsonToDecisionResponse(
     responseType = "clarification";
   }
 
+  const cleanedSummary = cleanUserFacingSummaryText(json.summaryText || "");
+  const effectiveDietary: "vegetarian" | "non_vegetarian" | null =
+    json.updatedState?.dietary !== undefined ? json.updatedState.dietary : currentState.dietary;
+  const activeBudget: number | null =
+    json.updatedState?.budget !== undefined ? json.updatedState.budget : currentState.budget;
+  const excludeIds = new Set<string>();
+
   let primaryCandidate: RecommendationCandidate | undefined = undefined;
   if (json.primaryItemName) {
-    let matchedItem = ALL_MENU_ITEMS.find(
-      (m) => m.name.toLowerCase() === json.primaryItemName.toLowerCase()
+    const matchedItem = findContextualMenuItem(
+      json.primaryItemName,
+      cleanedSummary,
+      effectiveDietary,
+      excludeIds
     );
-    if (!matchedItem) {
-      const lower = json.primaryItemName.toLowerCase();
-      matchedItem = ALL_MENU_ITEMS.find(
-        (m) => m.name.toLowerCase().includes(lower) || lower.includes(m.name.toLowerCase())
-      );
-    }
 
     if (matchedItem) {
       const portion = json.selectedPortion || (matchedItem.portionOptions ? "half" : undefined);
       const price = getItemPriceForPortion(matchedItem, portion);
-      primaryCandidate = {
-        item: matchedItem,
-        selectedPortion: portion,
-        selectedPrice: price,
-        score: 0.96,
-        matchedReasons: Array.isArray(json.whyFitsList) && json.whyFitsList.length > 0
-          ? json.whyFitsList
-          : ["Matches your preferences"],
-      };
+      if (activeBudget === null || price <= activeBudget * 1.15) {
+        primaryCandidate = {
+          item: matchedItem,
+          selectedPortion: portion,
+          selectedPrice: price,
+          score: 0.96,
+          matchedReasons:
+            Array.isArray(json.whyFitsList) && json.whyFitsList.length > 0
+              ? json.whyFitsList
+              : ["Matches your preferences"],
+        };
+      }
     }
   }
 
-  const cleanedSummary = cleanUserFacingSummaryText(json.summaryText || "");
+  // If primaryItemName wasn't matched directly, try grounded whole-phrase match from summaryText ONLY if not unsure
   const summaryLower = cleanedSummary.toLowerCase();
   const isLlmUnsureOrClarifying =
     responseType === "clarification" ||
     responseType === "redirect" ||
     responseType === "question" ||
-    !json.primaryItemName ||
     summaryLower.includes("don't understand") ||
     summaryLower.includes("dont understand") ||
     summaryLower.includes("didn't understand") ||
@@ -938,34 +1184,61 @@ function mapLlmJsonToDecisionResponse(
     summaryLower.includes("sorry, i") ||
     summaryLower.includes("sorry, but");
 
-  if (!primaryCandidate && isLlmUnsureOrClarifying) {
-    responseType = "clarification";
-  } else if (!primaryCandidate && (responseType === "recommendation" || !json.type)) {
-    if (lastPrimaryItem) {
-      primaryCandidate = lastPrimaryItem;
-    } else {
-      const defaultFav = ALL_MENU_ITEMS.find((m) => m.name === "Paneer Roll") || ALL_MENU_ITEMS[0];
+  if (!primaryCandidate && !isLlmUnsureOrClarifying && cleanedSummary) {
+    const inferredFromSummary = findWholePhraseMenuItem(cleanedSummary, effectiveDietary);
+    if (
+      inferredFromSummary &&
+      (!json.primaryItemName ||
+        inferredFromSummary.name.toLowerCase().includes(String(json.primaryItemName).toLowerCase()))
+    ) {
+      const portion = inferredFromSummary.portionOptions ? "half" : undefined;
+      const price = getItemPriceForPortion(inferredFromSummary, portion);
       primaryCandidate = {
-        item: defaultFav,
-        selectedPortion: defaultFav.portionOptions ? "half" : undefined,
-        selectedPrice: defaultFav.price,
-        score: 0.95,
-        matchedReasons: Array.isArray(json.whyFitsList) && json.whyFitsList.length > 0
-          ? json.whyFitsList
-          : ["Top campus student recommendation", "Prepared fresh in ~10 mins"],
+        item: inferredFromSummary,
+        selectedPortion: portion,
+        selectedPrice: price,
+        score: 0.9,
+        matchedReasons:
+          Array.isArray(json.whyFitsList) && json.whyFitsList.length > 0
+            ? json.whyFitsList
+            : [`Served at ${formatShopWithFloor(inferredFromSummary.shop, inferredFromSummary.floor)}`, `₹${price}`],
       };
     }
-    responseType = "recommendation";
+  }
+
+  const lowerQuery = query.toLowerCase();
+  const isReferencingLastItem =
+    Boolean(lastPrimaryItem) &&
+    (/\b(final|lock it|i'?ll take it|sounds good|ok|okay|done|yes|yeah|confirm|where is|which floor|prep time|how much|price of it)\b/i.test(
+      lowerQuery
+    ) ||
+      (lastPrimaryItem?.item.name && summaryLower.includes(lastPrimaryItem.item.name.toLowerCase()))) &&
+    !/\b(spicy|something else|other|another|different|instead|pairing|combo|along with|side|cheaper|lighter|heavy)\b/i.test(
+      lowerQuery
+    );
+
+  if (!primaryCandidate && (isLlmUnsureOrClarifying || !json.primaryItemName)) {
+    if (isReferencingLastItem && lastPrimaryItem) {
+      primaryCandidate = lastPrimaryItem;
+      responseType = "recommendation";
+    } else {
+      // Never hallucinate or attach an unrelated fallback card when clarifying or unresolved
+      responseType = "clarification";
+    }
+  } else if (!primaryCandidate && (responseType === "recommendation" || !json.type)) {
+    if (isReferencingLastItem && lastPrimaryItem) {
+      primaryCandidate = lastPrimaryItem;
+      responseType = "recommendation";
+    } else {
+      // LLM returned a dish name that failed catalog/dietary/stock grounding -> degrade cleanly via offline engine
+      throw new Error("LLM recommended an ungrounded, unavailable, or constraint-violating item.");
+    }
   }
 
   let smartCombo: MealCombination | undefined = undefined;
   if (json.combination && json.combination.mainItemName && json.combination.pairingItemName) {
-    const main = ALL_MENU_ITEMS.find(
-      (m) => m.name.toLowerCase() === json.combination.mainItemName.toLowerCase()
-    );
-    const pairing = ALL_MENU_ITEMS.find(
-      (m) => m.name.toLowerCase() === json.combination.pairingItemName.toLowerCase()
-    );
+    const main = findContextualMenuItem(json.combination.mainItemName, cleanedSummary, effectiveDietary);
+    const pairing = findContextualMenuItem(json.combination.pairingItemName, cleanedSummary, effectiveDietary);
     if (main && pairing) {
       smartCombo = {
         mainItem: main,
@@ -981,10 +1254,9 @@ function mapLlmJsonToDecisionResponse(
   const alternatives: AlternativeCandidate[] = [];
   if (Array.isArray(json.alternatives)) {
     for (const alt of json.alternatives) {
-      if (alt.itemName) {
-        const found = ALL_MENU_ITEMS.find(
-          (m) => m.name.toLowerCase() === alt.itemName.toLowerCase()
-        );
+      if (alt?.itemName) {
+        const altExclude = primaryCandidate ? new Set([primaryCandidate.item.id]) : new Set<string>();
+        const found = findContextualMenuItem(alt.itemName, cleanedSummary, effectiveDietary, altExclude);
         if (found) {
           const isCheaper = primaryCandidate ? found.price < primaryCandidate.selectedPrice : false;
           const isOtherShop = primaryCandidate ? found.shop !== primaryCandidate.item.shop : false;
@@ -1015,16 +1287,26 @@ function mapLlmJsonToDecisionResponse(
     exclusions: json.updatedState?.exclusions || currentState.exclusions,
   };
 
+  const resolvedSummary =
+    responseType === "clarification" && json.primaryItemName && !primaryCandidate
+      ? "Let me pick something directly from our live campus canteen menu for that—tell me your budget or preferred outlet if you'd like!"
+      : cleanedSummary
+      ? isSummaryLikelyTruncated(cleanedSummary)
+        ? completeTruncatedSummary(cleanedSummary, primaryCandidate, smartCombo, alternatives)
+        : cleanedSummary
+      : completeTruncatedSummary("", primaryCandidate, smartCombo, alternatives);
+
   const response: DecisionResponse = {
     type: responseType,
     primaryItem: primaryCandidate,
     combination: smartCombo,
     alternatives,
-    summaryText: cleanedSummary || "Here is a recommendation from the canteen menu.",
+    summaryText: resolvedSummary,
     whyFitsList: Array.isArray(json.whyFitsList) ? json.whyFitsList : [],
-    suggestedFollowUps: Array.isArray(json.suggestedFollowUps) && json.suggestedFollowUps.length > 0
-      ? json.suggestedFollowUps
-      : ["Anything from Mughlai Affair's?", "Something cheaper", "What about chicken?", "Start a new decision"],
+    suggestedFollowUps:
+      Array.isArray(json.suggestedFollowUps) && json.suggestedFollowUps.length > 0
+        ? json.suggestedFollowUps
+        : ["Anything from Mughlai Affair's?", "Something cheaper", "What about chicken?", "Start a new decision"],
     activePreferences: updatedState,
   };
 

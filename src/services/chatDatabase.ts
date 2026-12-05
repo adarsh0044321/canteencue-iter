@@ -135,6 +135,31 @@ export async function pruneExpiredSessions(): Promise<number> {
 // SESSIONS API
 // -------------------------------------------------------------
 
+function normalizeOwnerKey(idOrEmail?: string | null): string {
+  const clean = (idOrEmail || "").trim().toLowerCase();
+  return clean || "guest";
+}
+
+function sessionBelongsToOwner(
+  sessionUserId: string | undefined,
+  primaryId?: string | null,
+  altId?: string | null
+): boolean {
+  const owner = normalizeOwnerKey(sessionUserId);
+  const targetPrimary = normalizeOwnerKey(primaryId);
+  if (owner === targetPrimary) return true;
+  if (altId && altId.trim() && owner === normalizeOwnerKey(altId)) return true;
+  return false;
+}
+
+export function clearCurrentSessionId(): void {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(CURRENT_SESSION_ID_KEY);
+    }
+  } catch {}
+}
+
 export async function saveChatSession(session: ChatSession): Promise<void> {
   let existingUserId: string | undefined;
   try {
@@ -144,9 +169,27 @@ export async function saveChatSession(session: ChatSession): Promise<void> {
     }
   } catch {}
 
+  const requestedOwner = session.userId ? normalizeOwnerKey(session.userId) : undefined;
+  if (
+    existingUserId &&
+    requestedOwner &&
+    requestedOwner !== "guest" &&
+    normalizeOwnerKey(existingUserId) !== requestedOwner
+  ) {
+    // Prevent cross-account overwrite onto another user's session ID
+    return;
+  }
+
+  const resolvedUserId =
+    session.userId && normalizeOwnerKey(session.userId) !== "guest"
+      ? normalizeOwnerKey(session.userId)
+      : existingUserId
+      ? normalizeOwnerKey(existingUserId)
+      : "guest";
+
   const normalized: ChatSession = {
     ...session,
-    userId: session.userId || existingUserId || "guest",
+    userId: resolvedUserId,
     updatedAt: session.updatedAt || Date.now(),
     createdAt: session.createdAt || Date.now(),
   };
@@ -191,7 +234,11 @@ export async function saveChatSession(session: ChatSession): Promise<void> {
   } catch {}
 }
 
-export async function getChatSession(id: string): Promise<ChatSession | null> {
+export async function getChatSession(
+  id: string,
+  expectedOwnerId?: string,
+  expectedAltOwnerId?: string
+): Promise<ChatSession | null> {
   try {
     const db = await openIndexedDb();
     const tx = db.transaction(SESSIONS_STORE, "readonly");
@@ -200,7 +247,12 @@ export async function getChatSession(id: string): Promise<ChatSession | null> {
     return new Promise((resolve) => {
       req.onsuccess = () => {
         const result = req.result || null;
-        if (result && !isSessionWithin7Days(result)) {
+        if (!result || !isSessionWithin7Days(result)) {
+          resolve(null);
+        } else if (
+          expectedOwnerId &&
+          !sessionBelongsToOwner(result.userId, expectedOwnerId, expectedAltOwnerId)
+        ) {
           resolve(null);
         } else {
           resolve(result);
@@ -212,16 +264,87 @@ export async function getChatSession(id: string): Promise<ChatSession | null> {
     const all = getAllSessionsFromLocalStorage();
     const found = all.find((s) => s.id === id);
     if (found && isSessionWithin7Days(found)) {
+      if (
+        expectedOwnerId &&
+        !sessionBelongsToOwner(found.userId, expectedOwnerId, expectedAltOwnerId)
+      ) {
+        return null;
+      }
       return found;
     }
     return null;
   }
 }
 
+/**
+ * Collapses accidental duplicate ghost sessions created by legacy parallel save races while
+ * keeping genuine separate conversations intact (even if they start with similar queries).
+ */
+export function deduplicateChatSessions(
+  sessions: ChatSession[],
+  singleOwnerScoped: boolean = false
+): ChatSession[] {
+  if (!Array.isArray(sessions) || sessions.length <= 1) {
+    return Array.isArray(sessions) ? sessions : [];
+  }
+
+  const getMsgSignature = (m: ChatMessage): string => {
+    const primaryId = m.decision?.primaryItem?.item?.id || "";
+    const textBody = (m.text || m.decision?.summaryText || "").trim().toLowerCase();
+    return `${m.sender}|${primaryId}|${textBody}`;
+  };
+
+  // Prefer fuller conversations first, then most recently updated
+  const prioritized = [...sessions].sort((a, b) => {
+    const lenDiff = (b.messages?.length || 0) - (a.messages?.length || 0);
+    if (lenDiff !== 0) return lenDiff;
+    return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+  });
+
+  const kept: ChatSession[] = [];
+
+  for (const candidate of prioritized) {
+    const candMsgs = candidate.messages || [];
+    if (candMsgs.length === 0) continue;
+
+    const candOwner = normalizeOwnerKey(candidate.userId || "guest");
+    const candFirstTs = Number(candMsgs[0]?.timestamp || candidate.createdAt || 0);
+
+    const isGhostClone = kept.some((existing) => {
+      if (!singleOwnerScoped) {
+        const existingOwner = normalizeOwnerKey(existing.userId || "guest");
+        if (existingOwner !== candOwner) return false;
+      }
+
+      const existMsgs = existing.messages || [];
+      if (existMsgs.length < candMsgs.length) return false;
+
+      const existFirstTs = Number(existMsgs[0]?.timestamp || existing.createdAt || 0);
+      if (!candFirstTs || !existFirstTs || Math.abs(existFirstTs - candFirstTs) > 10_000) {
+        return false;
+      }
+
+      for (let i = 0; i < candMsgs.length; i++) {
+        if (getMsgSignature(candMsgs[i]) !== getMsgSignature(existMsgs[i])) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    if (!isGhostClone) {
+      kept.push(candidate);
+    }
+  }
+
+  return kept.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+}
+
 export async function getAllChatSessions(
   filterUserId?: string,
   userAltId?: string
 ): Promise<ChatSession[]> {
+  const isOwnerFiltered = Boolean(filterUserId && filterUserId !== "all");
   try {
     // Background prune expired sessions
     pruneExpiredSessions().catch(() => {});
@@ -264,18 +387,13 @@ export async function getAllChatSessions(
     // Filter strictly for 7-day retention window
     merged = merged.filter((s) => isSessionWithin7Days(s));
 
-    // Sort by recency
-    merged.sort((a, b) => b.updatedAt - a.updatedAt);
-
-    // Filter sessions matching account (email or auth UUID)
-    if (filterUserId && filterUserId !== "all") {
-      merged = merged.filter((s) => {
-        const sid = s.userId || "guest";
-        return sid === filterUserId || (userAltId && sid === userAltId);
-      });
+    // Filter sessions strictly matching account (normalized email or auth UUID)
+    if (isOwnerFiltered && filterUserId) {
+      merged = merged.filter((s) => sessionBelongsToOwner(s.userId, filterUserId, userAltId));
     }
 
-    return merged;
+    // Deduplicate ghost race copies and sort by recency
+    return deduplicateChatSessions(merged, isOwnerFiltered);
   } catch {
     return getAllSessionsFromLocalStorage(filterUserId, userAltId);
   }
@@ -346,37 +464,39 @@ function getAllSessionsFromLocalStorage(filterUserId?: string, userAltId?: strin
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_SESSIONS_KEY);
     if (!raw) return [];
+    const isOwnerFiltered = Boolean(filterUserId && filterUserId !== "all");
     let all: ChatSession[] = JSON.parse(raw);
     all = all.filter((s) => isSessionWithin7Days(s));
-    if (filterUserId && filterUserId !== "all") {
-      all = all.filter((s) => {
-        const sid = s.userId || "guest";
-        return sid === filterUserId || (userAltId && sid === userAltId);
-      });
+    if (isOwnerFiltered && filterUserId) {
+      all = all.filter((s) => sessionBelongsToOwner(s.userId, filterUserId, userAltId));
     }
-    return all;
+    return deduplicateChatSessions(all, isOwnerFiltered);
   } catch {
     return [];
   }
 }
 
 // -------------------------------------------------------------
-// USER PREFERENCES & LIKES/DISLIKES PROFILE DATABASE
+// USER PREFERENCES & LIKES/DISLIKES PROFILE DATABASE (Per-User Scoped)
 // -------------------------------------------------------------
 
-export async function getUserProfile(): Promise<UserPreferencesDatabase> {
+export async function getUserProfile(userId: string = "guest"): Promise<UserPreferencesDatabase> {
+  const ownerKey = normalizeOwnerKey(userId);
+  const idbKey = ownerKey === "guest" ? "profile" : `profile:${ownerKey}`;
+  const lsKey = ownerKey === "guest" ? LOCAL_STORAGE_PROFILE_KEY : `${LOCAL_STORAGE_PROFILE_KEY}:${ownerKey}`;
+
   try {
     const db = await openIndexedDb();
     const tx = db.transaction(PROFILE_STORE, "readonly");
     const store = tx.objectStore(PROFILE_STORE);
-    const req = store.get("profile");
+    const req = store.get(idbKey);
     return new Promise((resolve) => {
       req.onsuccess = () => resolve(req.result?.data || DEFAULT_PROFILE);
       req.onerror = () => resolve(DEFAULT_PROFILE);
     });
   } catch {
     try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_PROFILE_KEY);
+      const raw = localStorage.getItem(lsKey);
       return raw ? JSON.parse(raw) : DEFAULT_PROFILE;
     } catch {
       return DEFAULT_PROFILE;
@@ -384,8 +504,15 @@ export async function getUserProfile(): Promise<UserPreferencesDatabase> {
   }
 }
 
-export async function updateUserProfile(updates: Partial<UserPreferencesDatabase>): Promise<UserPreferencesDatabase> {
-  const current = await getUserProfile();
+export async function updateUserProfile(
+  updates: Partial<UserPreferencesDatabase>,
+  userId: string = "guest"
+): Promise<UserPreferencesDatabase> {
+  const ownerKey = normalizeOwnerKey(userId);
+  const idbKey = ownerKey === "guest" ? "profile" : `profile:${ownerKey}`;
+  const lsKey = ownerKey === "guest" ? LOCAL_STORAGE_PROFILE_KEY : `${LOCAL_STORAGE_PROFILE_KEY}:${ownerKey}`;
+
+  const current = await getUserProfile(ownerKey);
   const merged: UserPreferencesDatabase = {
     ...current,
     ...updates,
@@ -398,11 +525,11 @@ export async function updateUserProfile(updates: Partial<UserPreferencesDatabase
   try {
     const db = await openIndexedDb();
     const tx = db.transaction(PROFILE_STORE, "readwrite");
-    tx.objectStore(PROFILE_STORE).put({ key: "profile", data: merged });
+    tx.objectStore(PROFILE_STORE).put({ key: idbKey, data: merged });
   } catch {}
 
   try {
-    localStorage.setItem(LOCAL_STORAGE_PROFILE_KEY, JSON.stringify(merged));
+    localStorage.setItem(lsKey, JSON.stringify(merged));
   } catch {}
 
   return merged;

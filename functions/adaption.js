@@ -13,6 +13,11 @@
 import {
   buildCorsHeaders,
   validateRequestOriginAndHeaders,
+  extractClientIp,
+  verifyTurnstileToken,
+  resolveVerifiedAuthUser,
+  validateCampusFoodProxyPayload,
+  looksLikeTruncatedOutput,
   checkRateLimits,
   readValidatedJsonBody,
   sanitizeServerError,
@@ -33,6 +38,8 @@ const ALLOWED_ADAPTION_MODELS = [
   "qwen3.8-27b",
   "qwen3.5-397b",
 ];
+
+const REASONING_MODELS = new Set(["glm-5.3-flash", "deepseek-v4-flash", "qwen3.5-397b"]);
 
 function stripThinkingAndFences(text) {
   return String(text || "")
@@ -107,13 +114,17 @@ export async function onRequestPost(context) {
     );
   }
 
-  // Dual-window IP rate limit + global circuit breaker for System Settings AI (anti-DoW)
-  const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
-  const rateCheck = checkRateLimits(clientIp, {
-    bucket: "adaption",
-    perMinute: 20,
-    perHour: 120,
-  });
+  // Dual-window IP/User rate limit + global circuit breaker for System Settings AI (anti-DoW)
+  const clientIp = extractClientIp(request);
+  const authContext = await resolveVerifiedAuthUser(request, env);
+  const rateCheck = checkRateLimits(
+    authContext.authenticated && authContext.userId ? `uid_${authContext.userId}` : `ip_${clientIp}`,
+    {
+      bucket: "adaption",
+      perMinute: authContext.authenticated ? 20 : 10,
+      perHour: authContext.authenticated ? 120 : 40,
+    }
+  );
 
   if (!rateCheck.allowed) {
     return new Response(
@@ -137,6 +148,16 @@ export async function onRequestPost(context) {
   }
 
   const body = bodyResult.body;
+
+  if (env?.TURNSTILE_ENFORCE_AI === "true") {
+    const turnstileCheck = await verifyTurnstileToken(request, body, env);
+    if (!turnstileCheck.ok) {
+      return new Response(
+        JSON.stringify({ error: { message: turnstileCheck.message } }),
+        { status: turnstileCheck.status || 403, headers: corsHeaders }
+      );
+    }
+  }
 
   try {
     // Strictly load System Adaption API Keys from Cloudflare server environment ONLY
@@ -189,12 +210,25 @@ export async function onRequestPost(context) {
     const candidateModels = Array.from(
       new Set([
         requestedModel,
-        "glm-5.3-flash",
         "gemma-4-31b-it",
-        "deepseek-v4-flash",
+        "glm-5.3-flash",
         "qwen3.8-27b",
+        "deepseek-v4-flash",
       ])
     );
+
+    // Server-side guard blocking arbitrary non-CanteenCue LLM proxy abuse
+    const guardCheck = validateCampusFoodProxyPayload({
+      prompt: typeof body.prompt === "string" ? body.prompt : "",
+      texts: Array.isArray(body.input) ? body.input.map((m) => String(m?.content || "")) : [],
+      instructions: typeof body.instructions === "string" ? body.instructions : "",
+    });
+    if (!guardCheck.ok) {
+      return new Response(
+        JSON.stringify({ error: { message: guardCheck.message } }),
+        { status: guardCheck.status || 400, headers: corsHeaders }
+      );
+    }
 
     // Build clamped Responses API payload
     let basePayload;
@@ -221,14 +255,16 @@ export async function onRequestPost(context) {
       }
 
       const rawInstructions = typeof body.instructions === "string" ? body.instructions.trim() : "";
-      const clampedInstructions = rawInstructions.slice(0, 28000);
-      const rawMaxTokens = Number(body.max_output_tokens) || 1000;
+      const safeInstructions = rawInstructions.startsWith("You are CanteenCue")
+        ? rawInstructions.slice(0, 30000)
+        : `You are CanteenCue, the ITER campus canteen food assistant. ONLY answer campus food and menu questions. ${rawInstructions.slice(0, 300)}`.trim();
+      const rawMaxTokens = Number(body.max_output_tokens) || 1200;
       const clampedMaxTokens = Math.min(Math.max(Math.floor(rawMaxTokens), 64), 1400);
       const rawTemp = typeof body.temperature === "number" ? body.temperature : 0.2;
       const clampedTemp = Math.min(Math.max(rawTemp, 0), 1);
 
       basePayload = {
-        ...(clampedInstructions && { instructions: clampedInstructions }),
+        ...(safeInstructions && { instructions: safeInstructions }),
         input: sanitizedTurns,
         temperature: clampedTemp,
         max_output_tokens: clampedMaxTokens,
@@ -242,6 +278,8 @@ export async function onRequestPost(context) {
 
     let lastStatus = 502;
     let lastErrorMessage = "System AI service could not respond.";
+    let bestTruncatedBackup = null;
+    let disableReasoningParam = false;
     const MAX_TOTAL_ATTEMPTS = Math.min(Math.max(candidateKeys.length + 2, 4), 6);
     let attemptCount = 0;
 
@@ -255,6 +293,9 @@ export async function onRequestPost(context) {
         const attemptPayload = {
           model,
           ...basePayload,
+          ...(!disableReasoningParam && REASONING_MODELS.has(model) && basePayload.max_output_tokens >= 200
+            ? { reasoning: { effort: "low" } }
+            : {}),
         };
 
         try {
@@ -273,13 +314,25 @@ export async function onRequestPost(context) {
           if (upstreamRes.ok) {
             const extractedText = extractTextFromAdaptionResponse(responseData);
             if (extractedText) {
-              // Return immediately on first valid 200 response for lowest possible latency
+              const isIncomplete =
+                responseData?.status === "incomplete" ||
+                (Boolean(basePayload.instructions) && looksLikeTruncatedOutput(extractedText));
+
+              if (isIncomplete && attemptCount < MAX_TOTAL_ATTEMPTS) {
+                if (!bestTruncatedBackup) {
+                  bestTruncatedBackup = { text: extractedText, model, status: responseData?.status || "incomplete" };
+                }
+                console.warn(`Adaption model ${model} returned truncated/incomplete output, failing over to complete response`);
+                continue;
+              }
+
               return new Response(
                 JSON.stringify({
                   text: extractedText,
                   model,
                   provider: "adaption",
                   status: responseData?.status || "completed",
+                  incomplete: isIncomplete,
                 }),
                 { status: 200, headers: corsHeaders }
               );
@@ -298,6 +351,14 @@ export async function onRequestPost(context) {
             `HTTP ${upstreamRes.status}`;
           lastErrorMessage = sanitizeServerError(String(rawErrMsg));
 
+          if (
+            (upstreamRes.status === 400 || upstreamRes.status === 422) &&
+            String(rawErrMsg).toLowerCase().includes("reasoning") &&
+            "reasoning" in attemptPayload
+          ) {
+            disableReasoningParam = true;
+          }
+
           // Auth / Credit exhaustion / Rate Limit on this specific key -> cooldown & failover to next key
           if (
             upstreamRes.status === 401 ||
@@ -312,6 +373,7 @@ export async function onRequestPost(context) {
 
           // Model retired / unsupported temperature / overloaded -> try next model
           if (
+            upstreamRes.status === 400 ||
             upstreamRes.status === 404 ||
             upstreamRes.status === 422 ||
             upstreamRes.status === 500 ||
@@ -336,6 +398,19 @@ export async function onRequestPost(context) {
           break;
         }
       }
+    }
+
+    if (bestTruncatedBackup) {
+      return new Response(
+        JSON.stringify({
+          text: bestTruncatedBackup.text,
+          model: bestTruncatedBackup.model,
+          provider: "adaption",
+          status: bestTruncatedBackup.status,
+          incomplete: true,
+        }),
+        { status: 200, headers: corsHeaders }
+      );
     }
 
     return new Response(

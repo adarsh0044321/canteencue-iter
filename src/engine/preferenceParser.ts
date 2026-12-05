@@ -921,6 +921,13 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
 
   // Extract Exclusions
   const exclusionList: string[] = [...(currentState.exclusions || [])];
+  if (isExplicitVeg && /\bvegan\b/i.test(text)) {
+    for (const dairyTerm of ["paneer", "cheese", "butter", "cream", "milk", "curd", "lassi", "dahi", "malai", "ghee"]) {
+      if (!exclusionList.includes(dairyTerm)) {
+        exclusionList.push(dairyTerm);
+      }
+    }
+  }
   const exclusionPatterns = [
     /(?:not|no|don't want|dont want|without|exclude|avoid|never)\s+(?:any\s+)?(noodles?|rice|rolls?|thali|chicken|paneer|gravy|mushrooms?|egg|eggs?|meat|fish|curd|dosa|sandwich|burger|pizza|pasta|spicy|sweet|fried|oily|sugar|heavy)/gi,
   ];
@@ -1091,10 +1098,14 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
 
   // Check Failure Case 2: Specific request for item that exceeds budget (e.g. Chicken Thali or Special Mix Non-Veg Fried Rice under ₹100)
   // Strictly grounded on official campus catalog items (Chicken Thali ₹110+, Chicken Biriyani ₹120+, Special Mix Non-Veg Fried Rice ₹130)
+  const resolvedBudgetCap = extracted.budget !== undefined ? extracted.budget : currentState.budget;
   if (
+    resolvedBudgetCap !== null &&
+    resolvedBudgetCap !== undefined &&
+    resolvedBudgetCap > 0 &&
+    resolvedBudgetCap <= 100 &&
     (text.includes("chicken thali") || text.includes("chicken rice") || text.includes("mix non-veg") || text.includes("chicken biryani") || text.includes("chicken biriyani")) &&
-    !hasNegatedTerm(text, "chicken\\s+thali|chicken\\s+rice|chicken\\s+biriyani|chicken\\s+biryani") &&
-    (extracted.budget || currentState.budget || 0) <= 100
+    !hasNegatedTerm(text, "chicken\\s+thali|chicken\\s+rice|chicken\\s+biriyani|chicken\\s+biryani")
   ) {
     return {
       intentType: "over_budget_item",

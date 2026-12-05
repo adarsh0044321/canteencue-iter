@@ -14,6 +14,9 @@
 import {
   buildCorsHeaders,
   validateRequestOriginAndHeaders,
+  extractClientIp,
+  validateCampusFoodProxyPayload,
+  looksLikeTruncatedOutput,
   checkRateLimits,
   readValidatedJsonBody,
   sanitizeServerError,
@@ -67,11 +70,11 @@ export async function onRequestPost(context) {
     );
   }
 
-  const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+  const clientIp = extractClientIp(request);
   const rateCheck = checkRateLimits(clientIp, {
     bucket: "gemini",
-    perMinute: 35,
-    perHour: 240,
+    perMinute: 30,
+    perHour: 200,
   });
 
   if (!rateCheck.allowed) {
@@ -165,14 +168,34 @@ export async function onRequestPost(context) {
       ])
     );
 
-    // Build Google Generative Language payload
+    // Guard against arbitrary non-food proxy abuse or safety setting removal
+    const userTexts = Array.isArray(body.contents)
+      ? body.contents.flatMap((c) => (Array.isArray(c?.parts) ? c.parts.map((p) => String(p?.text || "")) : []))
+      : [];
+    const sysInstText =
+      body.system_instruction?.parts?.map((p) => String(p?.text || "")).join(" ") || "";
+    const guardCheck = validateCampusFoodProxyPayload({
+      prompt: typeof body.prompt === "string" ? body.prompt : "",
+      texts: userTexts,
+      instructions: sysInstText,
+    });
+    if (!guardCheck.ok) {
+      return new Response(
+        JSON.stringify({ error: { message: guardCheck.message } }),
+        { status: guardCheck.status || 400, headers: corsHeaders }
+      );
+    }
+
+    // Build Google Generative Language payload (never forward caller safetySettings)
     let baseGooglePayload;
     if (Array.isArray(body.contents) && body.contents.length > 0) {
+      const sanitizedSystemInst = sysInstText.startsWith("You are CanteenCue")
+        ? { parts: [{ text: sysInstText.slice(0, 30000) }] }
+        : { parts: [{ text: "You are CanteenCue, the ITER campus canteen food assistant. Only answer campus food and menu questions." }] };
       baseGooglePayload = {
         contents: body.contents.slice(-10),
-        ...(body.system_instruction && { system_instruction: body.system_instruction }),
+        system_instruction: sanitizedSystemInst,
         ...(body.generationConfig && { generationConfig: { ...body.generationConfig } }),
-        ...(body.safetySettings && { safetySettings: body.safetySettings }),
       };
     } else if (typeof body.prompt === "string" && body.prompt.trim()) {
       baseGooglePayload = {
@@ -191,8 +214,8 @@ export async function onRequestPost(context) {
     }
 
     // Clamp maxOutputTokens strictly on server (anti-abuse)
-    const rawMaxTokens = Number(baseGooglePayload.generationConfig?.maxOutputTokens) || 900;
-    const clampedMaxTokens = Math.min(Math.max(Math.floor(rawMaxTokens), 16), 1200);
+    const rawMaxTokens = Number(baseGooglePayload.generationConfig?.maxOutputTokens) || 1200;
+    const clampedMaxTokens = Math.min(Math.max(Math.floor(rawMaxTokens), 16), 1400);
     baseGooglePayload.generationConfig = {
       ...(baseGooglePayload.generationConfig || {}),
       maxOutputTokens: clampedMaxTokens,
@@ -237,7 +260,17 @@ export async function onRequestPost(context) {
         lastErrorData = responseData;
 
         if (googleResponse.ok) {
-          return new Response(JSON.stringify(responseData), {
+          const candText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const finishReason = responseData?.candidates?.[0]?.finishReason;
+          const isCut =
+            finishReason === "MAX_TOKENS" ||
+            (Boolean(baseGooglePayload.system_instruction) && looksLikeTruncatedOutput(candText));
+          if (isCut && attempts < MAX_MODEL_ATTEMPTS) {
+            console.warn(`Gemini model ${model} hit MAX_TOKENS/truncation, failing over to next model`);
+            lastErrorData = responseData;
+            continue;
+          }
+          return new Response(JSON.stringify({ ...responseData, incomplete: isCut }), {
             status: 200,
             headers: corsHeaders,
           });

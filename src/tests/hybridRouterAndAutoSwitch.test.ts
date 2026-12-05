@@ -428,5 +428,119 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(confirmRoute.response.alternatives).toEqual([]);
       expect(confirmRoute.response.combination).toBeUndefined();
     });
+
+    it("detects mid-sentence truncation, avoids substring prose false matches like tea-in-steam, and never recycles stale cards on ungrounded replies", async () => {
+      const cutJson = '{"type":"recommendation","summaryText":"Let\'s add some heat before your Chocobar Mini: Chilli Garlic';
+      const cutParsed = aiService.parseLlmJsonSafely(cutJson);
+      expect(cutParsed._wasTruncated).toBe(true);
+
+      // "steam" must NOT match menu item "Tea"
+      const steamProse = aiService.parseLlmJsonSafely("Enjoy a warm steam snack platter instead of heavy food.");
+      expect(steamProse.primaryItemName).toBeNull();
+
+      // If /adaption returns truncated text, processAiDecision degrades cleanly to spicy offline recommendation (never Chocobar Mini!)
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
+      );
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            text: cutJson,
+            incomplete: true,
+            model: "glm-5.3-flash",
+            provider: "adaption",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      const chocobarPrev = processUserDecision("Can I get Chocobar Mini (40 ml) from Store-1?").response.primaryItem;
+      const spicyTurn = await aiService.processAiDecision(
+        "anyways lets go with somethigns picy along with it",
+        [],
+        INITIAL_PREFERENCE_STATE,
+        chocobarPrev
+      );
+      expect(spicyTurn.response.summaryText).not.toContain("Chilli Garlic");
+      if (spicyTurn.response.primaryItem) {
+        expect(spicyTurn.response.primaryItem.item.name).not.toBe("Chocobar Mini (40 ml)");
+      }
+    });
+
+    it("does not trigger over-budget failure when no budget is set and respects veg diet on budget fallback", () => {
+      // No budget active -> chicken biryani should match normally
+      const unbudgeted = processUserDecision("I want chicken biriyani", INITIAL_PREFERENCE_STATE);
+      expect(unbudgeted.response.type).toBe("recommendation");
+      expect(unbudgeted.response.failureCase).toBeUndefined();
+
+      // Vegetarian state + pricey specific item under low budget -> never recommend Chicken Kasa fallback
+      const vegState = { ...INITIAL_PREFERENCE_STATE, dietary: "vegetarian" as const, budget: 50, maxBudget: true };
+      const overBudgetSpecific = processUserDecision("Can I get Paneer Pizza?", vegState);
+      expect(overBudgetSpecific.response.type).toBe("alternative_only");
+      expect(overBudgetSpecific.response.alternatives[0].item.dietary).toBe("vegetarian");
+    });
+
+    it("detects and auto-completes closed-JSON mid-phrase cutoffs like 'With 100 rupees you can get' after retry", async () => {
+      const closedCutJson = JSON.stringify({
+        type: "recommendation",
+        primaryItemName: "Veg Thali",
+        summaryText: "With 100 rupees you can get",
+        whyFitsList: ["Affordable meal under ₹100"],
+        alternatives: [],
+      });
+
+      expect(aiService.isSummaryLikelyTruncated("With 100 rupees you can get")).toBe(true);
+      expect(aiService.isSummaryLikelyTruncated("Try Veg Thali from SAI KHANA KHAZANA (2nd Floor) for ₹70.")).toBe(false);
+
+      const parsedCut = aiService.parseLlmJsonSafely(closedCutJson);
+      expect(parsedCut._summaryCutOff).toBe(true);
+      expect(parsedCut._wasTruncated).toBeUndefined();
+
+      // If both initial & retry models return valid closed JSON whose summaryText stopped mid-phrase,
+      // processAiDecision must auto-complete the summary instead of leaving a broken sentence
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
+      );
+      const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+        new Response(
+          JSON.stringify({
+            text: closedCutJson,
+            incomplete: false,
+            model: "gemma-4-31b-it",
+            provider: "adaption",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      const res = await aiService.processAiDecision(
+        "Hyaku rupi ika de nani ga kaemasu ka?",
+        [],
+        INITIAL_PREFERENCE_STATE
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(2); // Initial attempt + automatic retry on _summaryCutOff
+      expect(res.response.primaryItem?.item.name).toBe("Veg Thali");
+      expect(res.response.summaryText).toContain("Veg Thali");
+      expect(res.response.summaryText).toContain("SAI KHANA KHAZANA (2nd Floor)");
+      expect(res.response.summaryText).toMatch(/₹70\.$/);
+    });
+
+    it("skips duplicate parallel saveChatSession writes when App.tsx passes skipSessionPersist: true", async () => {
+      mockLocalStorage.clear();
+      await routeUserDecision(
+        "maggie",
+        [],
+        INITIAL_PREFERENCE_STATE,
+        undefined,
+        {
+          sessionId: "session_app_authoritative",
+          userId: "adarsh@gmail.com",
+          skipSessionPersist: true,
+        }
+      );
+      expect(mockLocalStorage.getItem("canteencue_chat_sessions")).toBeNull();
+    });
   });
 });

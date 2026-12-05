@@ -258,7 +258,7 @@ export async function signInWithGoogle(): Promise<{
               success: false,
               isProviderDisabled: true,
               message:
-                "Google OAuth provider is not yet activated in your Supabase Auth Dashboard (Authentication → Providers → Google). In the meantime, please sign in or register with your SOA email & password.",
+                "Google OAuth provider is not yet activated in your Supabase Auth Dashboard (Authentication → Providers → Google). In the meantime, please sign in or register with your @gmail.com address & password.",
             };
           }
         }
@@ -384,7 +384,8 @@ export function clearLoginAttempts(email: string): void {
  */
 export async function signInWithPassword(
   email: string,
-  password: string
+  password: string,
+  captchaToken?: string
 ): Promise<SignInResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -419,6 +420,7 @@ export async function signInWithPassword(
     const { data, error } = await client.auth.signInWithPassword({
       email: trimmedEmail,
       password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     });
 
     if (error) {
@@ -482,7 +484,8 @@ export interface RegistrationResult {
 export async function registerWithEmailAndPassword(
   email: string,
   password: string,
-  fullName?: string
+  fullName?: string,
+  captchaToken?: string
 ): Promise<RegistrationResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -549,6 +552,7 @@ export async function registerWithEmailAndPassword(
       password,
       options: {
         emailRedirectTo: redirectUrl,
+        ...(captchaToken ? { captchaToken } : {}),
         data: {
           full_name: cleanFullName,
           name: cleanFullName,
@@ -610,7 +614,8 @@ export async function registerWithEmailAndPassword(
  * Resend confirmation email if Supabase email confirmation is enabled
  */
 export async function resendVerificationEmail(
-  email: string
+  email: string,
+  captchaToken?: string
 ): Promise<{ success: boolean; message: string }> {
   const client = getSupabaseClient();
   if (!client) {
@@ -625,10 +630,14 @@ export async function resendVerificationEmail(
 
   try {
     const redirectUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+    const resendOptions: { emailRedirectTo?: string; captchaToken?: string } = {
+      ...(redirectUrl ? { emailRedirectTo: redirectUrl } : {}),
+      ...(captchaToken ? { captchaToken } : {}),
+    };
     const { error } = await client.auth.resend({
       type: "signup",
       email: trimmedEmail,
-      options: redirectUrl ? { emailRedirectTo: redirectUrl } : undefined,
+      ...(Object.keys(resendOptions).length > 0 ? { options: resendOptions } : {}),
     });
     if (error) {
       return { success: false, message: error.message };
@@ -663,6 +672,13 @@ export async function updateUserPassword(
     return { success: false, message: "Database is not connected." };
   }
 
+  if (!newPassword || newPassword.length < 8) {
+    return { success: false, message: "Password must be at least 8 characters long." };
+  }
+  if (newPassword.length > 128) {
+    return { success: false, message: "Password exceeds maximum permitted length (128 characters)." };
+  }
+
   try {
     const { error } = await client.auth.updateUser({
       password: newPassword,
@@ -674,7 +690,7 @@ export async function updateUserPassword(
 
     return {
       success: true,
-      message: "Password configured successfully!",
+      message: "Password updated successfully!",
     };
   } catch (err: any) {
     return {
@@ -688,16 +704,30 @@ export async function updateUserPassword(
  * Send password reset email instructions
  */
 export async function sendPasswordResetOtp(
-  email: string
+  email: string,
+  captchaToken?: string
 ): Promise<{ success: boolean; message: string }> {
   const client = getSupabaseClient();
   if (!client) {
     return { success: false, message: "Database is not connected." };
   }
 
+  const trimmedEmail = email.trim().toLowerCase();
+  const validation = validateRealEmail(trimmedEmail);
+  if (!validation.isValid) {
+    return { success: false, message: validation.reason || "Please enter a valid @gmail.com address." };
+  }
+
   try {
-    const trimmedEmail = email.trim().toLowerCase();
-    const { error } = await client.auth.resetPasswordForEmail(trimmedEmail);
+    const redirectUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+    const resetOptions: { redirectTo?: string; captchaToken?: string } = {
+      ...(redirectUrl ? { redirectTo: redirectUrl } : {}),
+      ...(captchaToken ? { captchaToken } : {}),
+    };
+    const { error } = await client.auth.resetPasswordForEmail(
+      trimmedEmail,
+      Object.keys(resetOptions).length > 0 ? resetOptions : undefined
+    );
     if (error) {
       return { success: false, message: error.message };
     }
@@ -755,16 +785,18 @@ export async function getInitialSession(): Promise<{ user: User | null; session:
 }
 
 /**
- * Subscribe to auth state changes
+ * Subscribe to auth state changes (passes event name so PASSWORD_RECOVERY can trigger reset UI)
  */
-export function subscribeToAuthChanges(callback: (user: User | null) => void): () => void {
+export function subscribeToAuthChanges(
+  callback: (user: User | null, event?: string) => void
+): () => void {
   const client = getSupabaseClient();
   if (!client) {
     return () => {};
   }
 
-  const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-    callback(session?.user || null);
+  const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+    callback(session?.user || null, event);
   });
 
   return () => {

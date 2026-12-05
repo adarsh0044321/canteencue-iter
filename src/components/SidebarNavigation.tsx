@@ -113,19 +113,31 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   avatarImageUrl = null,
   onOpenAvatarPicker,
 }) => {
-  const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hoveredTooltip, setHoveredTooltip] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const activeUserId = userEmail || userId || "guest";
+  const activeUserId = isGuest ? "guest" : (userEmail?.trim().toLowerCase() || userId || "guest");
+  const activeAltUserId = isGuest ? undefined : (userId || undefined);
 
-  // Refresh sessions when active user or current session changes
+  const [sessionState, setSessionState] = useState<{ ownerKey: string; list: ChatSession[] }>({
+    ownerKey: activeUserId,
+    list: [],
+  });
+  const sessions = useMemo(
+    () => (sessionState.ownerKey === activeUserId ? sessionState.list : []),
+    [sessionState, activeUserId]
+  );
+
+  // Reload sessions cleanly when active account or current session changes
   useEffect(() => {
     let isCancelled = false;
-    getAllChatSessions(activeUserId, userId || undefined)
+    const fetchingOwner = activeUserId;
+    getAllChatSessions(fetchingOwner, activeAltUserId)
       .then((all) => {
-        if (!isCancelled) setSessions(all);
+        if (!isCancelled) {
+          setSessionState({ ownerKey: fetchingOwner, list: all });
+        }
       })
       .catch((err) => {
         console.warn("Failed to load sidebar chat sessions:", err);
@@ -133,15 +145,18 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [activeUserId, userId, currentSessionId]);
+  }, [activeUserId, activeAltUserId, currentSessionId]);
 
   // Periodic poll to pick up newly saved decisions
   useEffect(() => {
     let isCancelled = false;
+    const fetchingOwner = activeUserId;
     const interval = setInterval(() => {
-      getAllChatSessions(activeUserId, userId || undefined)
+      getAllChatSessions(fetchingOwner, activeAltUserId)
         .then((all) => {
-          if (!isCancelled) setSessions(all);
+          if (!isCancelled) {
+            setSessionState({ ownerKey: fetchingOwner, list: all });
+          }
         })
         .catch(() => {});
     }, 6000);
@@ -149,7 +164,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       isCancelled = true;
       clearInterval(interval);
     };
-  }, [activeUserId, userId]);
+  }, [activeUserId, activeAltUserId]);
 
   // Filter sessions based on search input
   const filteredSessions = useMemo(() => {
@@ -172,7 +187,10 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     e.stopPropagation();
     try {
       await deleteChatSession(sessionId);
-      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      setSessionState((prev) => ({
+        ownerKey: prev.ownerKey,
+        list: prev.list.filter((s) => s.id !== sessionId),
+      }));
       if (sessionId === currentSessionId) {
         onNewDecision();
       }
