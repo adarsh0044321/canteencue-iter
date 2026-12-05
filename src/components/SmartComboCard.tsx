@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { MealCombination } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 import { Utensils, Clock, Check, Share2, Copy } from "lucide-react";
 
 interface SmartComboCardProps {
@@ -9,8 +10,10 @@ interface SmartComboCardProps {
 export const SmartComboCard: React.FC<SmartComboCardProps> = ({ combination }) => {
   const { mainItem, pairingItem, totalPrice, comboReason, estimatedPreparationTime } = combination;
   const [copied, setCopied] = useState<boolean>(false);
+  const mainShopDisplay = formatShopWithFloor(mainItem.shop, mainItem.floor);
+  const pairingShopDisplay = formatShopWithFloor(pairingItem.shop, pairingItem.floor);
 
-  const formattedShareText = `🍱 CanteenCue Smart Meal Combo:\n• Main: ${mainItem.name} (${mainItem.shop})\n• Pairing: ${pairingItem.name} (${pairingItem.shop})\n• Total Price: ₹${totalPrice} | Prep Time: ~${estimatedPreparationTime || 12} mins\n• Why it fits: ${comboReason}\n\nDecided with CanteenCue AI!`;
+  const formattedShareText = `🍱 CanteenCue Smart Meal Combo:\n• Main: ${mainItem.name} (${mainShopDisplay})\n• Pairing: ${pairingItem.name} (${pairingShopDisplay})\n• Total Price: ₹${totalPrice} | Prep Time: ~${estimatedPreparationTime || 12} mins\n• Why it fits: ${comboReason}\n\nDecided with CanteenCue AI!`;
 
   const handleCopy = async () => {
     try {
@@ -109,7 +112,7 @@ export const SmartComboCard: React.FC<SmartComboCardProps> = ({ combination }) =
             {mainItem.name} + {pairingItem.name}
           </h3>
           <p className="rec-shop" style={{ color: "#94a3b8" }}>
-            {mainItem.shop} {pairingItem.shop !== mainItem.shop ? `& ${pairingItem.shop}` : ""}
+            {mainShopDisplay} {pairingShopDisplay !== mainShopDisplay ? `& ${pairingShopDisplay}` : ""}
           </p>
         </div>
         <div className="rec-price" style={{ color: "#34d399" }}>

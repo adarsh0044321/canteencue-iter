@@ -4,7 +4,7 @@ import {
   RecommendationCandidate,
   AlternativeCandidate,
 } from "../data/types";
-import { getMenuItems, getItemById } from "../data/menuService";
+import { getMenuItems, getItemById, formatShopWithFloor } from "../data/menuService";
 import { parseUserQuery } from "./preferenceParser";
 import { filterCandidates, EvaluatedPortionItem } from "./constraintFilter";
 import { rankCandidates } from "./recommender";
@@ -117,7 +117,7 @@ export function processUserDecision(
   if (parsed.intentType === "off_menu_item") {
     const dish = parsed.specificItemQuery || "That dish";
     const allItems = getMenuItems();
-    const maggiItem = allItems.find((it) => it.shop === "MAGGIE POINT" && it.name.includes("Maggi")) || allItems.find((it) => it.name.includes("Maggi")) || allItems[0];
+    const maggiItem = allItems.find((it) => it.shop === "Foods and Fun" && it.name.includes("Maggi")) || allItems.find((it) => it.name.includes("Maggi")) || allItems[0];
     const paneerRoll = allItems.find((it) => it.name.toLowerCase() === "paneer roll") || allItems[1];
     const noodles = allItems.find((it) => it.name.toLowerCase().includes("schezwan noodles")) || allItems[2];
 
@@ -125,18 +125,19 @@ export function processUserDecision(
       {
         item: paneerRoll,
         selectedPrice: paneerRoll.portionOptions?.[0]?.price || paneerRoll.price,
-        reason: `${paneerRoll.name} from ${paneerRoll.shop} — crispy, savory student favorite`,
+        reason: `${paneerRoll.name} from ${formatShopWithFloor(paneerRoll.shop, paneerRoll.floor)} — crispy, savory student favorite`,
         type: "other_shop",
       },
       {
         item: noodles,
         selectedPrice: noodles.portionOptions?.[0]?.price || noodles.price,
-        reason: `${noodles.name} from ${noodles.shop} — filling and satisfying comfort pick`,
+        reason: `${noodles.name} from ${formatShopWithFloor(noodles.shop, noodles.floor)} — filling and satisfying comfort pick`,
         type: "other_shop",
       },
     ];
 
     const primaryPrice = maggiItem.portionOptions?.[0]?.price || maggiItem.price;
+    const maggiShopDisplay = formatShopWithFloor(maggiItem.shop, maggiItem.floor);
 
     return {
       response: {
@@ -147,16 +148,16 @@ export function processUserDecision(
           score: 95,
           matchedReasons: [
             `${dish} is not available on campus, but this is a top campus comfort favorite`,
-            `Prepared fresh at ${maggiItem.shop}`,
+            `Prepared fresh at ${maggiShopDisplay}`,
             `Budget-friendly at ₹${primaryPrice}`,
           ],
         },
         alternatives: alts,
-        summaryText: `${dish} isn't served at the campus canteens (our 10 outlets specialize in pizza, burgers, wraps, waffles, momos, pasta, rolls, noodles, South Indian dosas, thalis, biryani, Maggi, juices, and ice creams). Instead, I recommend ${maggiItem.name} from ${maggiItem.shop} for a delicious comfort meal!`,
+        summaryText: `${dish} isn't served at the campus canteens (our 9 outlets specialize in pizza, burgers, wraps, waffles, momos, pasta, rolls, noodles, South Indian dosas, thalis, biryani, Maggi, juices, and ice creams). Instead, I recommend ${maggiItem.name} from ${maggiShopDisplay} for a delicious comfort meal!`,
         whyFitsList: [
           `${dish} is not served at campus canteens`,
           `Recommended campus alternative: ${maggiItem.name}`,
-          `Priced at ₹${primaryPrice} at ${maggiItem.shop}`,
+          `Priced at ₹${primaryPrice} at ${maggiShopDisplay}`,
         ],
         suggestedFollowUps: [
           `Tell me more about ${maggiItem.name}`,
@@ -194,7 +195,7 @@ export function processUserDecision(
         whyFitsList: [
           "Cloud AI: Google Gemini Flash (Multi-turn conversational memory)",
           "Deterministic Fallback: CanteenCue Campus Decision Engine (Zero downtime)",
-          "Catalog: 10 campus canteen outlets with 800+ dishes",
+          "Catalog: 9 campus canteen outlets with 800+ dishes",
         ],
         alternatives: [],
         suggestedFollowUps: [
@@ -239,6 +240,9 @@ export function processUserDecision(
         type: isBCheaper ? "cheaper" : "other_shop",
       };
 
+      const foundAShopDisplay = formatShopWithFloor(foundA.shop, foundA.floor);
+      const foundBShopDisplay = formatShopWithFloor(foundB.shop, foundB.floor);
+
       const primaryCandidate: RecommendationCandidate = {
         item: foundA,
         selectedPrice: priceA,
@@ -246,14 +250,14 @@ export function processUserDecision(
         matchedReasons: [
           `Priced at ₹${priceA}`,
           `Dietary: ${foundA.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"}`,
-          `From ${foundA.shop}`,
+          `From ${foundAShopDisplay}`,
         ],
       };
 
       const explanationA = `${foundA.name} is priced at ₹${priceA} (${foundA.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"})`;
       const explanationB = `${foundB.name} is priced at ₹${priceB} (${foundB.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"})${isBCheaper ? ` — saving you ₹${priceDiff}` : ""}`;
 
-      const summary = `You asked why ${foundA.name} and not ${foundB.name}:\n• ${explanationB}.\n• ${explanationA}.\n• Both options are served fresh at ${foundA.shop === foundB.shop ? foundA.shop : `${foundA.shop} / ${foundB.shop}`}.\n\nIf you eat ${foundB.dietary === "vegetarian" ? "vegetarian meals" : "eggs/non-veg"}, ${foundB.name} is a great alternative! Would you like to switch to ${foundB.name}?`;
+      const summary = `You asked why ${foundA.name} and not ${foundB.name}:\n• ${explanationB}.\n• ${explanationA}.\n• Both options are served fresh at ${foundAShopDisplay === foundBShopDisplay ? foundAShopDisplay : `${foundAShopDisplay} / ${foundBShopDisplay}`}.\n\nIf you eat ${foundB.dietary === "vegetarian" ? "vegetarian meals" : "eggs/non-veg"}, ${foundB.name} is a great alternative! Would you like to switch to ${foundB.name}?`;
 
       return {
         response: {
@@ -263,7 +267,7 @@ export function processUserDecision(
           whyFitsList: [
             `${foundA.name}: ₹${priceA} (${foundA.dietary})`,
             `${foundB.name}: ₹${priceB} (${foundB.dietary}) — ${isBCheaper ? `₹${priceDiff} cheaper` : "alternative choice"}`,
-            `Campus outlet: ${foundA.shop}`,
+            `Campus outlet: ${foundAShopDisplay}`,
           ],
           alternatives: [altCandidate],
           suggestedFollowUps: [
@@ -283,15 +287,16 @@ export function processUserDecision(
   if (parsed.intentType === "why" && lastPrimaryItem) {
     const item = lastPrimaryItem.item;
     const price = lastPrimaryItem.selectedPrice;
+    const itemShopDisplay = formatShopWithFloor(item.shop, item.floor);
     return {
       response: {
         type: "recommendation",
         primaryItem: lastPrimaryItem,
-        summaryText: `You asked why I chose ${item.name} (₹${price}). It satisfied all your active constraints without exceeding budget, and matched your specific cravings closer than other options in the menu.`,
+        summaryText: `You asked why I chose ${item.name} from ${itemShopDisplay} (₹${price}). It satisfied all your active constraints without exceeding budget, and matched your specific cravings closer than other options in the menu.`,
         whyFitsList: [
           `Priced at ₹${price} ${currentState.budget ? `(within your ₹${currentState.budget} budget)` : ""}`,
           `Dietary: ${item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"}`,
-          `Category: ${item.category} from ${item.shop}`,
+          `Category: ${item.category} from ${itemShopDisplay}`,
           ...(currentState.craving || []).map((c: string) => `Matched craving: ${c}`),
         ],
         alternatives: [],
@@ -366,16 +371,16 @@ export function processUserDecision(
       const price = newPrimary.selectedPrice;
       const prevName = lastPrimaryItem.item.name;
       const newName = newPrimary.item.name;
-      const newShop = newPrimary.item.shop;
+      const newShopDisplay = formatShopWithFloor(newPrimary.item.shop, newPrimary.item.floor);
 
       return {
         response: {
           type: "recommendation",
           primaryItem: newPrimary,
-          summaryText: `Understood! Skipping ${prevName}. Instead, how about ${newName} from ${newShop} at ₹${price}? It fits your active preferences and gives you a delicious alternative.`,
+          summaryText: `Understood! Skipping ${prevName}. Instead, how about ${newName} from ${newShopDisplay} at ₹${price}? It fits your active preferences and gives you a delicious alternative.`,
           whyFitsList: [
             `Alternative to ${prevName}: Switched based on your request for something else`,
-            `Priced at ₹${price} at ${newShop}`,
+            `Priced at ₹${price} at ${newShopDisplay}`,
             `Preparation time: ~${newPrimary.item.estimatedPreparationTime || 10} minutes`,
           ],
           alternatives: ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, 2),
@@ -391,14 +396,15 @@ export function processUserDecision(
       };
     } else if (newPrimary) {
       const price = newPrimary.selectedPrice;
+      const newShopDisplay = formatShopWithFloor(newPrimary.item.shop, newPrimary.item.floor);
       return {
         response: {
           type: "recommendation",
           primaryItem: newPrimary,
-          summaryText: `How about ${newPrimary.item.name} from ${newPrimary.item.shop} at ₹${price}? It's a top campus favorite that fits your preferences.`,
+          summaryText: `How about ${newPrimary.item.name} from ${newShopDisplay} at ₹${price}? It's a top campus favorite that fits your preferences.`,
           whyFitsList: [
             `Top recommendation: ${newPrimary.item.name}`,
-            `Priced at ₹${price} from ${newPrimary.item.shop}`,
+            `Priced at ₹${price} from ${newShopDisplay}`,
           ],
           alternatives: ranked.alternatives.slice(0, 2),
           suggestedFollowUps: ["Something cheaper", "Vegetarian food", "What about chicken?"],
@@ -423,6 +429,7 @@ export function processUserDecision(
     const requestedTime = parsed.extractedPreferences.availableTime;
     const item = lastPrimaryItem.item;
     const price = lastPrimaryItem.selectedPrice;
+    const itemShopDisplay = formatShopWithFloor(item.shop, item.floor);
 
     if (requestedTime != null && itemPrep <= requestedTime) {
       const nextState: UserPreferenceState = {
@@ -434,10 +441,10 @@ export function processUserDecision(
         response: {
           type: "recommendation",
           primaryItem: lastPrimaryItem,
-          summaryText: `Yes! ${item.name} only takes about ~${itemPrep} minutes to prepare, so it easily fits within your ${requestedTime}-minute break.`,
+          summaryText: `Yes! ${item.name} from ${itemShopDisplay} only takes about ~${itemPrep} minutes to prepare, so it easily fits within your ${requestedTime}-minute break.`,
           whyFitsList: [
             `Prep time: ~${itemPrep} mins (well within your ${requestedTime} min limit) ✓`,
-            `Price: ₹${price} from ${item.shop}`,
+            `Price: ₹${price} from ${itemShopDisplay}`,
             `Dietary: ${item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"}`,
             "Confirmed fast turnaround for campus lunch breaks",
           ],
@@ -569,6 +576,8 @@ export function processUserDecision(
       };
     }
 
+    const itemShopDisplay = formatShopWithFloor(item.shop, item.floor);
+
     const primaryCandidate: RecommendationCandidate = {
       item,
       selectedPrice: price,
@@ -577,7 +586,7 @@ export function processUserDecision(
       matchedReasons: [
         `Direct selection: ${item.name}`,
         `Priced at ₹${price}`,
-        `From ${item.shop}`,
+        `From ${itemShopDisplay}`,
         item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian",
         item.estimatedPreparationTime ? `~${item.estimatedPreparationTime} mins prep` : "Fast turnaround",
       ],
@@ -588,20 +597,23 @@ export function processUserDecision(
       .filter((other) => other.id !== item.id && other.availability !== false)
       .filter((other) => other.category === item.category || other.shop !== item.shop)
       .slice(0, 2)
-      .map((alt) => ({
-        item: alt,
-        selectedPrice: alt.price,
-        selectedPortion: alt.portion || "standard",
-        reason:
-          alt.shop !== item.shop
-            ? `From ${alt.shop} at ₹${alt.price} as a cross-canteen option.`
-            : `Another option from ${alt.shop} at ₹${alt.price}.`,
-        type: alt.price < price ? "cheaper" : alt.shop !== item.shop ? "other_shop" : "relaxed_constraint",
-      }));
+      .map((alt) => {
+        const altShopDisplay = formatShopWithFloor(alt.shop, alt.floor);
+        return {
+          item: alt,
+          selectedPrice: alt.price,
+          selectedPortion: alt.portion || "standard",
+          reason:
+            alt.shop !== item.shop
+              ? `From ${altShopDisplay} at ₹${alt.price} as a cross-canteen option.`
+              : `Another option from ${altShopDisplay} at ₹${alt.price}.`,
+          type: alt.price < price ? "cheaper" : alt.shop !== item.shop ? "other_shop" : "relaxed_constraint",
+        };
+      });
 
     const prepText = item.estimatedPreparationTime ? ` It takes about ~${item.estimatedPreparationTime} mins to prepare.` : "";
     const dietText = item.dietary === "vegetarian" ? "a vegetarian choice" : "a non-vegetarian choice";
-    const summary = `Yes! You can get ${item.name} from ${item.shop} for ₹${price}.${prepText} It's ${dietText} and served fresh at the counter.`;
+    const summary = `Yes! You can get ${item.name} from ${itemShopDisplay} for ₹${price}.${prepText} It's ${dietText} and served fresh at the counter.`;
 
     const nextState: UserPreferenceState = {
       ...currentState,
@@ -618,7 +630,7 @@ export function processUserDecision(
         summaryText: summary,
         whyFitsList: [
           `Dish: ${item.name} (₹${price})`,
-          `Outlet: ${item.shop}`,
+          `Outlet: ${itemShopDisplay}`,
           `Dietary: ${item.dietary === "vegetarian" ? "Vegetarian" : "Non-Vegetarian"}`,
           ...(item.estimatedPreparationTime ? [`Preparation time: ~${item.estimatedPreparationTime} minutes`] : []),
         ],

@@ -275,9 +275,9 @@ export function cleanItemSearchTerm(query: string): string {
       .trim();
   }
 
-  // Strip trailing outlet mentions (e.g. "from iter juice", "from anna's", "at urban flavours", "at tapas")
+  // Strip trailing outlet/floor mentions (e.g. "from iter juice", "from anna's restaurant & catering", "at foods and fun")
   text = text
-    .replace(/\s+(?:from|at)\s+(?:the\s+)?(?:iter\s+juice(?:\s+centre|\s+center)?|juice\s+(?:centre|center|corner|shop)|anna'?s?(?:\s+restaurant)?|mughlai(?:\s+affair'?s?)?|urban\s+flavou?rs?|sai\s+khana(?:\s+khazana)?|tapas(?:\s+\(?4th\s+floor\)?)?|1st\s+floor\s+store[- ]?1|maggie?\s+point(?:\s+\(?1st\s+floor\)?)?|4th\s+floor|halka\s+phulka).*$/i, "")
+    .replace(/\s+(?:from|at)\s+(?:the\s+)?(?:iter\s+juice(?:\s+centre|\s+center)?|juice\s+(?:centre|center|corner|shop)|anna'?s?(?:\s+restaurant(?:\s*(?:&|and)\s*catering)?)?|mughlai(?:\s+affair'?s?)?|urban\s+flavou?rs?|sai\s+khana(?:\s+khazana)?|foods\s*(?:&|and)\s*fun|tapas|(?:ground|1st)\s+floor\s+store[- ]?1|store[- ]?1|maggie?\s+point|halka\s+phulka)(?:\s*\((?:ground|1st|2nd|3rd|4th|5th)\s*(?:&|and)?\s*(?:5th\s*)?floor\))?.*$/i, "")
     .trim();
 
   return text;
@@ -651,7 +651,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   }
 
   // Check for "Anything from the other shop?"
-  // Rotates cleanly through all 10 campus outlets
+  // Rotates cleanly through all 9 campus outlets
   if (
     text.includes("other shop") ||
     text.includes("another shop") ||
@@ -662,13 +662,12 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
       "Anna's Restaurant & Catering",
       "Mughlai Affair's",
       "HALKA PHULKA",
-      "Tapas (4th Floor)",
-      "Iter Juice Centre",
+      "Foods and Fun",
+      "ITER JUICE CENTRE",
       "URBAN FLAVOURS",
       "SAI KHANA KHAZANA",
-      "1st Floor Store-1",
-      "Maggie Point (1st Floor)",
-      "MAGGIE POINT",
+      "Store-1",
+      "Maggie Point",
     ];
     const currentIdx = currentState.preferredShop ? ALL_SHOPS.indexOf(currentState.preferredShop) : 0;
     const nextShop: ShopName = ALL_SHOPS[(currentIdx + 1) % ALL_SHOPS.length];
@@ -683,19 +682,23 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   } else if (text.includes("sai khana") || text.includes("khana khazana")) {
     extracted.preferredShop = "SAI KHANA KHAZANA";
   } else if (text.includes("store-1") || text.includes("store 1") || text.includes("kwality")) {
-    extracted.preferredShop = "1st Floor Store-1";
-  } else if ((text.includes("maggie") || text.includes("maggi")) && (text.includes("1st floor") || text.includes("first floor"))) {
-    extracted.preferredShop = "Maggie Point (1st Floor)";
-  } else if (text.includes("tapas") || text.includes("4th floor") || text.includes("fourth floor")) {
-    extracted.preferredShop = "Tapas (4th Floor)";
+    extracted.preferredShop = "Store-1";
+  } else if (text.includes("maggie point") || text.includes("maggi point")) {
+    extracted.preferredShop = "Maggie Point";
+  } else if (
+    text.includes("foods and fun") ||
+    text.includes("foods & fun") ||
+    text.includes("tapas") ||
+    text.includes("4th floor") ||
+    text.includes("fourth floor")
+  ) {
+    extracted.preferredShop = "Foods and Fun";
   } else if (text.includes("mughlai affair") || text.includes("mughlai")) {
     extracted.preferredShop = "Mughlai Affair's";
   } else if (text.includes("anna's") || text.includes("annas") || text.includes("anna")) {
     extracted.preferredShop = "Anna's Restaurant & Catering";
   } else if (text.includes("halka phulka") || text.includes("halka") || text.includes("phulka")) {
     extracted.preferredShop = "HALKA PHULKA";
-  } else if (text.includes("maggie point") || text.includes("maggi point") || text.includes("maggie") || text.includes("maggi")) {
-    extracted.preferredShop = "MAGGIE POINT";
   } else if (
     text.includes("iter juice") ||
     text.includes("juice centre") ||
@@ -703,7 +706,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     text.includes("juice corner") ||
     text.includes("juice shop")
   ) {
-    extracted.preferredShop = "Iter Juice Centre";
+    extracted.preferredShop = "ITER JUICE CENTRE";
   }
 
   // Extract Budget

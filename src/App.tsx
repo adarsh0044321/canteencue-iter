@@ -16,6 +16,8 @@ import {
   setStoredAvatarId,
   hasManualAvatarOverride,
   setManualAvatarOverride,
+  getUserAvatarPreference,
+  saveUserAvatarPreference,
 } from "./data/avatars";
 import { ChatMessage, UserPreferenceState, RecommendationCandidate } from "./data/types";
 import { INITIAL_PREFERENCE_STATE } from "./engine/conversationState";
@@ -36,6 +38,8 @@ import {
   loadUserCustomAiConfigFromMetadata,
   getGoogleProfilePhotoUrl,
   saveAccountProfile,
+  syncAvatarPreferenceToProfile,
+  loadUserAvatarPreferenceFromMetadata,
 } from "./services/authService";
 
 function createUniqueId(prefix: string): string {
@@ -174,12 +178,42 @@ export const App: React.FC = () => {
         saveAiConfig(customConfig);
         setAiConfig(customConfig);
       }
+
+      const metadataAvatar = loadUserAvatarPreferenceFromMetadata(loggedInUser);
+      const localAvatar =
+        getUserAvatarPreference(loggedInUser.id) ||
+        getUserAvatarPreference(loggedInUser.email);
+      const resolvedAvatarPref =
+        metadataAvatar?.manualOverride
+          ? metadataAvatar
+          : localAvatar?.manualOverride
+          ? localAvatar
+          : metadataAvatar || localAvatar;
+
+      if (resolvedAvatarPref?.manualOverride) {
+        setStoredAvatarId(resolvedAvatarPref.avatarId);
+        setManualAvatarOverride(true);
+        setHasAvatarOverride(true);
+        setCurrentAvatarId(resolvedAvatarPref.avatarId);
+        saveUserAvatarPreference(loggedInUser.id, resolvedAvatarPref.avatarId, true);
+        if (loggedInUser.email) {
+          saveUserAvatarPreference(loggedInUser.email, resolvedAvatarPref.avatarId, true);
+        }
+      } else {
+        setManualAvatarOverride(false);
+        setHasAvatarOverride(false);
+        if (resolvedAvatarPref?.avatarId) {
+          setStoredAvatarId(resolvedAvatarPref.avatarId);
+          setCurrentAvatarId(resolvedAvatarPref.avatarId);
+        }
+      }
+
       const photoUrl = getGoogleProfilePhotoUrl(loggedInUser);
       if (photoUrl && loggedInUser.email) {
         saveAccountProfile(
           loggedInUser.email,
           loggedInUser.user_metadata?.full_name || loggedInUser.user_metadata?.name,
-          undefined,
+          resolvedAvatarPref?.manualOverride ? resolvedAvatarPref.avatarId : undefined,
           photoUrl
         );
       }
@@ -446,12 +480,25 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleSelectAvatar = useCallback((id: string) => {
-    setStoredAvatarId(id);
-    setManualAvatarOverride(true);
-    setHasAvatarOverride(true);
-    setCurrentAvatarId(id);
-  }, []);
+  const handleSelectAvatar = useCallback(
+    (id: string) => {
+      setStoredAvatarId(id);
+      setManualAvatarOverride(true);
+      setHasAvatarOverride(true);
+      setCurrentAvatarId(id);
+
+      if (currentUser && !isGuest) {
+        saveUserAvatarPreference(currentUser.id, id, true);
+        if (currentUser.email) {
+          saveUserAvatarPreference(currentUser.email, id, true);
+        }
+        syncAvatarPreferenceToProfile(id, true).catch(() => {});
+      } else {
+        saveUserAvatarPreference("guest", id, true);
+      }
+    },
+    [currentUser, isGuest]
+  );
 
   const googleProfilePhotoUrl = !isGuest ? getGoogleProfilePhotoUrl(currentUser) : null;
   const activeAvatarImageUrl = !hasAvatarOverride ? googleProfilePhotoUrl : null;

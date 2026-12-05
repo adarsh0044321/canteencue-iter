@@ -28,7 +28,13 @@ import {
   getKnownRegisteredEmails,
   isEmailKnownRegistered,
   getGoogleProfilePhotoUrl,
+  loadUserAvatarPreferenceFromMetadata,
+  signOutUser,
 } from "../services/authService";
+import {
+  getUserAvatarPreference,
+  saveUserAvatarPreference,
+} from "../data/avatars";
 import {
   saveChatSession,
   getChatSession,
@@ -137,6 +143,32 @@ describe("Auth and Chat Session Storage", () => {
       user_metadata: { picture: "http://insecure.example.com/photo.jpg" },
     } as any;
     expect(getGoogleProfilePhotoUrl(httpPhotoGoogleUser)).toBeNull();
+  });
+
+  it("persists manual mascot randomization across sign-out and sign-in without reverting to Google photo", async () => {
+    saveUserAvatarPreference("g-user-1", "pizza-bear", true);
+    await signOutUser();
+
+    const restoredLocal = getUserAvatarPreference("g-user-1");
+    expect(restoredLocal).toEqual({ avatarId: "pizza-bear", manualOverride: true });
+
+    const restoredCloud = loadUserAvatarPreferenceFromMetadata({
+      id: "g-user-1",
+      user_metadata: {
+        avatar_url: "https://lh3.googleusercontent.com/a/example-photo=s96-c",
+        preferred_avatar: { avatarId: "ramen-panda", manualOverride: true },
+      },
+    } as any);
+    expect(restoredCloud).toEqual({ avatarId: "ramen-panda", manualOverride: true });
+
+    // Brand new Google user without manual override starts cleanly with null preference
+    expect(getUserAvatarPreference("g-new-user")).toBeNull();
+    expect(
+      loadUserAvatarPreferenceFromMetadata({
+        id: "g-new-user",
+        user_metadata: { avatar_url: "https://lh3.googleusercontent.com/a/new=s96-c" },
+      } as any)
+    ).toBeNull();
   });
 
   it("checks non-existent user registration probe without dispatching live emails", async () => {

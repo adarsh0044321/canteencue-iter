@@ -2,6 +2,7 @@
   {
     "id": "uf-korean-paneer-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Paneer Wrap",
     "category": "Wraps",
     "price": 80,
@@ -20,6 +21,7 @@
   {
     "id": "uf-bbq-paneer-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Paneer Wrap",
     "category": "Wraps",
     "price": 80,
@@ -38,6 +40,7 @@
   {
     "id": "uf-crispy-paneer-cheese-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Paneer Cheese Wrap",
     "category": "Wraps",
     "price": 90,
@@ -58,6 +61,7 @@
   {
     "id": "uf-korean-mushroom-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Mushroom Wrap",
     "category": "Wraps",
     "price": 80,
@@ -76,6 +80,7 @@
   {
     "id": "uf-bbq-mushroom-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Mushroom Wrap",
     "category": "Wraps",
     "price": 80,
@@ -94,6 +99,7 @@
   {
     "id": "uf-crispy-mushroom-cheese-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Mushroom Cheese Wrap",
     "category": "Wraps",
     "price": 90,
@@ -114,6 +120,7 @@
   {
     "id": "uf-korean-chicken-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Chicken Wrap",
     "category": "Wraps",
     "price": 80,
@@ -131,6 +138,7 @@
   {
     "id": "uf-bbq-chicken-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Wrap",
     "category": "Wraps",
     "price": 80,
@@ -148,6 +156,7 @@
   {
     "id": "uf-crispy-chicken-cheese-wrap",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Chicken Cheese Wrap",
     "category": "Wraps",
     "price": 90,
@@ -167,6 +176,7 @@
   {
     "id": "uf-veg-mix-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Mix Roll",
     "category": "Lachha Roll",
     "price": 80,
@@ -186,6 +196,7 @@
   {
     "id": "uf-paneer-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -205,6 +216,7 @@
   {
     "id": "uf-mushroom-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -224,6 +236,7 @@
   {
     "id": "uf-double-egg-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Double Egg Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -243,6 +256,7 @@
   {
     "id": "uf-chicken-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -262,6 +276,7 @@
   {
     "id": "uf-egg-chicken-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Roll",
     "category": "Lachha Roll",
     "price": 80,
@@ -282,6 +297,7 @@
   {
     "id": "uf-double-egg-chicken-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Double Egg Chicken Roll",
     "category": "Lachha Roll",
     "price": 90,
@@ -302,6 +318,7 @@
   {
     "id": "uf-crispy-paneer-cheese-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Paneer Cheese Roll",
     "category": "Lachha Roll",
     "price": 90,
@@ -323,6 +340,7 @@
   {
     "id": "uf-crispy-mushroom-cheese-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Mushroom Cheese Roll",
     "category": "Lachha Roll",
     "price": 90,
@@ -344,6 +362,7 @@
   {
     "id": "uf-crispy-chicken-cheese-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Chicken Cheese Roll",
     "category": "Lachha Roll",
     "price": 90,
@@ -364,6 +383,7 @@
   {
     "id": "uf-egg-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -382,6 +402,7 @@
   {
     "id": "uf-double-egg-omelette",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Double Egg Omelette",
     "category": "Omelette",
     "price": 60,
@@ -402,6 +423,7 @@
   {
     "id": "uf-triple-egg-omelette",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Triple Egg Omelette",
     "category": "Omelette",
     "price": 70,
@@ -422,6 +444,7 @@
   {
     "id": "uf-cheese-omelette",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Cheese Omelette",
     "category": "Omelette",
     "price": 80,
@@ -441,6 +464,7 @@
   {
     "id": "uf-veg-delux-omelette",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Delux Omelette",
     "category": "Omelette",
     "price": 90,
@@ -460,6 +484,7 @@
   {
     "id": "uf-veg-pasta-white-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Pasta White Sauce",
     "category": "Italian Pasta",
     "price": 120,
@@ -480,6 +505,7 @@
   {
     "id": "uf-veg-pasta-red-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Pasta Red Sauce",
     "category": "Italian Pasta",
     "price": 120,
@@ -498,6 +524,7 @@
   {
     "id": "uf-veg-pasta-mix-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Pasta Mix Sauce",
     "category": "Italian Pasta",
     "price": 130,
@@ -517,6 +544,7 @@
   {
     "id": "uf-chicken-pasta-white-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Pasta White Sauce",
     "category": "Italian Pasta",
     "price": 130,
@@ -536,6 +564,7 @@
   {
     "id": "uf-chicken-pasta-red-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Pasta Red Sauce",
     "category": "Italian Pasta",
     "price": 130,
@@ -554,6 +583,7 @@
   {
     "id": "uf-chicken-pasta-mix-sauce",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Pasta Mix Sauce",
     "category": "Italian Pasta",
     "price": 140,
@@ -573,6 +603,7 @@
   {
     "id": "uf-baked-pasta-paneer-mushroom",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Baked Pasta (Paneer / Mushroom)",
     "category": "Italian Pasta",
     "price": 130,
@@ -594,6 +625,7 @@
   {
     "id": "uf-baked-pasta-chicken",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Baked Pasta Chicken",
     "category": "Italian Pasta",
     "price": 130,
@@ -613,6 +645,7 @@
   {
     "id": "uf-classic-salted-french-fries",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Classic Salted French Fries",
     "category": "French Fries N Fries Bowl",
     "price": 70,
@@ -634,6 +667,7 @@
   {
     "id": "uf-peri-peri-french-fries",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Peri Peri French Fries",
     "category": "French Fries N Fries Bowl",
     "price": 80,
@@ -655,6 +689,7 @@
   {
     "id": "uf-cheese-loaded-french-fries",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Cheese Loaded French Fries",
     "category": "French Fries N Fries Bowl",
     "price": 90,
@@ -675,6 +710,7 @@
   {
     "id": "uf-korean-chicken-loaded-fries-bowl",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Chicken Loaded Fries Bowl",
     "category": "French Fries N Fries Bowl",
     "price": 150,
@@ -695,6 +731,7 @@
   {
     "id": "uf-bbq-chicken-loaded-fries-bowl",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Loaded Fries Bowl",
     "category": "French Fries N Fries Bowl",
     "price": 150,
@@ -714,6 +751,7 @@
   {
     "id": "uf-veg-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Noodles",
     "category": "Chinese Noodles",
     "price": 80,
@@ -732,6 +770,7 @@
   {
     "id": "uf-paneer-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Noodles",
     "category": "Chinese Noodles",
     "price": 100,
@@ -752,6 +791,7 @@
   {
     "id": "uf-mushroom-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Noodles",
     "category": "Chinese Noodles",
     "price": 100,
@@ -772,6 +812,7 @@
   {
     "id": "uf-veg-mix-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Mix Noodles",
     "category": "Chinese Noodles",
     "price": 100,
@@ -791,6 +832,7 @@
   {
     "id": "uf-egg-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Noodles",
     "category": "Chinese Noodles",
     "price": 90,
@@ -809,6 +851,7 @@
   {
     "id": "uf-egg-chicken-noodles",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Noodles",
     "category": "Chinese Noodles",
     "price": 100,
@@ -829,6 +872,7 @@
   {
     "id": "uf-crispy-chicken-wings-5-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Chicken Wings (5 pcs)",
     "category": "Fried Chicken",
     "price": 110,
@@ -847,6 +891,7 @@
   {
     "id": "uf-bbq-chicken-wings-5-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Wings (5 pcs)",
     "category": "Fried Chicken",
     "price": 120,
@@ -864,6 +909,7 @@
   {
     "id": "uf-korean-chicken-wings-5-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Chicken Wings (5 pcs)",
     "category": "Fried Chicken",
     "price": 120,
@@ -881,6 +927,7 @@
   {
     "id": "uf-peri-peri-chicken-wings-5-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Peri Peri Chicken Wings (5 pcs)",
     "category": "Fried Chicken",
     "price": 120,
@@ -899,6 +946,7 @@
   {
     "id": "uf-chicken-pop-corn-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Pop Corn (6 Pcs)",
     "category": "Fried Chicken",
     "price": 110,
@@ -918,6 +966,7 @@
   {
     "id": "uf-chicken-finger-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Finger (6 pcs)",
     "category": "Fried Chicken",
     "price": 110,
@@ -936,6 +985,7 @@
   {
     "id": "uf-crispy-chicken-strips-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Chicken Strips (6 Pcs)",
     "category": "Fried Chicken",
     "price": 110,
@@ -954,6 +1004,7 @@
   {
     "id": "uf-bbq-chicken-strips-6-strips",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Strips (6 Strips)",
     "category": "Fried Chicken",
     "price": 120,
@@ -971,6 +1022,7 @@
   {
     "id": "uf-korean-chicken-strips-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Chicken Strips (6 pcs)",
     "category": "Fried Chicken",
     "price": 120,
@@ -988,6 +1040,7 @@
   {
     "id": "uf-paneer-mushroom-butter-masala",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer / Mushroom Butter Masala",
     "category": "Indian Main Course",
     "price": 130,
@@ -1009,6 +1062,7 @@
   {
     "id": "uf-chicken-butter-masala",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Butter Masala",
     "category": "Indian Main Course",
     "price": 130,
@@ -1028,6 +1082,7 @@
   {
     "id": "uf-paneer-mushroom-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer / Mushroom Hyderabadi",
     "category": "Indian Main Course",
     "price": 130,
@@ -1049,6 +1104,7 @@
   {
     "id": "uf-chicken-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Hyderabadi",
     "category": "Indian Main Course",
     "price": 130,
@@ -1068,6 +1124,7 @@
   {
     "id": "uf-belgium-chocolate-korean-cream-shake",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Belgium Chocolate Korean Cream Shake",
     "category": "Korean Cream Shake",
     "price": 80,
@@ -1087,6 +1144,7 @@
   {
     "id": "uf-oreo-chocolate-korean-cream-shake",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Oreo Chocolate Korean Cream Shake",
     "category": "Korean Cream Shake",
     "price": 70,
@@ -1106,6 +1164,7 @@
   {
     "id": "uf-lotus-biscoff-korean-cream-shake",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lotus Biscoff Korean Cream Shake",
     "category": "Korean Cream Shake",
     "price": 90,
@@ -1125,6 +1184,7 @@
   {
     "id": "uf-strawberry-blueberry-korean-cream-shake",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Strawberry / Blueberry Korean Cream Shake",
     "category": "Korean Cream Shake",
     "price": 70,
@@ -1144,6 +1204,7 @@
   {
     "id": "uf-blackcurrant-korean-cream-shake",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BlackCurrant Korean Cream Shake",
     "category": "Korean Cream Shake",
     "price": 70,
@@ -1163,6 +1224,7 @@
   {
     "id": "uf-vanilla-cold-coffee-frappe",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Vanilla Cold Coffee Frappe",
     "category": "Frappe",
     "price": 70,
@@ -1182,6 +1244,7 @@
   {
     "id": "uf-mocha-cold-coffee-frappe",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mocha Cold Coffee Frappe",
     "category": "Frappe",
     "price": 80,
@@ -1201,6 +1264,7 @@
   {
     "id": "uf-hazelnut-cold-coffee-frappe",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Hazelnut Cold Coffee Frappe",
     "category": "Frappe",
     "price": 80,
@@ -1220,6 +1284,7 @@
   {
     "id": "uf-caramel-cold-coffee-frappe",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Caramel Cold Coffee Frappe",
     "category": "Frappe",
     "price": 80,
@@ -1239,6 +1304,7 @@
   {
     "id": "uf-veg-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 80,
@@ -1257,6 +1323,7 @@
   {
     "id": "uf-paneer-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 90,
@@ -1276,6 +1343,7 @@
   {
     "id": "uf-mushroom-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 90,
@@ -1295,6 +1363,7 @@
   {
     "id": "uf-veg-mix-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Mix Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 100,
@@ -1314,6 +1383,7 @@
   {
     "id": "uf-egg-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 80,
@@ -1332,6 +1402,7 @@
   {
     "id": "uf-egg-chicken-fried-rice",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Fried Rice",
     "category": "Chinese Fried Rice",
     "price": 100,
@@ -1351,6 +1422,7 @@
   {
     "id": "uf-veg-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Manchurian",
     "category": "Chinese Starter",
     "price": 110,
@@ -1368,6 +1440,7 @@
   {
     "id": "uf-paneer-mushroom-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer / Mushroom Manchurian",
     "category": "Chinese Starter",
     "price": 130,
@@ -1387,6 +1460,7 @@
   {
     "id": "uf-chicken-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Manchurian",
     "category": "Chinese Starter",
     "price": 130,
@@ -1404,6 +1478,7 @@
   {
     "id": "uf-paneer-65-mushroom-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer 65 / Mushroom 65",
     "category": "Chinese Starter",
     "price": 130,
@@ -1423,6 +1498,7 @@
   {
     "id": "uf-chicken-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken 65",
     "category": "Chinese Starter",
     "price": 130,
@@ -1440,6 +1516,7 @@
   {
     "id": "uf-chilly-paneer-chilly-mushroom",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chilly Paneer / Chilly Mushroom",
     "category": "Chinese Starter",
     "price": 130,
@@ -1460,6 +1537,7 @@
   {
     "id": "uf-chilly-chicken",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chilly Chicken",
     "category": "Chinese Starter",
     "price": 130,
@@ -1478,6 +1556,7 @@
   {
     "id": "uf-garlic-schezwan-paneer",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Garlic / Schezwan Paneer",
     "category": "Chinese Starter",
     "price": 150,
@@ -1497,6 +1576,7 @@
   {
     "id": "uf-garlic-schezwan-mushroom",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Garlic / Schezwan Mushroom",
     "category": "Chinese Starter",
     "price": 150,
@@ -1516,6 +1596,7 @@
   {
     "id": "uf-garlic-schezwan-chicken",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Garlic / Schezwan Chicken",
     "category": "Chinese Starter",
     "price": 150,
@@ -1534,6 +1615,7 @@
   {
     "id": "uf-chicken-lollipop-5-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Lollipop (5 Pcs)",
     "category": "Chinese Starter",
     "price": 150,
@@ -1551,6 +1633,7 @@
   {
     "id": "uf-kitkat-oreo-waffle",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Kitkat / Oreo Waffle",
     "category": "Waffle",
     "price": 100,
@@ -1569,6 +1652,7 @@
   {
     "id": "uf-nutella-brownie-waffle",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Nutella / Brownie Waffle",
     "category": "Waffle",
     "price": 110,
@@ -1587,6 +1671,7 @@
   {
     "id": "uf-blueberry-blackcurrant-waffle",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Blueberry / Blackcurrant Waffle",
     "category": "Waffle",
     "price": 110,
@@ -1605,6 +1690,7 @@
   {
     "id": "uf-strawberry-waffle",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Strawberry Waffle",
     "category": "Waffle",
     "price": 100,
@@ -1623,6 +1709,7 @@
   {
     "id": "uf-lotus-biscoff-waffle",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lotus Biscoff Waffle",
     "category": "Waffle",
     "price": 120,
@@ -1641,6 +1728,7 @@
   {
     "id": "uf-lachha-parathas-chilly-paneer-mushroom",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Chilly Paneer / Mushroom",
     "category": "Lachha Paratha Combo Veg",
     "price": 110,
@@ -1661,6 +1749,7 @@
   {
     "id": "uf-lachha-parathas-paneer-65-mushroom-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Paneer 65 / Mushroom 65",
     "category": "Lachha Paratha Combo Veg",
     "price": 130,
@@ -1680,6 +1769,7 @@
   {
     "id": "uf-lachha-parathas-veg-paneer-mushroom-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Veg / Paneer / Mushroom Manchurian",
     "category": "Lachha Paratha Combo Veg",
     "price": 120,
@@ -1699,6 +1789,7 @@
   {
     "id": "uf-lachha-parathas-paneer-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Paneer Butter Masala / Hyderabadi",
     "category": "Lachha Paratha Combo Veg",
     "price": 130,
@@ -1717,6 +1808,7 @@
   {
     "id": "uf-lachha-parathas-mushroom-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Mushroom Butter Masala / Hyderabadi",
     "category": "Lachha Paratha Combo Veg",
     "price": 130,
@@ -1735,6 +1827,7 @@
   {
     "id": "uf-lachha-parathas-chilly-chicken",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Chilly Chicken",
     "category": "Lachha Paratha Combo Chicken",
     "price": 120,
@@ -1753,6 +1846,7 @@
   {
     "id": "uf-lachha-parathas-chicken-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Chicken 65",
     "category": "Lachha Paratha Combo Chicken",
     "price": 120,
@@ -1770,6 +1864,7 @@
   {
     "id": "uf-lachha-parathas-chicken-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Chicken Manchurian",
     "category": "Lachha Paratha Combo Chicken",
     "price": 120,
@@ -1787,6 +1882,7 @@
   {
     "id": "uf-lachha-parathas-chicken-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Lachha Parathas + Chicken Butter Masala / Hyderabadi",
     "category": "Lachha Paratha Combo Chicken",
     "price": 130,
@@ -1804,6 +1900,7 @@
   {
     "id": "uf-fried-rice-chilly-mushroom-paneer",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Chilly Mushroom / Paneer",
     "category": "Fried Rice Combo Veg",
     "price": 120,
@@ -1824,6 +1921,7 @@
   {
     "id": "uf-fried-rice-veg-paneer-mushroom-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Veg / Paneer / Mushroom Manchurian",
     "category": "Fried Rice Combo Veg",
     "price": 120,
@@ -1843,6 +1941,7 @@
   {
     "id": "uf-fried-rice-paneer-65-mushroom-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Paneer 65 / Mushroom 65",
     "category": "Fried Rice Combo Veg",
     "price": 120,
@@ -1862,6 +1961,7 @@
   {
     "id": "uf-fried-rice-paneer-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Paneer Butter Masala / Hyderabadi",
     "category": "Fried Rice Combo Veg",
     "price": 130,
@@ -1880,6 +1980,7 @@
   {
     "id": "uf-fried-rice-mushroom-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Mushroom Butter Masala / Hyderabadi",
     "category": "Fried Rice Combo Veg",
     "price": 130,
@@ -1898,6 +1999,7 @@
   {
     "id": "uf-fried-rice-chilly-chicken-manchurian-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Chilly Chicken / Manchurian / 65",
     "category": "Fried Rice Combo Chicken",
     "price": 130,
@@ -1916,6 +2018,7 @@
   {
     "id": "uf-fried-rice-chicken-butter-masala-hyderabadi",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Fried Rice + Chicken Butter Masala / Hyderabadi",
     "category": "Fried Rice Combo Chicken",
     "price": 130,
@@ -1933,6 +2036,7 @@
   {
     "id": "uf-noodles-chilly-mushroom-paneer",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Noodles + Chilly Mushroom / Paneer",
     "category": "Noodles Combo Veg",
     "price": 110,
@@ -1953,6 +2057,7 @@
   {
     "id": "uf-noodles-veg-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Noodles + Veg Manchurian",
     "category": "Noodles Combo Veg",
     "price": 110,
@@ -1970,6 +2075,7 @@
   {
     "id": "uf-noodles-paneer-mushroom-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Noodles + Paneer / Mushroom Manchurian",
     "category": "Noodles Combo Veg",
     "price": 110,
@@ -1989,6 +2095,7 @@
   {
     "id": "uf-noodles-paneer-65-mushroom-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Noodles + Paneer 65 / Mushroom 65",
     "category": "Noodles Combo Veg",
     "price": 120,
@@ -2008,6 +2115,7 @@
   {
     "id": "uf-egg-noodles-chilly-chicken",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Noodles + Chilly Chicken",
     "category": "Noodles Combo Chicken",
     "price": 130,
@@ -2027,6 +2135,7 @@
   {
     "id": "uf-egg-noodles-chicken-manchurian",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Noodles + Chicken Manchurian",
     "category": "Noodles Combo Chicken",
     "price": 130,
@@ -2045,6 +2154,7 @@
   {
     "id": "uf-egg-noodles-chicken-65",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Egg Noodles + Chicken 65",
     "category": "Noodles Combo Chicken",
     "price": 130,
@@ -2063,6 +2173,7 @@
   {
     "id": "uf-bombay-grilled-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Bombay Grilled Sandwich",
     "category": "Grilled Cheese Sandwich",
     "price": 70,
@@ -2082,6 +2193,7 @@
   {
     "id": "uf-paneer-corn-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Corn Sandwich",
     "category": "Grilled Cheese Sandwich",
     "price": 70,
@@ -2101,6 +2213,7 @@
   {
     "id": "uf-mushroom-corn-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Corn Sandwich",
     "category": "Grilled Cheese Sandwich",
     "price": 70,
@@ -2120,6 +2233,7 @@
   {
     "id": "uf-chicken-cheese-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Cheese Sandwich",
     "category": "Grilled Cheese Sandwich",
     "price": 80,
@@ -2138,6 +2252,7 @@
   {
     "id": "uf-bbq-chicken-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Sandwich",
     "category": "Grilled Cheese Sandwich",
     "price": 80,
@@ -2155,6 +2270,7 @@
   {
     "id": "uf-potato-club-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Potato Club Sandwich",
     "category": "Club Cheese Sandwich",
     "price": 90,
@@ -2174,6 +2290,7 @@
   {
     "id": "uf-chicken-club-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Club Sandwich",
     "category": "Club Cheese Sandwich",
     "price": 90,
@@ -2193,6 +2310,7 @@
   {
     "id": "uf-paneer-club-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Club Sandwich",
     "category": "Club Cheese Sandwich",
     "price": 90,
@@ -2213,6 +2331,7 @@
   {
     "id": "uf-mushroom-club-sandwich",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Club Sandwich",
     "category": "Club Cheese Sandwich",
     "price": 90,
@@ -2233,6 +2352,7 @@
   {
     "id": "uf-alootikki-burger",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Alootikki Burger",
     "category": "Cheese Burger",
     "price": 70,
@@ -2252,6 +2372,7 @@
   {
     "id": "uf-crispy-paneer-burger",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Paneer Burger",
     "category": "Cheese Burger",
     "price": 80,
@@ -2272,6 +2393,7 @@
   {
     "id": "uf-crispy-mushroom-burger",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Mushroom Burger",
     "category": "Cheese Burger",
     "price": 80,
@@ -2292,6 +2414,7 @@
   {
     "id": "uf-crispy-chicken-burger",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Crispy Chicken Burger",
     "category": "Cheese Burger",
     "price": 80,
@@ -2311,6 +2434,7 @@
   {
     "id": "uf-bbq-chicken-burger",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Burger",
     "category": "Cheese Burger",
     "price": 80,
@@ -2329,6 +2453,7 @@
   {
     "id": "uf-classic-mozzarella-corn-dog-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Classic Mozzarella Corn Dog (2 Pcs)",
     "category": "Korean Corn Dog",
     "price": 160,
@@ -2348,6 +2473,7 @@
   {
     "id": "uf-classic-half-n-half-corn-dog-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Classic Half N Half Corn Dog (2 Pcs)",
     "category": "Korean Corn Dog",
     "price": 170,
@@ -2366,6 +2492,7 @@
   {
     "id": "uf-brownie-with-icecream",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Brownie with Icecream",
     "category": "Desserts",
     "price": 100,
@@ -2384,6 +2511,7 @@
   {
     "id": "uf-paneer-popcorn-8-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Popcorn (8 pcs)",
     "category": "Fried Veg",
     "price": 110,
@@ -2404,6 +2532,7 @@
   {
     "id": "uf-steamed-veg-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Steamed Veg Momo (6 Pcs)",
     "category": "Momo",
     "price": 60,
@@ -2423,6 +2552,7 @@
   {
     "id": "uf-steamed-paneer-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Steamed Paneer Momo (6 Pcs)",
     "category": "Momo",
     "price": 70,
@@ -2442,6 +2572,7 @@
   {
     "id": "uf-steamed-chicken-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Steamed Chicken Momo (6 Pcs)",
     "category": "Momo",
     "price": 70,
@@ -2460,6 +2591,7 @@
   {
     "id": "uf-afghani-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Afghani Momo (6 Pcs)",
     "category": "Momo",
     "price": 110,
@@ -2478,6 +2610,7 @@
   {
     "id": "uf-chilly-garlic-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chilly Garlic Momo (6 Pcs)",
     "category": "Momo",
     "price": 110,
@@ -2496,6 +2629,7 @@
   {
     "id": "uf-kurkure-momo-6-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Kurkure Momo (6 Pcs)",
     "category": "Momo",
     "price": 110,
@@ -2514,6 +2648,7 @@
   {
     "id": "uf-paneer-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Pizza",
     "category": "Cheese Pizza",
     "price": 110,
@@ -2534,6 +2669,7 @@
   {
     "id": "uf-mushroom-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Pizza",
     "category": "Cheese Pizza",
     "price": 110,
@@ -2554,6 +2690,7 @@
   {
     "id": "uf-paneer-supreme-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Supreme Pizza",
     "category": "Cheese Pizza",
     "price": 130,
@@ -2574,6 +2711,7 @@
   {
     "id": "uf-mushroom-supreme-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Supreme Pizza",
     "category": "Cheese Pizza",
     "price": 130,
@@ -2594,6 +2732,7 @@
   {
     "id": "uf-chicken-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Pizza",
     "category": "Cheese Pizza",
     "price": 110,
@@ -2613,6 +2752,7 @@
   {
     "id": "uf-bbq-chicken-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Pizza",
     "category": "Cheese Pizza",
     "price": 120,
@@ -2632,6 +2772,7 @@
   {
     "id": "uf-chicken-supreme-pizza",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Supreme Pizza",
     "category": "Cheese Pizza",
     "price": 130,
@@ -2651,6 +2792,7 @@
   {
     "id": "uf-korean-paneer-bao-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Paneer Bao (2 Pcs)",
     "category": "Korean Bao",
     "price": 110,
@@ -2669,6 +2811,7 @@
   {
     "id": "uf-korean-mushroom-bao-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Mushroom Bao (2 Pcs)",
     "category": "Korean Bao",
     "price": 110,
@@ -2687,6 +2830,7 @@
   {
     "id": "uf-korean-chicken-bao-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Korean Chicken Bao (2 Pcs)",
     "category": "Korean Bao",
     "price": 120,
@@ -2704,6 +2848,7 @@
   {
     "id": "uf-bbq-chicken-bao-2-pcs",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "BBQ Chicken Bao (2 Pcs)",
     "category": "Korean Bao",
     "price": 120,
@@ -2721,6 +2866,7 @@
   {
     "id": "uf-veg-spring-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Veg Spring Roll",
     "category": "Spring Roll",
     "price": 70,
@@ -2740,6 +2886,7 @@
   {
     "id": "uf-paneer-spring-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Paneer Spring Roll",
     "category": "Spring Roll",
     "price": 90,
@@ -2760,6 +2907,7 @@
   {
     "id": "uf-mushroom-spring-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Mushroom Spring Roll",
     "category": "Spring Roll",
     "price": 90,
@@ -2780,6 +2928,7 @@
   {
     "id": "uf-chicken-spring-roll",
     "shop": "URBAN FLAVOURS",
+    "floor": "Ground Floor",
     "name": "Chicken Spring Roll",
     "category": "Spring Roll",
     "price": 90,
@@ -2799,6 +2948,7 @@
   {
     "id": "hp-plain-vada-pav",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Plain Vada Pav",
     "category": "Vada Pav",
     "price": 50,
@@ -2819,6 +2969,7 @@
   {
     "id": "hp-classic-vada-pav",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Classic Vada Pav",
     "category": "Vada Pav",
     "price": 55,
@@ -2838,6 +2989,7 @@
   {
     "id": "hp-butter-vada-pav",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Vada Pav",
     "category": "Vada Pav",
     "price": 60,
@@ -2857,6 +3009,7 @@
   {
     "id": "hp-cheese-vada-pav",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Cheese Vada Pav",
     "category": "Vada Pav",
     "price": 60,
@@ -2877,6 +3030,7 @@
   {
     "id": "hp-schezwan-vada-pav",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Schezwan Vada Pav",
     "category": "Vada Pav",
     "price": 60,
@@ -2897,6 +3051,7 @@
   {
     "id": "hp-chhole-bhature",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Chhole Bhature",
     "category": "Chole Bhature",
     "price": 70,
@@ -2916,6 +3071,7 @@
   {
     "id": "hp-extra-chhole",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Extra Chhole",
     "category": "Chole Bhature",
     "price": 40,
@@ -2933,6 +3089,7 @@
   {
     "id": "hp-extra-bhature",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Extra Bhature",
     "category": "Chole Bhature",
     "price": 30,
@@ -2950,6 +3107,7 @@
   {
     "id": "hp-alu-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Alu Paratha",
     "category": "Paratha",
     "price": 55,
@@ -2969,6 +3127,7 @@
   {
     "id": "hp-paneer-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paneer Paratha",
     "category": "Paratha",
     "price": 65,
@@ -2989,6 +3148,7 @@
   {
     "id": "hp-butter-alu-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Alu Paratha",
     "category": "Paratha",
     "price": 70,
@@ -3007,6 +3167,7 @@
   {
     "id": "hp-butter-paneer-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Paneer Paratha",
     "category": "Paratha",
     "price": 70,
@@ -3026,6 +3187,7 @@
   {
     "id": "hp-spl-paneer-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Spl Paneer Paratha",
     "category": "Paratha",
     "price": 85,
@@ -3045,6 +3207,7 @@
   {
     "id": "hp-crispy-paneer",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Crispy Paneer",
     "category": "Starters",
     "price": 80,
@@ -3065,6 +3228,7 @@
   {
     "id": "hp_bev_1",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Masala Coldrinks",
     "category": "Beverages",
     "price": 40,
@@ -3085,6 +3249,7 @@
   {
     "id": "hp-papdi-chat",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Papdi Chat",
     "category": "Chaat",
     "price": 45,
@@ -3104,6 +3269,7 @@
   {
     "id": "hp-samosa-chat",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Samosa Chat",
     "category": "Chaat",
     "price": 45,
@@ -3123,6 +3289,7 @@
   {
     "id": "hp-alu-tiki-chat",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Alu Tiki Chat",
     "category": "Chaat",
     "price": 45,
@@ -3141,6 +3308,7 @@
   {
     "id": "hp-mix-masla-chat",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Mix Masla Chat",
     "category": "Chaat",
     "price": 45,
@@ -3159,6 +3327,7 @@
   {
     "id": "hp-pani-puri",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Pani Puri",
     "category": "Chaat",
     "price": 35,
@@ -3178,6 +3347,7 @@
   {
     "id": "hp-dahi-gupchup",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Dahi Gupchup",
     "category": "Chaat",
     "price": 45,
@@ -3196,6 +3366,7 @@
   {
     "id": "hp-spl-masala-gupchup",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Spl Masala Gupchup",
     "category": "Chaat",
     "price": 55,
@@ -3215,6 +3386,7 @@
   {
     "id": "hp-plain-pav-bhaji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Plain Pav Bhaji",
     "category": "Pav Bhaji",
     "price": 50,
@@ -3234,6 +3406,7 @@
   {
     "id": "hp-butter-pav-bhaji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Pav Bhaji",
     "category": "Pav Bhaji",
     "price": 60,
@@ -3253,6 +3426,7 @@
   {
     "id": "hp-cheese-pav-bhaji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Cheese Pav Bhaji",
     "category": "Pav Bhaji",
     "price": 60,
@@ -3272,6 +3446,7 @@
   {
     "id": "hp-cheese-butter-pav-bhaji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Cheese Butter Pav Bhaji",
     "category": "Pav Bhaji",
     "price": 70,
@@ -3291,6 +3466,7 @@
   {
     "id": "hp-masala-pav-bhaji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Masala Pav Bhaji",
     "category": "Pav Bhaji",
     "price": 70,
@@ -3310,6 +3486,7 @@
   {
     "id": "hp-plain-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Plain Dosa",
     "category": "Dosa",
     "price": 45,
@@ -3330,6 +3507,7 @@
   {
     "id": "hp-plain-onion-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Plain Onion Dosa",
     "category": "Dosa",
     "price": 55,
@@ -3350,6 +3528,7 @@
   {
     "id": "hp-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Masala Dosa",
     "category": "Dosa",
     "price": 60,
@@ -3369,6 +3548,7 @@
   {
     "id": "hp-butter-onion-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Onion Dosa",
     "category": "Dosa",
     "price": 65,
@@ -3388,6 +3568,7 @@
   {
     "id": "hp-onion-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Onion Masala Dosa",
     "category": "Dosa",
     "price": 70,
@@ -3407,6 +3588,7 @@
   {
     "id": "hp-butter-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Masala Dosa",
     "category": "Dosa",
     "price": 80,
@@ -3426,6 +3608,7 @@
   {
     "id": "hp-cheese-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Cheese Masala Dosa",
     "category": "Dosa",
     "price": 80,
@@ -3445,6 +3628,7 @@
   {
     "id": "hp-paneer-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paneer Masala Dosa",
     "category": "Dosa",
     "price": 80,
@@ -3465,6 +3649,7 @@
   {
     "id": "hp-butter-onion-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Onion Masala Dosa",
     "category": "Dosa",
     "price": 90,
@@ -3483,6 +3668,7 @@
   {
     "id": "hp-cheese-onion-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Cheese Onion Masala Dosa",
     "category": "Dosa",
     "price": 90,
@@ -3502,6 +3688,7 @@
   {
     "id": "hp-butter-cheese-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Cheese Masala Dosa",
     "category": "Dosa",
     "price": 90,
@@ -3521,6 +3708,7 @@
   {
     "id": "hp-onion-butter-cheese-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Onion Butter Cheese Masala Dosa",
     "category": "Dosa",
     "price": 100,
@@ -3541,6 +3729,7 @@
   {
     "id": "hp-spl-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Spl Masala Dosa",
     "category": "Dosa",
     "price": 120,
@@ -3560,6 +3749,7 @@
   {
     "id": "hp-butter-paper-masala-dosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Butter Paper Masala Dosa",
     "category": "Dosa",
     "price": 170,
@@ -3579,6 +3769,7 @@
   {
     "id": "hp-vegetable-uttapam",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Vegetable Uttapam",
     "category": "Uttapam",
     "price": 70,
@@ -3598,6 +3789,7 @@
   {
     "id": "hp-onion-uttapam",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Onion Uttapam",
     "category": "Uttapam",
     "price": 70,
@@ -3616,6 +3808,7 @@
   {
     "id": "hp-tomato-uttapam",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Tomato Uttapam",
     "category": "Uttapam",
     "price": 70,
@@ -3634,6 +3827,7 @@
   {
     "id": "hp-coconut-uttapam",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Coconut Uttapam",
     "category": "Uttapam",
     "price": 70,
@@ -3652,6 +3846,7 @@
   {
     "id": "hp-upama",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Upama",
     "category": "Breakfast",
     "price": 40,
@@ -3673,6 +3868,7 @@
   {
     "id": "hp-idli",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Idli",
     "category": "Breakfast",
     "price": 40,
@@ -3694,6 +3890,7 @@
   {
     "id": "hp-vada",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Vada",
     "category": "Breakfast",
     "price": 40,
@@ -3714,6 +3911,7 @@
   {
     "id": "hp-aluchop",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Aluchop",
     "category": "Breakfast",
     "price": 40,
@@ -3733,6 +3931,7 @@
   {
     "id": "hp-samosa",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Samosa",
     "category": "Breakfast",
     "price": 40,
@@ -3752,6 +3951,7 @@
   {
     "id": "hp-puri-savji",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Puri Savji",
     "category": "Breakfast",
     "price": 40,
@@ -3771,6 +3971,7 @@
   {
     "id": "hp-dahivada",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Dahivada",
     "category": "Breakfast",
     "price": 40,
@@ -3791,6 +3992,7 @@
   {
     "id": "hp-roti-2pc-mixveg-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Mixveg + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3811,6 +4013,7 @@
   {
     "id": "hp-roti-2pc-paneer-butter-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Paneer Butter Masala + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3830,6 +4033,7 @@
   {
     "id": "hp-roti-2pc-mushroom-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Mushroom Masala + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3849,6 +4053,7 @@
   {
     "id": "hp-roti-2pc-chilli-paneer-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Chilli Paneer + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3869,6 +4074,7 @@
   {
     "id": "hp-roti-2pc-chilli-mushroom-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Chilli Mushroom + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3889,6 +4095,7 @@
   {
     "id": "hp-roti-2pc-chana-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Roti 2pc + Chana Masala + Dahi + Pickle",
     "category": "Roti Savji",
     "price": 80,
@@ -3909,6 +4116,7 @@
   {
     "id": "hp-extra-roti",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Extra Roti",
     "category": "Roti Savji",
     "price": 10,
@@ -3927,6 +4135,7 @@
   {
     "id": "hp-paratha-2pc-mixveg-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Mixveg + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -3946,6 +4155,7 @@
   {
     "id": "hp-paratha-2pc-paneer-butter-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Paneer Butter Masala + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -3965,6 +4175,7 @@
   {
     "id": "hp-paratha-2pc-mushroom-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Mushroom Masala + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -3984,6 +4195,7 @@
   {
     "id": "hp-paratha-2pc-chilli-paneer-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Chilli Paneer + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -4004,6 +4216,7 @@
   {
     "id": "hp-paratha-2pc-chilli-mushroom-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Chilli Mushroom + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -4024,6 +4237,7 @@
   {
     "id": "hp-paratha-2pc-chana-masala-dahi-pickle",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Paratha 2pc + Chana Masala + Dahi + Pickle",
     "category": "Paratha Savji",
     "price": 90,
@@ -4042,6 +4256,7 @@
   {
     "id": "hp-extra-paratha",
     "shop": "HALKA PHULKA",
+    "floor": "Ground Floor",
     "name": "Extra Paratha",
     "category": "Paratha Savji",
     "price": 20,
@@ -4059,7 +4274,8 @@
   },
   {
     "id": "mp1-chilli-garlic-sweet-corn",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Chilli Garlic Sweet Corn",
     "category": "Sweet Corn",
     "price": 40,
@@ -4078,7 +4294,8 @@
   },
   {
     "id": "mp1-classic-chinese-sweet-corn",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Classic Chinese Sweet Corn",
     "category": "Sweet Corn",
     "price": 40,
@@ -4096,7 +4313,8 @@
   },
   {
     "id": "mp1-magic-masala-cheese-sweet-corn",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Magic Masala Cheese Sweet Corn",
     "category": "Sweet Corn",
     "price": 50,
@@ -4115,7 +4333,8 @@
   },
   {
     "id": "mp1-veg-fried-momo-7pcs",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Veg Fried Momo (7pcs)",
     "category": "Momo",
     "price": 60,
@@ -4134,7 +4353,8 @@
   },
   {
     "id": "mp1-non-veg-fried-momo-7pcs",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Non Veg Fried Momo (7pcs)",
     "category": "Momo",
     "price": 65,
@@ -4152,7 +4372,8 @@
   },
   {
     "id": "mp1-veg-steam-momo-6pcs",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Veg Steam Momo (6pcs)",
     "category": "Momo",
     "price": 40,
@@ -4171,7 +4392,8 @@
   },
   {
     "id": "mp1-non-veg-steam-momo-6pcs",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Non Veg Steam Momo (6pcs)",
     "category": "Momo",
     "price": 45,
@@ -4189,7 +4411,8 @@
   },
   {
     "id": "mp1-veg-cheese-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Veg Cheese Sandwich",
     "category": "Sandwich",
     "price": 70,
@@ -4208,7 +4431,8 @@
   },
   {
     "id": "mp1-veg-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Veg Sandwich",
     "category": "Sandwich",
     "price": 60,
@@ -4227,7 +4451,8 @@
   },
   {
     "id": "mp1-corn-cheese-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Corn Cheese Sandwich",
     "category": "Sandwich",
     "price": 70,
@@ -4245,7 +4470,8 @@
   },
   {
     "id": "mp1-corn-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Corn Sandwich",
     "category": "Sandwich",
     "price": 60,
@@ -4263,7 +4489,8 @@
   },
   {
     "id": "mp1-chicken-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Chicken Sandwich",
     "category": "Sandwich",
     "price": 80,
@@ -4280,7 +4507,8 @@
   },
   {
     "id": "mp1-chicken-cheese-sandwich",
-    "shop": "Maggie Point (1st Floor)",
+    "shop": "Maggie Point",
+    "floor": "Ground Floor",
     "name": "Chicken Cheese Sandwich",
     "category": "Sandwich",
     "price": 90,
@@ -4299,6 +4527,7 @@
   {
     "id": "mg-veg-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Veg Roll",
     "category": "Veg Kathi Rolls",
     "price": 55,
@@ -4318,6 +4547,7 @@
   {
     "id": "mg-paneer-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Roll",
     "category": "Veg Kathi Rolls",
     "price": 75,
@@ -4338,6 +4568,7 @@
   {
     "id": "mg-veg-paneer-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Veg Paneer Roll",
     "category": "Veg Kathi Rolls",
     "price": 85,
@@ -4357,6 +4588,7 @@
   {
     "id": "mg-chilly-mushroom-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Mushroom Roll",
     "category": "Veg Kathi Rolls",
     "price": 85,
@@ -4376,6 +4608,7 @@
   {
     "id": "mg-veg-mix-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Veg Mix Roll",
     "category": "Veg Kathi Rolls",
     "price": 100,
@@ -4395,6 +4628,7 @@
   {
     "id": "mg-egg-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Egg Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 60,
@@ -4413,6 +4647,7 @@
   {
     "id": "mg-double-egg-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Double Egg Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 70,
@@ -4431,6 +4666,7 @@
   {
     "id": "mg-chicken-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 70,
@@ -4449,6 +4685,7 @@
   {
     "id": "mg-egg-chicken-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 85,
@@ -4468,6 +4705,7 @@
   {
     "id": "mg-double-egg-chicken-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Double Egg Chicken Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 95,
@@ -4487,6 +4725,7 @@
   {
     "id": "mg-plain-double-chicken-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Plain Double Chicken Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 110,
@@ -4505,6 +4744,7 @@
   {
     "id": "mg-single-egg-double-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Single Egg Double Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 120,
@@ -4524,6 +4764,7 @@
   {
     "id": "mg-double-egg-double-chicken-roll",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Double Egg Double Chicken Roll",
     "category": "Non-Veg Kathi Rolls",
     "price": 130,
@@ -4543,6 +4784,7 @@
   {
     "id": "mg-veg-paneer-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Veg Paneer Noodles",
     "category": "Noodles",
     "price": 80,
@@ -4561,6 +4803,7 @@
   {
     "id": "mg-mushroom-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Noodles",
     "category": "Noodles",
     "price": 90,
@@ -4579,6 +4822,7 @@
   {
     "id": "mg-egg-chicken-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Noodles",
     "category": "Noodles",
     "price": 90,
@@ -4597,6 +4841,7 @@
   {
     "id": "mg-schezwan-veg-paneer-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Veg Paneer Noodles",
     "category": "Noodles",
     "price": 95,
@@ -4616,6 +4861,7 @@
   {
     "id": "mg-schezwan-egg-chicken-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Egg Chicken Noodles",
     "category": "Noodles",
     "price": 105,
@@ -4635,6 +4881,7 @@
   {
     "id": "mg-special-mix-veg-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Special Mix Veg Noodles",
     "category": "Noodles",
     "price": 125,
@@ -4655,6 +4902,7 @@
   {
     "id": "mg-special-mix-non-veg-noodles",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Special Mix Non-Veg Noodles",
     "category": "Noodles",
     "price": 130,
@@ -4673,6 +4921,7 @@
   {
     "id": "mg-chicken-pakoda",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Pakoda",
     "category": "Non-Veg Starters",
     "price": 90,
@@ -4701,6 +4950,7 @@
   {
     "id": "mg-prawn-pakoda",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Prawn Pakoda",
     "category": "Non-Veg Starters",
     "price": 120,
@@ -4719,6 +4969,7 @@
   {
     "id": "mg-dragon-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Dragon Chicken",
     "category": "Non-Veg Starters",
     "price": 120,
@@ -4736,6 +4987,7 @@
   {
     "id": "mg-chicken-kurkure",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Kurkure",
     "category": "Non-Veg Starters",
     "price": 120,
@@ -4754,6 +5006,7 @@
   {
     "id": "mg-chicken-65",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken 65",
     "category": "Non-Veg Starters",
     "price": 120,
@@ -4771,6 +5024,7 @@
   {
     "id": "mg-chilly-chicken-dry",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Chicken (Dry)",
     "category": "Non-Veg Starters",
     "price": 110,
@@ -4789,6 +5043,7 @@
   {
     "id": "mg-chilly-chicken-manchurian-dry",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Chicken Manchurian (Dry)",
     "category": "Non-Veg Starters",
     "price": 110,
@@ -4807,6 +5062,7 @@
   {
     "id": "mg-chicken-lollypop-boneless",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Lollypop (Boneless)",
     "category": "Non-Veg Starters",
     "price": 100,
@@ -4824,6 +5080,7 @@
   {
     "id": "mg-chilly-baby-corn",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Baby Corn",
     "category": "Veg Starters",
     "price": 90,
@@ -4842,6 +5099,7 @@
   {
     "id": "mg-baby-corn-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Baby Corn Manchurian",
     "category": "Veg Starters",
     "price": 100,
@@ -4859,6 +5117,7 @@
   {
     "id": "mg-paneer-pakoda",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Pakoda",
     "category": "Veg Starters",
     "price": 110,
@@ -4878,6 +5137,7 @@
   {
     "id": "mg-mushroom-pakoda",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Pakoda",
     "category": "Veg Starters",
     "price": 120,
@@ -4897,6 +5157,7 @@
   {
     "id": "mg-chilly-paneer-dry",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Paneer (Dry)",
     "category": "Veg Starters",
     "price": 110,
@@ -4916,6 +5177,7 @@
   {
     "id": "mg-paneer-65",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer 65",
     "category": "Veg Starters",
     "price": 120,
@@ -4934,6 +5196,7 @@
   {
     "id": "mg-chilly-mushroom-dry",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Mushroom (Dry)",
     "category": "Veg Starters",
     "price": 110,
@@ -4953,6 +5216,7 @@
   {
     "id": "mg-mushroom-65",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom 65",
     "category": "Veg Starters",
     "price": 120,
@@ -4971,6 +5235,7 @@
   {
     "id": "mg-lachha-paratha",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Lachha Paratha",
     "category": "Paratha",
     "price": 25,
@@ -4988,6 +5253,7 @@
   {
     "id": "mg-egg-paratha",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Egg Paratha",
     "category": "Paratha",
     "price": 40,
@@ -5005,6 +5271,7 @@
   {
     "id": "mg-mughlai-chicken-paratha",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mughlai Chicken Paratha",
     "category": "Paratha",
     "price": 150,
@@ -5023,6 +5290,7 @@
   {
     "id": "mg-mughlai-paneer-paratha",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mughlai Paneer Paratha",
     "category": "Paratha",
     "price": 150,
@@ -5042,6 +5310,7 @@
   {
     "id": "mg-chicken-dum-biriyani",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Dum Biriyani",
     "category": "Rice & Biriyani",
     "price": 160,
@@ -5060,6 +5329,7 @@
   {
     "id": "mg-paneer-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Fried Rice",
     "category": "Rice & Biriyani",
     "price": 90,
@@ -5079,6 +5349,7 @@
   {
     "id": "mg-egg-chicken-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Egg Chicken Fried Rice",
     "category": "Rice & Biriyani",
     "price": 95,
@@ -5098,6 +5369,7 @@
   {
     "id": "mg-mushroom-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Fried Rice",
     "category": "Rice & Biriyani",
     "price": 105,
@@ -5117,6 +5389,7 @@
   {
     "id": "mg-schezwan-paneer-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Paneer Fried Rice",
     "category": "Rice & Biriyani",
     "price": 105,
@@ -5137,6 +5410,7 @@
   {
     "id": "mg-schezwan-egg-chicken-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Egg Chicken Fried Rice",
     "category": "Rice & Biriyani",
     "price": 110,
@@ -5157,6 +5431,7 @@
   {
     "id": "mg-special-mix-veg-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Special Mix Veg Fried Rice",
     "category": "Rice & Biriyani",
     "price": 125,
@@ -5177,6 +5452,7 @@
   {
     "id": "mg-special-mix-non-veg-fried-rice",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Special Mix Non-Veg Fried Rice",
     "category": "Rice & Biriyani",
     "price": 130,
@@ -5195,6 +5471,7 @@
   {
     "id": "mg-veg-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Veg Manchurian",
     "category": "Paneer Chinese Gravy",
     "price": 80,
@@ -5213,6 +5490,7 @@
   {
     "id": "mg-chilly-veg-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Veg Manchurian",
     "category": "Paneer Chinese Gravy",
     "price": 100,
@@ -5232,6 +5510,7 @@
   {
     "id": "mg-chilly-paneer",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Paneer",
     "category": "Paneer Chinese Gravy",
     "price": 100,
@@ -5251,6 +5530,7 @@
   {
     "id": "mg-paneer-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Manchurian",
     "category": "Paneer Chinese Gravy",
     "price": 100,
@@ -5269,6 +5549,7 @@
   {
     "id": "mg-hot-garlic-paneer",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Hot Garlic Paneer",
     "category": "Paneer Chinese Gravy",
     "price": 120,
@@ -5288,6 +5569,7 @@
   {
     "id": "mg-schezwan-paneer",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Paneer",
     "category": "Paneer Chinese Gravy",
     "price": 120,
@@ -5307,6 +5589,7 @@
   {
     "id": "mg-paneer-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Masala",
     "category": "Paneer Indian Gravy",
     "price": 100,
@@ -5325,6 +5608,7 @@
   {
     "id": "mg-paneer-dopyaza",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Dopyaza",
     "category": "Paneer Indian Gravy",
     "price": 100,
@@ -5343,6 +5627,7 @@
   {
     "id": "mg-paneer-punjabi",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Punjabi",
     "category": "Paneer Indian Gravy",
     "price": 110,
@@ -5361,6 +5646,7 @@
   {
     "id": "mg-paneer-butter-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Butter Masala",
     "category": "Paneer Indian Gravy",
     "price": 120,
@@ -5379,6 +5665,7 @@
   {
     "id": "mg-kadai-paneer",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Kadai Paneer",
     "category": "Paneer Indian Gravy",
     "price": 120,
@@ -5397,6 +5684,7 @@
   {
     "id": "mg-paneer-hydrabadi",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Hydrabadi",
     "category": "Paneer Indian Gravy",
     "price": 120,
@@ -5415,6 +5703,7 @@
   {
     "id": "mg-paneer-bharta",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Paneer Bharta",
     "category": "Paneer Indian Gravy",
     "price": 130,
@@ -5433,6 +5722,7 @@
   {
     "id": "mg-chilly-mushroom",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Mushroom",
     "category": "Mushroom",
     "price": 110,
@@ -5452,6 +5742,7 @@
   {
     "id": "mg-mushroom-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Manchurian",
     "category": "Mushroom",
     "price": 110,
@@ -5470,6 +5761,7 @@
   {
     "id": "mg-mushroom-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Masala",
     "category": "Mushroom",
     "price": 120,
@@ -5488,6 +5780,7 @@
   {
     "id": "mg-mushroom-dopyaza",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Dopyaza",
     "category": "Mushroom",
     "price": 130,
@@ -5506,6 +5799,7 @@
   {
     "id": "mg-mushroom-hydrabadi",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mushroom Hydrabadi",
     "category": "Mushroom",
     "price": 130,
@@ -5524,6 +5818,7 @@
   {
     "id": "mg-kadai-mushroom",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Kadai Mushroom",
     "category": "Mushroom",
     "price": 130,
@@ -5542,6 +5837,7 @@
   {
     "id": "mg-chilly-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Chicken",
     "category": "Chicken Chinese Gravy",
     "price": 100,
@@ -5560,6 +5856,7 @@
   {
     "id": "mg-chicken-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Manchurian",
     "category": "Chicken Chinese Gravy",
     "price": 100,
@@ -5577,6 +5874,7 @@
   {
     "id": "mg-garlic-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Garlic Chicken",
     "category": "Chicken Chinese Gravy",
     "price": 120,
@@ -5595,6 +5893,7 @@
   {
     "id": "mg-hot-garlic-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Hot Garlic Chicken",
     "category": "Chicken Chinese Gravy",
     "price": 120,
@@ -5613,6 +5912,7 @@
   {
     "id": "mg-schezwan-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Schezwan Chicken",
     "category": "Chicken Chinese Gravy",
     "price": 120,
@@ -5631,6 +5931,7 @@
   {
     "id": "mg-chicken-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Masala",
     "category": "Chicken Indian Gravy",
     "price": 100,
@@ -5648,6 +5949,7 @@
   {
     "id": "mg-chicken-dopyaza",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Dopyaza",
     "category": "Chicken Indian Gravy",
     "price": 100,
@@ -5665,6 +5967,7 @@
   {
     "id": "mg-punjabi-chicken-boneless",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Punjabi Chicken (Boneless)",
     "category": "Chicken Indian Gravy",
     "price": 110,
@@ -5682,6 +5985,7 @@
   {
     "id": "mg-chicken-kolhapuri-boneless",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chicken Kolhapuri (Boneless)",
     "category": "Chicken Indian Gravy",
     "price": 120,
@@ -5699,6 +6003,7 @@
   {
     "id": "mg-kadai-chicken",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Kadai Chicken",
     "category": "Chicken Indian Gravy",
     "price": 120,
@@ -5716,6 +6021,7 @@
   {
     "id": "mg-butter-chicken-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Butter Chicken Masala",
     "category": "Chicken Indian Gravy",
     "price": 120,
@@ -5733,6 +6039,7 @@
   {
     "id": "mg-mughlai-chicken-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Mughlai Chicken Masala",
     "category": "Chicken Indian Gravy",
     "price": 150,
@@ -5750,6 +6057,7 @@
   {
     "id": "mg-chilly-prawn",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Chilly Prawn",
     "category": "Prawn",
     "price": 130,
@@ -5768,6 +6076,7 @@
   {
     "id": "mg-prawn-manchurian",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Prawn Manchurian",
     "category": "Prawn",
     "price": 130,
@@ -5785,6 +6094,7 @@
   {
     "id": "mg-prawn-masala",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Prawn Masala",
     "category": "Prawn",
     "price": 140,
@@ -5802,6 +6112,7 @@
   {
     "id": "mg-kadai-prawn",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Kadai Prawn",
     "category": "Prawn",
     "price": 150,
@@ -5819,6 +6130,7 @@
   {
     "id": "mg-prawn-dopyaza",
     "shop": "Mughlai Affair's",
+    "floor": "Ground Floor",
     "name": "Prawn Dopyaza",
     "category": "Prawn",
     "price": 150,
@@ -5835,7 +6147,8 @@
   },
   {
     "id": "st1-royal-kulfi-cornetto-105-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Royal Kulfi Cornetto (105 ml)",
     "category": "Cornetto & Cones",
     "price": 60,
@@ -5854,7 +6167,8 @@
   },
   {
     "id": "st1-twister-mango-60-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Twister Mango (60 ml)",
     "category": "Sticks / Popsicles",
     "price": 20,
@@ -5873,7 +6187,8 @@
   },
   {
     "id": "st1-blackcurrant-feast-70-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Blackcurrant Feast (70 ml)",
     "category": "Sticks / Popsicles",
     "price": 40,
@@ -5892,7 +6207,8 @@
   },
   {
     "id": "st1-trixy-cheesecake-110-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Trixy Cheesecake (110 ml)",
     "category": "Cups",
     "price": 70,
@@ -5911,7 +6227,8 @@
   },
   {
     "id": "st1-cassatta-cake-1000-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Cassatta Cake (1000 ml)",
     "category": "Featured Ice Cream",
     "price": 399,
@@ -5930,7 +6247,8 @@
   },
   {
     "id": "st1-magic-duel-53-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Magic Duel (53 ml)",
     "category": "Sticks / Popsicles",
     "price": 20,
@@ -5949,7 +6267,8 @@
   },
   {
     "id": "st1-magnum-chocolate-truffle",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Magnum Chocolate Truffle",
     "category": "Magnum",
     "price": 80,
@@ -5968,7 +6287,8 @@
   },
   {
     "id": "st1-magnum-almond",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Magnum Almond",
     "category": "Magnum",
     "price": 90,
@@ -5987,7 +6307,8 @@
   },
   {
     "id": "st1-magnum-brownie",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Magnum Brownie",
     "category": "Magnum",
     "price": 90,
@@ -6005,7 +6326,8 @@
   },
   {
     "id": "st1-oreo-cone-110-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Oreo Cone (110 ml)",
     "category": "Cornetto & Cones",
     "price": 65,
@@ -6024,7 +6346,8 @@
   },
   {
     "id": "st1-choco-vanilla-cone-105-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Choco Vanilla Cone (105 ml)",
     "category": "Cornetto & Cones",
     "price": 30,
@@ -6043,7 +6366,8 @@
   },
   {
     "id": "st1-chokissimo-cornetto-110-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Chokissimo Cornetto (110 ml)",
     "category": "Cornetto & Cones",
     "price": 65,
@@ -6062,7 +6386,8 @@
   },
   {
     "id": "st1-butterscotch-cone-105-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Butterscotch Cone (105 ml)",
     "category": "Cornetto & Cones",
     "price": 40,
@@ -6081,7 +6406,8 @@
   },
   {
     "id": "st1-double-chocolate-cone-105-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Double Chocolate Cone (105 ml)",
     "category": "Cornetto & Cones",
     "price": 40,
@@ -6100,7 +6426,8 @@
   },
   {
     "id": "st1-butterscotch-chocolate-cone-70-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Butterscotch & Chocolate Cone (70 ml)",
     "category": "Cornetto & Cones",
     "price": 25,
@@ -6119,7 +6446,8 @@
   },
   {
     "id": "st1-aamras-70-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Aamras (70 ml)",
     "category": "Sticks / Popsicles",
     "price": 30,
@@ -6138,7 +6466,8 @@
   },
   {
     "id": "st1-mango-zap-65-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Mango Zap (65 ml)",
     "category": "Sticks / Popsicles",
     "price": 25,
@@ -6157,7 +6486,8 @@
   },
   {
     "id": "st1-lemon-blast-50-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Lemon Blast (50 ml)",
     "category": "Sticks / Popsicles",
     "price": 10,
@@ -6176,7 +6506,8 @@
   },
   {
     "id": "st1-orange-kala-khatta-cola-blast-50-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Orange / Kala Khatta / Cola Blast (50 ml)",
     "category": "Sticks / Popsicles",
     "price": 10,
@@ -6195,7 +6526,8 @@
   },
   {
     "id": "st1-chocobar-mini-40-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Chocobar Mini (40 ml)",
     "category": "Sticks / Popsicles",
     "price": 10,
@@ -6214,7 +6546,8 @@
   },
   {
     "id": "st1-chocobar-70-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Chocobar (70 ml)",
     "category": "Sticks / Popsicles",
     "price": 20,
@@ -6233,7 +6566,8 @@
   },
   {
     "id": "st1-rajwadi-kulfi-35-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Rajwadi Kulfi (35 ml)",
     "category": "Sticks / Popsicles",
     "price": 10,
@@ -6252,7 +6586,8 @@
   },
   {
     "id": "st1-feast-chocolate-70-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Feast Chocolate (70 ml)",
     "category": "Sticks / Popsicles",
     "price": 30,
@@ -6271,7 +6606,8 @@
   },
   {
     "id": "st1-shahi-kulfi-42-g",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Shahi Kulfi (42 g)",
     "category": "Sticks / Popsicles",
     "price": 20,
@@ -6290,7 +6626,8 @@
   },
   {
     "id": "st1-dryfruit-rabri-kulfi-48-g",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Dryfruit Rabri Kulfi (48 g)",
     "category": "Sticks / Popsicles",
     "price": 30,
@@ -6309,7 +6646,8 @@
   },
   {
     "id": "st1-choco-tastic-sundae-cup-100-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Choco-Tastic Sundae Cup (100 ml)",
     "category": "Cups",
     "price": 30,
@@ -6328,7 +6666,8 @@
   },
   {
     "id": "st1-vanilla-cup",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Vanilla Cup",
     "category": "Cups",
     "price": 10,
@@ -6357,7 +6696,8 @@
   },
   {
     "id": "st1-kesar-pista-cup-90-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Kesar Pista Cup (90 ml)",
     "category": "Cups",
     "price": 30,
@@ -6376,7 +6716,8 @@
   },
   {
     "id": "st1-trixy-cup-110-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Trixy Cup (110 ml)",
     "category": "Cups",
     "price": 60,
@@ -6395,7 +6736,8 @@
   },
   {
     "id": "st1-oreo-cup-100-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Oreo Cup (100 ml)",
     "category": "Cups",
     "price": 50,
@@ -6414,7 +6756,8 @@
   },
   {
     "id": "st1-chocolate-cup-90-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Chocolate Cup (90 ml)",
     "category": "Cups",
     "price": 25,
@@ -6433,7 +6776,8 @@
   },
   {
     "id": "st1-two-in-one-cup-90-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Two in One Cup (90 ml)",
     "category": "Cups",
     "price": 15,
@@ -6452,7 +6796,8 @@
   },
   {
     "id": "st1-butterscotch-cup-90-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Butterscotch Cup (90 ml)",
     "category": "Cups",
     "price": 30,
@@ -6471,7 +6816,8 @@
   },
   {
     "id": "st1-vanilla-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Vanilla Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 99,
@@ -6490,7 +6836,8 @@
   },
   {
     "id": "st1-oreo-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Oreo Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 149,
@@ -6509,7 +6856,8 @@
   },
   {
     "id": "st1-creamy-kulfi-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Creamy Kulfi Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 175,
@@ -6528,7 +6876,8 @@
   },
   {
     "id": "st1-strawberry-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Strawberry Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 99,
@@ -6547,7 +6896,8 @@
   },
   {
     "id": "st1-mango-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Mango Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 140,
@@ -6566,7 +6916,8 @@
   },
   {
     "id": "st1-blackcurrant-raisins-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Blackcurrant & Raisins Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 175,
@@ -6585,7 +6936,8 @@
   },
   {
     "id": "st1-chocolate-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Chocolate Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 140,
@@ -6604,7 +6956,8 @@
   },
   {
     "id": "st1-butterscotch-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Butterscotch Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 140,
@@ -6623,7 +6976,8 @@
   },
   {
     "id": "st1-kesar-pista-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Kesar Pista Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 175,
@@ -6642,7 +6996,8 @@
   },
   {
     "id": "st1-tutti-frutti-brick-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Tutti Frutti Brick (700 ml)",
     "category": "Tubs & Bricks",
     "price": 140,
@@ -6661,7 +7016,8 @@
   },
   {
     "id": "st1-vanilla-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Vanilla Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 135,
@@ -6680,7 +7036,8 @@
   },
   {
     "id": "st1-divine-chocolate-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Divine Chocolate Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 239,
@@ -6699,7 +7056,8 @@
   },
   {
     "id": "st1-creamy-kulfi-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Creamy Kulfi Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 249,
@@ -6718,7 +7076,8 @@
   },
   {
     "id": "st1-mango-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Mango Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 159,
@@ -6737,7 +7096,8 @@
   },
   {
     "id": "st1-creme-caramel-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Creme Caramel Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 239,
@@ -6756,7 +7116,8 @@
   },
   {
     "id": "st1-oreo-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Oreo Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 289,
@@ -6775,7 +7136,8 @@
   },
   {
     "id": "st1-choco-fudge-tub-700-ml",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Choco Fudge Tub (700 ml)",
     "category": "Tubs & Bricks",
     "price": 299,
@@ -6794,7 +7156,8 @@
   },
   {
     "id": "st1-party-pack-ice-cream",
-    "shop": "1st Floor Store-1",
+    "shop": "Store-1",
+    "floor": "Ground Floor",
     "name": "Party Pack Ice Cream",
     "category": "Tubs & Bricks",
     "price": 249,
@@ -6823,7 +7186,7 @@
   },
   {
     "id": "ijc-special-strawberry-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Strawberry Shake",
     "category": "Special Shakes & Sweets",
     "price": 55,
@@ -6842,7 +7205,7 @@
   },
   {
     "id": "ijc-special-rose-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Rose Shake",
     "category": "Special Shakes & Sweets",
     "price": 50,
@@ -6861,7 +7224,7 @@
   },
   {
     "id": "ijc-special-badam-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Badam Shake",
     "category": "Special Shakes & Sweets",
     "price": 55,
@@ -6880,7 +7243,7 @@
   },
   {
     "id": "ijc-special-cold-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Cold Coffee Shake",
     "category": "Special Shakes & Sweets",
     "price": 55,
@@ -6899,7 +7262,7 @@
   },
   {
     "id": "ijc-special-butter-scotch-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Butter Scotch Shake",
     "category": "Special Shakes & Sweets",
     "price": 55,
@@ -6918,7 +7281,7 @@
   },
   {
     "id": "ijc-special-oreo-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Oreo Shake",
     "category": "Special Shakes & Sweets",
     "price": 60,
@@ -6937,7 +7300,7 @@
   },
   {
     "id": "ijc-special-oreo-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Oreo Coffee Shake",
     "category": "Special Shakes & Sweets",
     "price": 65,
@@ -6956,7 +7319,7 @@
   },
   {
     "id": "ijc-special-oreo-chocolate-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Oreo Chocolate Shake",
     "category": "Special Shakes & Sweets",
     "price": 65,
@@ -6975,7 +7338,7 @@
   },
   {
     "id": "ijc-special-oreo-butter-scotch-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Oreo Butter Scotch Shake",
     "category": "Special Shakes & Sweets",
     "price": 65,
@@ -6994,7 +7357,7 @@
   },
   {
     "id": "ijc-special-chocolate-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Chocolate Shake",
     "category": "Special Shakes & Sweets",
     "price": 60,
@@ -7013,7 +7376,7 @@
   },
   {
     "id": "ijc-special-chocolate-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Chocolate Coffee Shake",
     "category": "Special Shakes & Sweets",
     "price": 60,
@@ -7032,7 +7395,7 @@
   },
   {
     "id": "ijc-special-chocolate-butter-scotch-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Chocolate Butter Scotch Shake",
     "category": "Special Shakes & Sweets",
     "price": 65,
@@ -7051,7 +7414,7 @@
   },
   {
     "id": "ijc-special-blackcurrent-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Blackcurrent Shake",
     "category": "Special Shakes & Sweets",
     "price": 55,
@@ -7070,7 +7433,7 @@
   },
   {
     "id": "ijc-special-rasmalai",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Special Rasmalai",
     "category": "Special Shakes & Sweets",
     "price": 60,
@@ -7088,7 +7451,7 @@
   },
   {
     "id": "ijc-pineapple",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Pineapple",
     "category": "Juice",
     "price": 35,
@@ -7110,7 +7473,7 @@
   },
   {
     "id": "ijc-grapes",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Grapes",
     "category": "Juice",
     "price": 40,
@@ -7132,7 +7495,7 @@
   },
   {
     "id": "ijc-orange",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Orange",
     "category": "Juice",
     "price": 35,
@@ -7154,7 +7517,7 @@
   },
   {
     "id": "ijc-mousambi",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Mousambi",
     "category": "Juice",
     "price": 35,
@@ -7176,7 +7539,7 @@
   },
   {
     "id": "ijc-apple",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Apple",
     "category": "Juice",
     "price": 35,
@@ -7198,7 +7561,7 @@
   },
   {
     "id": "ijc-mix-juice",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Mix Juice",
     "category": "Juice",
     "price": 35,
@@ -7220,7 +7583,7 @@
   },
   {
     "id": "ijc-pineapple-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Pineapple Shake",
     "category": "Shake",
     "price": 40,
@@ -7239,7 +7602,7 @@
   },
   {
     "id": "ijc-apple-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Apple Shake",
     "category": "Shake",
     "price": 40,
@@ -7258,7 +7621,7 @@
   },
   {
     "id": "ijc-strawberry-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Strawberry Shake",
     "category": "Shake",
     "price": 40,
@@ -7277,7 +7640,7 @@
   },
   {
     "id": "ijc-litchi-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Litchi Shake",
     "category": "Shake",
     "price": 40,
@@ -7296,7 +7659,7 @@
   },
   {
     "id": "ijc-rose-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Rose Shake",
     "category": "Shake",
     "price": 40,
@@ -7315,7 +7678,7 @@
   },
   {
     "id": "ijc-badam-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Badam Shake",
     "category": "Shake",
     "price": 40,
@@ -7334,7 +7697,7 @@
   },
   {
     "id": "ijc-cold-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Cold Coffee Shake",
     "category": "Shake",
     "price": 35,
@@ -7353,7 +7716,7 @@
   },
   {
     "id": "ijc-butter-scotch-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Butter Scotch Shake",
     "category": "Shake",
     "price": 40,
@@ -7372,7 +7735,7 @@
   },
   {
     "id": "ijc-mango-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Mango Shake",
     "category": "Shake",
     "price": 40,
@@ -7391,7 +7754,7 @@
   },
   {
     "id": "ijc-oreo-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Oreo Shake",
     "category": "Shake",
     "price": 40,
@@ -7410,7 +7773,7 @@
   },
   {
     "id": "ijc-banana-oreo-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Banana Oreo Shake",
     "category": "Shake",
     "price": 50,
@@ -7429,7 +7792,7 @@
   },
   {
     "id": "ijc-chocolate-banana-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Chocolate Banana Shake",
     "category": "Shake",
     "price": 45,
@@ -7448,7 +7811,7 @@
   },
   {
     "id": "ijc-chocolate-butter-scotch-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Chocolate Butter Scotch Shake",
     "category": "Shake",
     "price": 45,
@@ -7467,7 +7830,7 @@
   },
   {
     "id": "ijc-chocolate-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Chocolate Coffee Shake",
     "category": "Shake",
     "price": 45,
@@ -7486,7 +7849,7 @@
   },
   {
     "id": "ijc-apple-banana-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Apple Banana Shake",
     "category": "Shake",
     "price": 45,
@@ -7505,7 +7868,7 @@
   },
   {
     "id": "ijc-oreo-coffee-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Oreo Coffee Shake",
     "category": "Shake",
     "price": 45,
@@ -7524,7 +7887,7 @@
   },
   {
     "id": "ijc-oreo-butter-scotch",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Oreo Butter Scotch",
     "category": "Shake",
     "price": 45,
@@ -7543,7 +7906,7 @@
   },
   {
     "id": "ijc-banana-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Banana Shake",
     "category": "Shake",
     "price": 40,
@@ -7562,7 +7925,7 @@
   },
   {
     "id": "ijc-chocolate-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Chocolate Shake",
     "category": "Shake",
     "price": 40,
@@ -7581,7 +7944,7 @@
   },
   {
     "id": "ijc-oreo-chocolate-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Oreo Chocolate Shake",
     "category": "Shake",
     "price": 45,
@@ -7600,7 +7963,7 @@
   },
   {
     "id": "ijc-black-current-shake",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Black Current Shake",
     "category": "Shake",
     "price": 40,
@@ -7619,7 +7982,7 @@
   },
   {
     "id": "ijc-rasmalai",
-    "shop": "Iter Juice Centre",
+    "shop": "ITER JUICE CENTRE",
     "name": "Rasmalai",
     "category": "Special Shakes & Sweets",
     "price": 45,
@@ -7638,6 +8001,7 @@
   {
     "id": "skk-french-fries",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "French Fries",
     "category": "Starter",
     "price": 70,
@@ -7657,6 +8021,7 @@
   {
     "id": "skk-chilly-potato",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chilly Potato",
     "category": "Starter",
     "price": 90,
@@ -7675,6 +8040,7 @@
   {
     "id": "skk-honey-chilly-potato",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Honey Chilly Potato",
     "category": "Starter",
     "price": 100,
@@ -7693,6 +8059,7 @@
   {
     "id": "skk-honey-chilly-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Honey Chilly Chicken",
     "category": "Starter",
     "price": 130,
@@ -7711,6 +8078,7 @@
   {
     "id": "skk-chicken-popcorn",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Popcorn",
     "category": "Starter",
     "price": 100,
@@ -7729,6 +8097,7 @@
   {
     "id": "skk-stripe-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Stripe Chicken",
     "category": "Starter",
     "price": 100,
@@ -7747,6 +8116,7 @@
   {
     "id": "skk-chicken-lollipop-4-pcs",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Lollipop (4 pcs)",
     "category": "Starter",
     "price": 160,
@@ -7764,6 +8134,7 @@
   {
     "id": "skk-chilly-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chilly Chicken",
     "category": "Starter",
     "price": 120,
@@ -7782,6 +8153,7 @@
   {
     "id": "skk-veg-manchurian",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Manchurian",
     "category": "Starter",
     "price": 80,
@@ -7799,6 +8171,7 @@
   {
     "id": "skk-chicken-manchurian",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Manchurian",
     "category": "Starter",
     "price": 100,
@@ -7816,6 +8189,7 @@
   {
     "id": "skk-salt-pepper-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Salt & Pepper Chicken",
     "category": "Starter",
     "price": 120,
@@ -7833,6 +8207,7 @@
   {
     "id": "skk-salt-pepper-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Salt & Pepper Mushroom",
     "category": "Starter",
     "price": 100,
@@ -7851,6 +8226,7 @@
   {
     "id": "skk-crispy-chicken-pakoda-6-pcs",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Crispy Chicken Pakoda (6 pcs)",
     "category": "Starter",
     "price": 80,
@@ -7869,6 +8245,7 @@
   {
     "id": "skk-schezwan-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Schezwan Chicken",
     "category": "Starter",
     "price": 100,
@@ -7887,6 +8264,7 @@
   {
     "id": "skk-garlic-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Garlic Chicken",
     "category": "Starter",
     "price": 100,
@@ -7905,6 +8283,7 @@
   {
     "id": "skk-lemon-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Lemon Chicken",
     "category": "Starter",
     "price": 100,
@@ -7922,6 +8301,7 @@
   {
     "id": "skk-dragon-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Dragon Chicken",
     "category": "Starter",
     "price": 130,
@@ -7939,6 +8319,7 @@
   {
     "id": "skk-american-crispy-corn",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "American Crispy Corn",
     "category": "Starter",
     "price": 80,
@@ -7957,6 +8338,7 @@
   {
     "id": "skk-crispy-baby-corn",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Crispy Baby Corn",
     "category": "Starter",
     "price": 100,
@@ -7975,6 +8357,7 @@
   {
     "id": "skk-crispy-chilly-baby-corn",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Crispy Chilly Baby Corn",
     "category": "Starter",
     "price": 110,
@@ -7994,6 +8377,7 @@
   {
     "id": "skk-chilly-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chilly Paneer / Mushroom",
     "category": "Starter",
     "price": 120,
@@ -8014,6 +8398,7 @@
   {
     "id": "skk-65-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "65 Paneer / Mushroom",
     "category": "Starter",
     "price": 130,
@@ -8033,6 +8418,7 @@
   {
     "id": "skk-chicken-65",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken 65",
     "category": "Starter",
     "price": 130,
@@ -8050,6 +8436,7 @@
   {
     "id": "skk-egg-chicken-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Chicken Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -8068,6 +8455,7 @@
   {
     "id": "skk-paneer-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Paneer Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -8086,6 +8474,7 @@
   {
     "id": "skk-mushroom-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mushroom Roll",
     "category": "Lachha Roll",
     "price": 70,
@@ -8104,6 +8493,7 @@
   {
     "id": "skk-veg-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Roll",
     "category": "Lachha Roll",
     "price": 50,
@@ -8121,6 +8511,7 @@
   {
     "id": "skk-egg-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Roll",
     "category": "Lachha Roll",
     "price": 60,
@@ -8138,6 +8529,7 @@
   {
     "id": "skk-chicken-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Roll",
     "category": "Lachha Roll",
     "price": 60,
@@ -8155,6 +8547,7 @@
   {
     "id": "skk-special-chilly-chicken-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Special Chilly Chicken Roll",
     "category": "Lachha Roll",
     "price": 100,
@@ -8173,6 +8566,7 @@
   {
     "id": "skk-special-schezwan-chicken-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Special Schezwan Chicken Roll",
     "category": "Lachha Roll",
     "price": 100,
@@ -8191,6 +8585,7 @@
   {
     "id": "skk-mix-veg-roll",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mix Veg Roll",
     "category": "Lachha Roll",
     "price": 90,
@@ -8210,6 +8605,7 @@
   {
     "id": "skk-egg-chicken-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Chicken Noodles",
     "category": "Noodles",
     "price": 80,
@@ -8228,6 +8624,7 @@
   {
     "id": "skk-paneer-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Paneer Noodles",
     "category": "Noodles",
     "price": 70,
@@ -8246,6 +8643,7 @@
   {
     "id": "skk-mushroom-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mushroom Noodles",
     "category": "Noodles",
     "price": 70,
@@ -8264,6 +8662,7 @@
   {
     "id": "skk-veg-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Noodles",
     "category": "Noodles",
     "price": 60,
@@ -8281,6 +8680,7 @@
   {
     "id": "skk-mix-veg-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mix Veg Noodles",
     "category": "Noodles",
     "price": 80,
@@ -8300,6 +8700,7 @@
   {
     "id": "skk-egg-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Noodles",
     "category": "Noodles",
     "price": 60,
@@ -8317,6 +8718,7 @@
   {
     "id": "skk-chicken-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Noodles",
     "category": "Noodles",
     "price": 70,
@@ -8334,6 +8736,7 @@
   {
     "id": "skk-schezwan-chicken-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Schezwan Chicken Noodles",
     "category": "Noodles",
     "price": 90,
@@ -8352,6 +8755,7 @@
   {
     "id": "skk-chicken-chilly-garlic-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Chilly Garlic Noodles",
     "category": "Noodles",
     "price": 100,
@@ -8370,6 +8774,7 @@
   {
     "id": "skk-hot-sour-veg-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Hot & Sour Veg Soup",
     "category": "Soup",
     "price": 40,
@@ -8389,6 +8794,7 @@
   {
     "id": "skk-hot-sour-chicken-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Hot & Sour Chicken Soup",
     "category": "Soup",
     "price": 50,
@@ -8408,6 +8814,7 @@
   {
     "id": "skk-manchow-veg-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Manchow Veg Soup",
     "category": "Soup",
     "price": 40,
@@ -8427,6 +8834,7 @@
   {
     "id": "skk-manchow-chicken-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Manchow Chicken Soup",
     "category": "Soup",
     "price": 50,
@@ -8446,6 +8854,7 @@
   {
     "id": "skk-burnt-garlic-veg-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Burnt Garlic Veg Soup",
     "category": "Soup",
     "price": 40,
@@ -8466,6 +8875,7 @@
   {
     "id": "skk-burnt-garlic-chicken-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Burnt Garlic Chicken Soup",
     "category": "Soup",
     "price": 50,
@@ -8486,6 +8896,7 @@
   {
     "id": "skk-sweet-corn-veg-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Sweet Corn Veg Soup",
     "category": "Soup",
     "price": 40,
@@ -8505,6 +8916,7 @@
   {
     "id": "skk-sweet-corn-chicken-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Sweet Corn Chicken Soup",
     "category": "Soup",
     "price": 50,
@@ -8524,6 +8936,7 @@
   {
     "id": "skk-tom-yum-veg-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Tom Yum Veg Soup",
     "category": "Soup",
     "price": 50,
@@ -8543,6 +8956,7 @@
   {
     "id": "skk-tom-yum-chicken-soup",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Tom Yum Chicken Soup",
     "category": "Soup",
     "price": 60,
@@ -8562,6 +8976,7 @@
   {
     "id": "skk-chicken-biriyani",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Biriyani",
     "category": "Biriyani & Rice",
     "price": 120,
@@ -8580,6 +8995,7 @@
   {
     "id": "skk-veg-biriyani",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Biriyani",
     "category": "Biriyani & Rice",
     "price": 100,
@@ -8598,6 +9014,7 @@
   {
     "id": "skk-mix-veg-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mix Veg Fried Rice",
     "category": "Biriyani & Rice",
     "price": 100,
@@ -8618,6 +9035,7 @@
   {
     "id": "skk-mix-non-veg-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mix Non-Veg Fried Rice",
     "category": "Biriyani & Rice",
     "price": 100,
@@ -8636,6 +9054,7 @@
   {
     "id": "skk-veg-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Fried Rice",
     "category": "Biriyani & Rice",
     "price": 70,
@@ -8654,6 +9073,7 @@
   {
     "id": "skk-chicken-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Fried Rice",
     "category": "Biriyani & Rice",
     "price": 80,
@@ -8672,6 +9092,7 @@
   {
     "id": "skk-egg-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Fried Rice",
     "category": "Biriyani & Rice",
     "price": 70,
@@ -8690,6 +9111,7 @@
   {
     "id": "skk-schezwan-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Schezwan Fried Rice",
     "category": "Biriyani & Rice",
     "price": 90,
@@ -8709,6 +9131,7 @@
   {
     "id": "skk-chilly-chicken-paneer-mushroom-2-pcs-lachha-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chilly Chicken / Paneer / Mushroom + 2 pcs Lachha / Fried Rice",
     "category": "Combo",
     "price": 130,
@@ -8729,6 +9152,7 @@
   {
     "id": "skk-manchurian-veg-chicken-2-pcs-lachha-fried-rice",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Manchurian Veg / Chicken + 2 pcs Lachha / Fried Rice",
     "category": "Combo",
     "price": 130,
@@ -8746,6 +9170,7 @@
   {
     "id": "skk-chilly-chicken-paneer-mushroom-noodles",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chilly Chicken / Paneer / Mushroom + Noodles",
     "category": "Combo",
     "price": 130,
@@ -8766,6 +9191,7 @@
   {
     "id": "skk-lachha-paratha-1-pc",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Lachha Paratha (1 pc)",
     "category": "Combo",
     "price": 25,
@@ -8783,6 +9209,7 @@
   {
     "id": "skk-steam-momo-chicken-paneer-veg",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Steam Momo (Chicken / Paneer / Veg)",
     "category": "Momo",
     "price": 50,
@@ -8803,6 +9230,7 @@
   {
     "id": "skk-fried-momo-chicken-paneer-veg",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Fried Momo (Chicken / Paneer / Veg)",
     "category": "Momo",
     "price": 60,
@@ -8823,6 +9251,7 @@
   {
     "id": "skk-kfc-chilly-garlic-schezwan-momo",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "KFC / Chilly / Garlic / Schezwan Momo",
     "category": "Momo",
     "price": 70,
@@ -8843,6 +9272,7 @@
   {
     "id": "skk-plain-maggie",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Plain Maggie",
     "category": "Maggie & Pasta",
     "price": 30,
@@ -8860,6 +9290,7 @@
   {
     "id": "skk-egg-maggie",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Maggie",
     "category": "Maggie & Pasta",
     "price": 60,
@@ -8877,6 +9308,7 @@
   {
     "id": "skk-chicken-maggie",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Maggie",
     "category": "Maggie & Pasta",
     "price": 60,
@@ -8894,6 +9326,7 @@
   {
     "id": "skk-masala-chilli-garlic-butter-garlic-peri-peri-maggie",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Masala / Chilli Garlic / Butter Garlic / Peri Peri Maggie",
     "category": "Maggie & Pasta",
     "price": 50,
@@ -8912,6 +9345,7 @@
   {
     "id": "skk-hyderabadi-maggie",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Hyderabadi Maggie",
     "category": "Maggie & Pasta",
     "price": 60,
@@ -8929,6 +9363,7 @@
   {
     "id": "skk-masala-pasta",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Masala Pasta",
     "category": "Maggie & Pasta",
     "price": 60,
@@ -8946,6 +9381,7 @@
   {
     "id": "skk-veg-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Veg Thali",
     "category": "Thali",
     "price": 70,
@@ -8966,6 +9402,7 @@
   {
     "id": "skk-egg-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Thali",
     "category": "Thali",
     "price": 80,
@@ -8984,6 +9421,7 @@
   {
     "id": "skk-fish-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Fish Thali",
     "category": "Thali",
     "price": 90,
@@ -9002,6 +9440,7 @@
   {
     "id": "skk-chicken-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chicken Thali",
     "category": "Thali",
     "price": 110,
@@ -9020,6 +9459,7 @@
   {
     "id": "skk-paneer-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Paneer Thali",
     "category": "Thali",
     "price": 110,
@@ -9039,6 +9479,7 @@
   {
     "id": "skk-mushroom-thali",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mushroom Thali",
     "category": "Thali",
     "price": 110,
@@ -9058,6 +9499,7 @@
   {
     "id": "skk-egg-masala",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Masala",
     "category": "Indian Main Course",
     "price": 70,
@@ -9075,6 +9517,7 @@
   {
     "id": "skk-butter-paneer-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Butter Paneer / Chicken",
     "category": "Indian Main Course",
     "price": 120,
@@ -9093,6 +9536,7 @@
   {
     "id": "skk-kadhai-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Kadhai Chicken / Paneer / Mushroom",
     "category": "Indian Main Course",
     "price": 120,
@@ -9112,6 +9556,7 @@
   {
     "id": "skk-hydrabadi-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Hydrabadi Chicken / Paneer / Mushroom",
     "category": "Indian Main Course",
     "price": 120,
@@ -9131,6 +9576,7 @@
   {
     "id": "skk-punjabi-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Punjabi Chicken / Paneer / Mushroom",
     "category": "Indian Main Course",
     "price": 120,
@@ -9150,6 +9596,7 @@
   {
     "id": "skk-mughlai-chicken",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mughlai Chicken",
     "category": "Indian Main Course",
     "price": 130,
@@ -9167,6 +9614,7 @@
   {
     "id": "skk-mix-veg",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Mix Veg",
     "category": "Indian Main Course",
     "price": 90,
@@ -9186,6 +9634,7 @@
   {
     "id": "skk-chana-masala",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Chana Masala",
     "category": "Indian Main Course",
     "price": 70,
@@ -9205,6 +9654,7 @@
   {
     "id": "skk-dal-fry",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Dal Fry",
     "category": "Indian Main Course",
     "price": 70,
@@ -9224,6 +9674,7 @@
   {
     "id": "skk-bread-omelette",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Bread Omelette",
     "category": "Breakfast",
     "price": 50,
@@ -9241,6 +9692,7 @@
   {
     "id": "skk-masala-omelette",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Masala Omelette",
     "category": "Breakfast",
     "price": 40,
@@ -9258,6 +9710,7 @@
   {
     "id": "skk-egg-poach",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Poach",
     "category": "Breakfast",
     "price": 20,
@@ -9275,6 +9728,7 @@
   {
     "id": "skk-egg-bhurji",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Egg Bhurji",
     "category": "Breakfast",
     "price": 50,
@@ -9292,6 +9746,7 @@
   {
     "id": "skk-paneer-bhurji",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Paneer Bhurji",
     "category": "Breakfast",
     "price": 70,
@@ -9310,6 +9765,7 @@
   {
     "id": "skk-boiled-egg-1-pc",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Boiled Egg (1 pc)",
     "category": "Breakfast",
     "price": 15,
@@ -9329,6 +9785,7 @@
   {
     "id": "skk-masala-cold-drinks",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Masala Cold Drinks",
     "category": "Beverages",
     "price": 50,
@@ -9347,6 +9804,7 @@
   {
     "id": "skk-tea",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Tea",
     "category": "Tea & Coffee",
     "price": 15,
@@ -9365,6 +9823,7 @@
   {
     "id": "skk-coffee",
     "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
     "name": "Coffee",
     "category": "Tea & Coffee",
     "price": 20,
@@ -9383,6 +9842,7 @@
   {
     "id": "anna-veg-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Roll",
     "category": "Rolls",
     "price": 59,
@@ -9402,6 +9862,7 @@
   {
     "id": "anna-paneer-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Roll",
     "category": "Rolls",
     "price": 69,
@@ -9423,6 +9884,7 @@
   {
     "id": "anna-mushroom-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Roll",
     "category": "Rolls",
     "price": 69,
@@ -9443,6 +9905,7 @@
   {
     "id": "anna-mix-veg-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg Roll",
     "category": "Rolls",
     "price": 79,
@@ -9463,6 +9926,7 @@
   {
     "id": "anna-egg-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Roll",
     "category": "Rolls",
     "price": 79,
@@ -9481,6 +9945,7 @@
   {
     "id": "anna-egg-chicken-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Chicken Roll",
     "category": "Rolls",
     "price": 79,
@@ -9500,6 +9965,7 @@
   {
     "id": "anna-double-egg-chicken-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Double Egg Chicken Roll",
     "category": "Rolls",
     "price": 89,
@@ -9519,6 +9985,7 @@
   {
     "id": "anna-chicken-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Roll",
     "category": "Rolls",
     "price": 89,
@@ -9537,6 +10004,7 @@
   {
     "id": "anna-double-egg-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Double Egg Roll",
     "category": "Rolls",
     "price": 89,
@@ -9555,6 +10023,7 @@
   {
     "id": "anna-double-egg-chicken-tikka-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Double Egg Chicken Tikka Roll",
     "category": "Rolls",
     "price": 189,
@@ -9572,9 +10041,10 @@
     "foodType": "roll"
   },
   {
-    "id": "anna-chicken-double-egg-roll-3f",
+    "id": "anna-chicken-double-egg-roll",
     "shop": "Anna's Restaurant & Catering",
-    "name": "Chicken Double Egg Roll (3F)",
+    "floor": "3rd Floor",
+    "name": "Chicken Double Egg Roll",
     "category": "Rolls",
     "price": 99,
     "dietary": "non_vegetarian",
@@ -9593,6 +10063,7 @@
   {
     "id": "anna-plain-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Plain Dosa",
     "category": "Dosa & Uttapam",
     "price": 59,
@@ -9611,6 +10082,7 @@
   {
     "id": "anna-masala-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Masala Dosa",
     "category": "Dosa & Uttapam",
     "price": 79,
@@ -9629,6 +10101,7 @@
   {
     "id": "anna-onion-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Onion Dosa",
     "category": "Dosa & Uttapam",
     "price": 69,
@@ -9647,6 +10120,7 @@
   {
     "id": "anna-cheese-masala-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Cheese Masala Dosa",
     "category": "Dosa & Uttapam",
     "price": 99,
@@ -9666,6 +10140,7 @@
   {
     "id": "anna-rava-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Rava Dosa",
     "category": "Dosa & Uttapam",
     "price": 79,
@@ -9684,6 +10159,7 @@
   {
     "id": "anna-paneer-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Paneer Dosa",
     "category": "Dosa & Uttapam",
     "price": 99,
@@ -9703,6 +10179,7 @@
   {
     "id": "anna-mushroom-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Mushroom Dosa",
     "category": "Dosa & Uttapam",
     "price": 99,
@@ -9722,6 +10199,7 @@
   {
     "id": "anna-egg-bhurji-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Egg Bhurji Dosa",
     "category": "Dosa & Uttapam",
     "price": 109,
@@ -9740,6 +10218,7 @@
   {
     "id": "anna-chicken-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chicken Dosa",
     "category": "Dosa & Uttapam",
     "price": 119,
@@ -9758,6 +10237,7 @@
   {
     "id": "anna-chicken-keema-dosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chicken Keema Dosa",
     "category": "Dosa & Uttapam",
     "price": 149,
@@ -9776,6 +10256,7 @@
   {
     "id": "anna-uttapam",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Uttapam",
     "category": "Dosa & Uttapam",
     "price": 79,
@@ -9794,6 +10275,7 @@
   {
     "id": "anna-idli",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Idli",
     "category": "Breakfast & Snacks",
     "price": 49,
@@ -9814,6 +10296,7 @@
   {
     "id": "anna-upma",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Upma",
     "category": "Breakfast & Snacks",
     "price": 49,
@@ -9834,6 +10317,7 @@
   {
     "id": "anna-bara",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Bara",
     "category": "Breakfast & Snacks",
     "price": 39,
@@ -9853,6 +10337,7 @@
   {
     "id": "anna-alu-chop",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Alu Chop",
     "category": "Breakfast & Snacks",
     "price": 39,
@@ -9872,6 +10357,7 @@
   {
     "id": "anna-alu-samosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Alu Samosa",
     "category": "Samosa Varieties",
     "price": 10,
@@ -9891,6 +10377,7 @@
   {
     "id": "anna-chowmein-samosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chowmein Samosa",
     "category": "Samosa Varieties",
     "price": 19,
@@ -9910,6 +10397,7 @@
   {
     "id": "anna-paneer-samosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Paneer Samosa",
     "category": "Samosa Varieties",
     "price": 25,
@@ -9930,6 +10418,7 @@
   {
     "id": "anna-mushroom-samosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Mushroom Samosa",
     "category": "Samosa Varieties",
     "price": 25,
@@ -9950,6 +10439,7 @@
   {
     "id": "anna-chicken-samosa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chicken Samosa",
     "category": "Samosa Varieties",
     "price": 49,
@@ -9969,6 +10459,7 @@
   {
     "id": "anna-plain-maggi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Plain Maggi",
     "category": "Maggi & Pasta",
     "price": 49,
@@ -9986,6 +10477,7 @@
   {
     "id": "anna-masala-maggi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Masala Maggi",
     "category": "Maggi & Pasta",
     "price": 59,
@@ -10003,6 +10495,7 @@
   {
     "id": "anna-vegetable-maggie",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Vegetable Maggie",
     "category": "Maggi & Pasta",
     "price": 69,
@@ -10021,6 +10514,7 @@
   {
     "id": "anna-veg-maggi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Veg Maggi",
     "category": "Maggi & Pasta",
     "price": 79,
@@ -10038,6 +10532,7 @@
   {
     "id": "anna-paneer-maggi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Paneer Maggi",
     "category": "Maggi & Pasta",
     "price": 89,
@@ -10056,6 +10551,7 @@
   {
     "id": "anna-egg-maggi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Egg Maggi",
     "category": "Maggi & Pasta",
     "price": 89,
@@ -10073,6 +10569,7 @@
   {
     "id": "anna-egg-maggie-overhead",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Maggie (Overhead)",
     "category": "Maggi & Pasta",
     "price": 99,
@@ -10090,6 +10587,7 @@
   {
     "id": "anna-chicken-maggie",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Maggie",
     "category": "Maggi & Pasta",
     "price": 149,
@@ -10107,6 +10605,7 @@
   {
     "id": "anna-white-sauce-pasta",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "White Sauce Pasta",
     "category": "Maggi & Pasta",
     "price": 99,
@@ -10126,6 +10625,7 @@
   {
     "id": "anna-red-sauce-pasta",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Red Sauce Pasta",
     "category": "Maggi & Pasta",
     "price": 99,
@@ -10143,6 +10643,7 @@
   {
     "id": "anna-mix-sauce-pasta",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Mix Sauce Pasta",
     "category": "Maggi & Pasta",
     "price": 109,
@@ -10161,6 +10662,7 @@
   {
     "id": "anna-maggi-pazzta-cheese-macaroni",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Maggi Pazzta Cheese Macaroni",
     "category": "Maggi & Pasta",
     "price": 79,
@@ -10179,6 +10681,7 @@
   {
     "id": "anna-maggi-pazzta-masala-penne",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Maggi Pazzta Masala Penne",
     "category": "Maggi & Pasta",
     "price": 79,
@@ -10196,6 +10699,7 @@
   {
     "id": "anna-maggi-pazzta-mushroom-penne",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Maggi Pazzta Mushroom Penne",
     "category": "Maggi & Pasta",
     "price": 79,
@@ -10214,6 +10718,7 @@
   {
     "id": "anna-yippee-cheese-instant-pasta",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Yippee Cheese Instant Pasta",
     "category": "Maggi & Pasta",
     "price": 79,
@@ -10232,6 +10737,7 @@
   {
     "id": "anna-yippee-tricolor-masala-instant-pasta",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Yippee Tricolor Masala Instant Pasta",
     "category": "Maggi & Pasta",
     "price": 99,
@@ -10249,6 +10755,7 @@
   {
     "id": "anna-aloo-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Aloo Paratha",
     "category": "Paratha & Breads",
     "price": 59,
@@ -10266,6 +10773,7 @@
   {
     "id": "anna-paneer-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Paneer Paratha",
     "category": "Paratha & Breads",
     "price": 79,
@@ -10284,6 +10792,7 @@
   {
     "id": "anna-egg-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Egg Paratha",
     "category": "Paratha & Breads",
     "price": 79,
@@ -10301,6 +10810,7 @@
   {
     "id": "anna-chicken-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chicken Paratha",
     "category": "Paratha & Breads",
     "price": 99,
@@ -10318,6 +10828,7 @@
   {
     "id": "anna-bread-omlette",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Bread Omlette",
     "category": "Paratha & Breads",
     "price": 89,
@@ -10335,6 +10846,7 @@
   {
     "id": "anna-cheese-bread-omlette",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Cheese Bread Omlette",
     "category": "Paratha & Breads",
     "price": 99,
@@ -10353,6 +10865,7 @@
   {
     "id": "anna-tandoori-roti",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Tandoori Roti",
     "category": "Breads",
     "price": 20,
@@ -10370,6 +10883,7 @@
   {
     "id": "anna-butter-roti",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Butter Roti",
     "category": "Breads",
     "price": 25,
@@ -10387,6 +10901,7 @@
   {
     "id": "anna-plain-naan",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Plain Naan",
     "category": "Breads",
     "price": 29,
@@ -10404,6 +10919,7 @@
   {
     "id": "anna-butter-naan",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Butter Naan",
     "category": "Breads",
     "price": 40,
@@ -10421,6 +10937,7 @@
   {
     "id": "anna-garlic-naan",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Garlic Naan",
     "category": "Breads",
     "price": 50,
@@ -10439,6 +10956,7 @@
   {
     "id": "anna-lachha-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Lachha Paratha",
     "category": "Breads",
     "price": 25,
@@ -10456,6 +10974,7 @@
   {
     "id": "anna-kerla-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kerla Paratha",
     "category": "Breads",
     "price": 35,
@@ -10473,6 +10992,7 @@
   {
     "id": "anna-stuffed-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Stuffed Paratha",
     "category": "Breads",
     "price": 35,
@@ -10490,6 +11010,7 @@
   {
     "id": "anna-tandoori-paratha",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Tandoori Paratha",
     "category": "Breads",
     "price": 20,
@@ -10507,6 +11028,7 @@
   {
     "id": "anna-veg-thali",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Veg Thali",
     "category": "Thali Specials",
     "price": 109,
@@ -10527,6 +11049,7 @@
   {
     "id": "anna-paneer-thali",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Paneer Thali",
     "category": "Thali Specials",
     "price": 139,
@@ -10546,6 +11069,7 @@
   {
     "id": "anna-chicken-thali",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Chicken Thali",
     "category": "Thali Specials",
     "price": 159,
@@ -10564,6 +11088,7 @@
   {
     "id": "anna-special-thali",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Special Thali",
     "category": "Thali Specials",
     "price": 199,
@@ -10582,6 +11107,7 @@
   {
     "id": "anna-veg-hot-sour-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Hot & Sour Soup",
     "category": "Soups",
     "price": 79,
@@ -10601,6 +11127,7 @@
   {
     "id": "anna-veg-manchow-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Manchow Soup",
     "category": "Soups",
     "price": 79,
@@ -10620,6 +11147,7 @@
   {
     "id": "anna-veg-sweet-corn-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Sweet Corn Soup",
     "category": "Soups",
     "price": 79,
@@ -10639,6 +11167,7 @@
   {
     "id": "anna-chicken-sweet-corn-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Sweet Corn Soup",
     "category": "Soups",
     "price": 99,
@@ -10658,6 +11187,7 @@
   {
     "id": "anna-chicken-hot-sour-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Hot & Sour Soup",
     "category": "Soups",
     "price": 99,
@@ -10677,6 +11207,7 @@
   {
     "id": "anna-chicken-manchow-soup",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Manchow Soup",
     "category": "Soups",
     "price": 99,
@@ -10696,6 +11227,7 @@
   {
     "id": "anna-chilli-potato",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Potato",
     "category": "Chinese Veg Starters",
     "price": 79,
@@ -10724,6 +11256,7 @@
   {
     "id": "anna-chilli-gobi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Gobi",
     "category": "Chinese Veg Starters",
     "price": 79,
@@ -10752,6 +11285,7 @@
   {
     "id": "anna-chilli-babycorn",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Babycorn",
     "category": "Chinese Veg Starters",
     "price": 89,
@@ -10780,6 +11314,7 @@
   {
     "id": "anna-veg-manchurian",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Manchurian",
     "category": "Chinese Veg Starters",
     "price": 79,
@@ -10807,6 +11342,7 @@
   {
     "id": "anna-paneer-manchurian",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Manchurian",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -10835,6 +11371,7 @@
   {
     "id": "anna-chilli-paneer",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Paneer",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -10864,6 +11401,7 @@
   {
     "id": "anna-paneer-65",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer 65",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -10892,6 +11430,7 @@
   {
     "id": "anna-chilli-mushroom",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Mushroom",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -10921,6 +11460,7 @@
   {
     "id": "anna-mushroom-65",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom 65",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -10949,6 +11489,7 @@
   {
     "id": "anna-american-corn-salt-n-pepper",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "American Corn Salt N Pepper",
     "category": "Chinese Veg Starters",
     "price": 109,
@@ -10976,6 +11517,7 @@
   {
     "id": "anna-paneer-pakoda-5-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Pakoda (5 pcs)",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -11005,6 +11547,7 @@
   {
     "id": "anna-honey-chilli-potato",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Honey Chilli Potato",
     "category": "Chinese Veg Starters",
     "price": 99,
@@ -11023,6 +11566,7 @@
   {
     "id": "anna-spring-roll-anna-s",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Spring Roll (Anna's)",
     "category": "Chinese Veg Starters",
     "price": 199,
@@ -11041,6 +11585,7 @@
   {
     "id": "anna-american-chopsy-veg",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "American Chopsy (Veg)",
     "category": "Chinese Veg Starters",
     "price": 109,
@@ -11058,6 +11603,7 @@
   {
     "id": "anna-chicken-lollipop",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Lollipop",
     "category": "Chinese Non-Veg Starters",
     "price": 119,
@@ -11085,6 +11631,7 @@
   {
     "id": "anna-chilli-chicken-bone",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Chicken (Bone)",
     "category": "Chinese Non-Veg Starters",
     "price": 109,
@@ -11113,6 +11660,7 @@
   {
     "id": "anna-chilli-chicken-boneless",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chilli Chicken (Boneless)",
     "category": "Chinese Non-Veg Starters",
     "price": 109,
@@ -11141,6 +11689,7 @@
   {
     "id": "anna-chicken-manchurian",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Manchurian",
     "category": "Chinese Non-Veg Starters",
     "price": 119,
@@ -11168,6 +11717,7 @@
   {
     "id": "anna-chicken-65-8-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken 65 (8 Pcs)",
     "category": "Chinese Non-Veg Starters",
     "price": 189,
@@ -11185,6 +11735,7 @@
   {
     "id": "anna-garlic-chicken-8-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Garlic Chicken (8 Pcs)",
     "category": "Chinese Non-Veg Starters",
     "price": 189,
@@ -11203,6 +11754,7 @@
   {
     "id": "anna-schezwan-chicken-8-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Schezwan Chicken (8 Pcs)",
     "category": "Chinese Non-Veg Starters",
     "price": 199,
@@ -11221,6 +11773,7 @@
   {
     "id": "anna-fish-fingers",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Fish Fingers",
     "category": "Chinese Non-Veg Starters",
     "price": 149,
@@ -11249,6 +11802,7 @@
   {
     "id": "anna-bali-prawn",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Bali Prawn",
     "category": "Chinese Non-Veg Starters",
     "price": 199,
@@ -11276,6 +11830,7 @@
   {
     "id": "anna-chicken-pakoda",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Pakoda",
     "category": "Chinese Non-Veg Starters",
     "price": 79,
@@ -11304,6 +11859,7 @@
   {
     "id": "anna-chicken-wings-pakoda-5-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Wings Pakoda (5 pcs)",
     "category": "Chinese Non-Veg Starters",
     "price": 79,
@@ -11322,6 +11878,7 @@
   {
     "id": "anna-crispy-thread-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Crispy Thread Chicken",
     "category": "Chinese Non-Veg Starters",
     "price": 129,
@@ -11340,6 +11897,7 @@
   {
     "id": "anna-chicken-spring-roll",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Spring Roll",
     "category": "Chinese Non-Veg Starters",
     "price": 249,
@@ -11358,6 +11916,7 @@
   {
     "id": "anna-ginger-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Ginger Chicken",
     "category": "Chinese Non-Veg Starters",
     "price": 149,
@@ -11375,6 +11934,7 @@
   {
     "id": "anna-western-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Western Chicken",
     "category": "Chinese Non-Veg Starters",
     "price": 189,
@@ -11392,6 +11952,7 @@
   {
     "id": "anna-fish-rava-fry-10-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Fish Rava Fry (10 Pcs)",
     "category": "Chinese Non-Veg Starters",
     "price": 349,
@@ -11410,6 +11971,7 @@
   {
     "id": "anna-dragon-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Dragon Chicken",
     "category": "Chinese Non-Veg Starters",
     "price": 189,
@@ -11427,6 +11989,7 @@
   {
     "id": "anna-american-chopsy-non-veg",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "American Chopsy (Non-Veg)",
     "category": "Chinese Non-Veg Starters",
     "price": 210,
@@ -11444,6 +12007,7 @@
   {
     "id": "anna-veg-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Noodles",
     "category": "Noodles",
     "price": 79,
@@ -11471,6 +12035,7 @@
   {
     "id": "anna-veg-schezwan-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Schezwan Noodles",
     "category": "Noodles",
     "price": 89,
@@ -11499,6 +12064,7 @@
   {
     "id": "anna-paneer-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Noodles",
     "category": "Noodles",
     "price": 89,
@@ -11527,6 +12093,7 @@
   {
     "id": "anna-mushroom-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Noodles",
     "category": "Noodles",
     "price": 89,
@@ -11555,6 +12122,7 @@
   {
     "id": "anna-mix-veg-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg Noodles",
     "category": "Noodles",
     "price": 99,
@@ -11584,6 +12152,7 @@
   {
     "id": "anna-egg-chicken-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Chicken Noodles",
     "category": "Noodles",
     "price": 99,
@@ -11612,6 +12181,7 @@
   {
     "id": "anna-egg-chicken-schezwan-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Chicken Schezwan Noodles",
     "category": "Noodles",
     "price": 109,
@@ -11641,6 +12211,7 @@
   {
     "id": "anna-egg-noodles",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Noodles",
     "category": "Noodles",
     "price": 89,
@@ -11668,6 +12239,7 @@
   {
     "id": "anna-non-veg-mix-noodles-egg-chicken-prawn",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Non Veg Mix Noodles (Egg, Chicken, Prawn)",
     "category": "Noodles",
     "price": 119,
@@ -11697,6 +12269,7 @@
   {
     "id": "anna-mix-veg",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg",
     "category": "Indian Veg Main Course",
     "price": 89,
@@ -11726,6 +12299,7 @@
   {
     "id": "anna-veg-kolhapuri",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Kolhapuri",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11753,6 +12327,7 @@
   {
     "id": "anna-kadhai-veg",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kadhai Veg",
     "category": "Indian Veg Main Course",
     "price": 89,
@@ -11780,6 +12355,7 @@
   {
     "id": "anna-veg-hyderabadi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Hyderabadi",
     "category": "Indian Veg Main Course",
     "price": 89,
@@ -11807,6 +12383,7 @@
   {
     "id": "anna-veg-navratna-korma",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Navratna Korma",
     "category": "Indian Veg Main Course",
     "price": 119,
@@ -11835,6 +12412,7 @@
   {
     "id": "anna-butter-paneer",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Butter Paneer",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11863,6 +12441,7 @@
   {
     "id": "anna-matar-paneer",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Matar Paneer",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11891,6 +12470,7 @@
   {
     "id": "anna-paneer-dopyaza",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Dopyaza",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11919,6 +12499,7 @@
   {
     "id": "anna-kadhai-paneer",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kadhai Paneer",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11947,6 +12528,7 @@
   {
     "id": "anna-paneer-kolhapuri",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Kolhapuri",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -11975,6 +12557,7 @@
   {
     "id": "anna-paneer-hyderabadi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Hyderabadi",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12003,6 +12586,7 @@
   {
     "id": "anna-mushroom-masala",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Masala",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12031,6 +12615,7 @@
   {
     "id": "anna-mushroom-dopyaza",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Dopyaza",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12059,6 +12644,7 @@
   {
     "id": "anna-kadhai-mushroom",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kadhai Mushroom",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12087,6 +12673,7 @@
   {
     "id": "anna-mushroom-kolhapuri",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Kolhapuri",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12115,6 +12702,7 @@
   {
     "id": "anna-mushroom-hyderabadi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Hyderabadi",
     "category": "Indian Veg Main Course",
     "price": 99,
@@ -12143,6 +12731,7 @@
   {
     "id": "anna-chicken-kasa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Kasa",
     "category": "Indian Non-Veg Main Course",
     "price": 99,
@@ -12170,6 +12759,7 @@
   {
     "id": "anna-kadhai-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kadhai Chicken",
     "category": "Indian Non-Veg Main Course",
     "price": 99,
@@ -12197,6 +12787,7 @@
   {
     "id": "anna-chicken-hyderabadi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Hyderabadi",
     "category": "Indian Non-Veg Main Course",
     "price": 109,
@@ -12224,6 +12815,7 @@
   {
     "id": "anna-chicken-butter-masala",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Butter Masala",
     "category": "Indian Non-Veg Main Course",
     "price": 109,
@@ -12252,6 +12844,7 @@
   {
     "id": "anna-chicken-mughlai",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Mughlai",
     "category": "Indian Non-Veg Main Course",
     "price": 159,
@@ -12279,6 +12872,7 @@
   {
     "id": "anna-chicken-tikka-butter-masala",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Tikka Butter Masala",
     "category": "Indian Non-Veg Main Course",
     "price": 159,
@@ -12306,6 +12900,7 @@
   {
     "id": "anna-chicken-dopyaza",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Dopyaza",
     "category": "Indian Non-Veg Main Course",
     "price": 109,
@@ -12333,6 +12928,7 @@
   {
     "id": "anna-chicken-curry",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Curry",
     "category": "Indian Non-Veg Main Course",
     "price": 99,
@@ -12350,6 +12946,7 @@
   {
     "id": "anna-chicken-masala",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Masala",
     "category": "Indian Non-Veg Main Course",
     "price": 109,
@@ -12367,6 +12964,7 @@
   {
     "id": "anna-chicken-kolhapuri",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Kolhapuri",
     "category": "Indian Non-Veg Main Course",
     "price": 109,
@@ -12384,6 +12982,7 @@
   {
     "id": "anna-mutton-rogan-josh",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mutton Rogan Josh",
     "category": "Indian Non-Veg Main Course",
     "price": 249,
@@ -12411,6 +13010,7 @@
   {
     "id": "anna-prawn-masala-8-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Prawn Masala (8 Pcs)",
     "category": "Indian Non-Veg Main Course",
     "price": 219,
@@ -12428,6 +13028,7 @@
   {
     "id": "anna-mutton-kasa",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mutton Kasa",
     "category": "Indian Non-Veg Main Course",
     "price": 249,
@@ -12455,6 +13056,7 @@
   {
     "id": "anna-chicken-afghani-6-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Afghani (6 pcs)",
     "category": "Indian Non-Veg Main Course",
     "price": 249,
@@ -12472,6 +13074,7 @@
   {
     "id": "anna-murg-mussalam",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Murg Mussalam",
     "category": "Indian Non-Veg Main Course",
     "price": 269,
@@ -12489,6 +13092,7 @@
   {
     "id": "anna-chicken-punjabi-egg-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Punjabi (Egg & Chicken)",
     "category": "Indian Non-Veg Main Course",
     "price": 289,
@@ -12507,6 +13111,7 @@
   {
     "id": "anna-tandoori-chicken",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Tandoori Chicken",
     "category": "Tandoor Starters",
     "price": 119,
@@ -12534,6 +13139,7 @@
   {
     "id": "anna-tandoori-kebab-bone",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Tandoori Kebab (Bone)",
     "category": "Tandoor Starters",
     "price": 119,
@@ -12561,6 +13167,7 @@
   {
     "id": "anna-chicken-tikka",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Tikka",
     "category": "Tandoor Starters",
     "price": 119,
@@ -12588,6 +13195,7 @@
   {
     "id": "anna-kalmi-kebab-1-tangdi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Kalmi Kebab (1 tangdi)",
     "category": "Tandoor Starters",
     "price": 79,
@@ -12605,6 +13213,7 @@
   {
     "id": "anna-tandoor-starters-platter",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Tandoor Starters Platter",
     "category": "Tandoor Starters",
     "price": 129,
@@ -12632,6 +13241,7 @@
   {
     "id": "anna-jeera-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Jeera Rice",
     "category": "Rice & Biriyani",
     "price": 69,
@@ -12650,6 +13260,7 @@
   {
     "id": "anna-ghee-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Ghee Rice",
     "category": "Rice & Biriyani",
     "price": 79,
@@ -12668,6 +13279,7 @@
   {
     "id": "anna-paneer-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Fried Rice",
     "category": "Rice & Biriyani",
     "price": 89,
@@ -12687,6 +13299,7 @@
   {
     "id": "anna-mushroom-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Fried Rice",
     "category": "Rice & Biriyani",
     "price": 89,
@@ -12706,6 +13319,7 @@
   {
     "id": "anna-mix-veg-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg Fried Rice",
     "category": "Rice & Biriyani",
     "price": 99,
@@ -12726,6 +13340,7 @@
   {
     "id": "anna-mix-veg-schezwan-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg Schezwan Fried Rice",
     "category": "Rice & Biriyani",
     "price": 109,
@@ -12747,6 +13362,7 @@
   {
     "id": "anna-egg-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Fried Rice",
     "category": "Rice & Biriyani",
     "price": 89,
@@ -12765,6 +13381,7 @@
   {
     "id": "anna-egg-chicken-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Chicken Fried Rice",
     "category": "Rice & Biriyani",
     "price": 99,
@@ -12784,6 +13401,7 @@
   {
     "id": "anna-non-veg-mix-fried-rice",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Non Veg Mix Fried Rice",
     "category": "Rice & Biriyani",
     "price": 119,
@@ -12802,6 +13420,7 @@
   {
     "id": "anna-veg-biryani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Veg Biryani",
     "category": "Rice & Biriyani",
     "price": 149,
@@ -12820,6 +13439,7 @@
   {
     "id": "anna-mix-veg-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mix Veg Biriyani",
     "category": "Rice & Biriyani",
     "price": 119,
@@ -12840,6 +13460,7 @@
   {
     "id": "anna-paneer-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Paneer Biriyani",
     "category": "Rice & Biriyani",
     "price": 99,
@@ -12859,6 +13480,7 @@
   {
     "id": "anna-mushroom-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mushroom Biriyani",
     "category": "Rice & Biriyani",
     "price": 99,
@@ -12878,6 +13500,7 @@
   {
     "id": "anna-egg-biriyani-2-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Egg Biriyani (2 pcs)",
     "category": "Rice & Biriyani",
     "price": 109,
@@ -12896,6 +13519,7 @@
   {
     "id": "anna-hyderabadi-dum-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Hyderabadi Dum Biriyani",
     "category": "Rice & Biriyani",
     "price": 129,
@@ -12915,6 +13539,7 @@
   {
     "id": "anna-lollipop-biriyani-4-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Lollipop Biriyani (4 pcs)",
     "category": "Rice & Biriyani",
     "price": 189,
@@ -12933,6 +13558,7 @@
   {
     "id": "anna-chicken-biryani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Chicken Biryani",
     "category": "Rice & Biriyani",
     "price": 199,
@@ -12951,6 +13577,7 @@
   {
     "id": "anna-prawn-biriyani-4-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Prawn Biriyani (4 pcs)",
     "category": "Rice & Biriyani",
     "price": 249,
@@ -12969,6 +13596,7 @@
   {
     "id": "anna-mutton-biriyani-4-pcs",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mutton Biriyani (4 pcs)",
     "category": "Rice & Biriyani",
     "price": 269,
@@ -12987,6 +13615,7 @@
   {
     "id": "anna-special-combo-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Special Combo Biriyani",
     "category": "Rice & Biriyani",
     "price": 179,
@@ -13006,6 +13635,7 @@
   {
     "id": "anna-anna-s-special-chicken-biriyani",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Anna's Special Chicken Biriyani",
     "category": "Rice & Biriyani",
     "price": 269,
@@ -13024,6 +13654,7 @@
   {
     "id": "anna-tea",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Tea",
     "category": "Beverages",
     "price": 10,
@@ -13042,6 +13673,7 @@
   {
     "id": "anna-coffee",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Coffee",
     "category": "Beverages",
     "price": 20,
@@ -13060,6 +13692,7 @@
   {
     "id": "anna-cold-drinks",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Cold Drinks",
     "category": "Beverages",
     "price": 29,
@@ -13079,6 +13712,7 @@
   {
     "id": "anna-cold-drink-250-ml-pet",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Cold Drink (250 ml PET)",
     "category": "Beverages",
     "price": 20,
@@ -13098,6 +13732,7 @@
   {
     "id": "anna-masala-cold-drinks",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Masala Cold Drinks",
     "category": "Beverages",
     "price": 39,
@@ -13116,6 +13751,7 @@
   {
     "id": "anna-fresh-lime-soda",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Fresh Lime Soda",
     "category": "Beverages",
     "price": 49,
@@ -13134,6 +13770,7 @@
   {
     "id": "anna-masala-lemonade",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Masala Lemonade",
     "category": "Beverages",
     "price": 49,
@@ -13152,6 +13789,7 @@
   {
     "id": "anna-sweet-lassi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Sweet Lassi",
     "category": "Beverages",
     "price": 59,
@@ -13171,6 +13809,7 @@
   {
     "id": "anna-salted-lassi",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Salted Lassi",
     "category": "Beverages",
     "price": 59,
@@ -13189,6 +13828,7 @@
   {
     "id": "anna-cold-coffee-overhead",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Cold Coffee (Overhead)",
     "category": "Beverages",
     "price": 59,
@@ -13208,6 +13848,7 @@
   {
     "id": "anna-cold-coffee",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "3rd Floor",
     "name": "Cold Coffee",
     "category": "Beverages",
     "price": 69,
@@ -13227,6 +13868,7 @@
   {
     "id": "anna-cold-coffee-with-ice-cream",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Cold Coffee with Ice Cream",
     "category": "Beverages",
     "price": 79,
@@ -13246,6 +13888,7 @@
   {
     "id": "anna-anna-s-special-cold-coffee",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Anna's Special Cold Coffee",
     "category": "Beverages",
     "price": 99,
@@ -13265,6 +13908,7 @@
   {
     "id": "anna-milkshake-chocolate-vanilla-strawberry",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Milkshake (Chocolate / Vanilla / Strawberry)",
     "category": "Beverages",
     "price": 89,
@@ -13284,6 +13928,7 @@
   {
     "id": "anna-mocktail-flavour",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Mocktail Flavour",
     "category": "Beverages",
     "price": 49,
@@ -13303,6 +13948,7 @@
   {
     "id": "anna-strawberry-orange-blue-heaven-mocktail",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Strawberry / Orange / Blue Heaven Mocktail",
     "category": "Beverages",
     "price": 119,
@@ -13322,6 +13968,7 @@
   {
     "id": "anna-anna-s-special-mocktail",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Anna's Special Mocktail",
     "category": "Beverages",
     "price": 149,
@@ -13341,6 +13988,7 @@
   {
     "id": "anna-soft-drinks-coke-sprite-limca-fanta-thums-up",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Soft Drinks (Coke / Sprite / Limca / Fanta / Thums Up)",
     "category": "Beverages",
     "price": 20,
@@ -13370,6 +14018,7 @@
   {
     "id": "anna-maaza-150ml-250ml",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Maaza (150ml / 250ml)",
     "category": "Beverages",
     "price": 10,
@@ -13399,6 +14048,7 @@
   {
     "id": "anna-minute-maid-150ml-250ml",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Minute Maid (150ml / 250ml)",
     "category": "Beverages",
     "price": 10,
@@ -13428,6 +14078,7 @@
   {
     "id": "anna-monster-energy-350ml-can",
     "shop": "Anna's Restaurant & Catering",
+    "floor": "5th Floor",
     "name": "Monster Energy (350ml Can)",
     "category": "Beverages",
     "price": 125,
@@ -13445,8 +14096,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-original-masala-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-original-masala-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Original Masala Maggi",
     "category": "Maggi Noodles",
     "price": 55,
@@ -13462,8 +14114,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-atta-masala-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-atta-masala-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Atta Masala Maggi",
     "category": "Maggi Noodles",
     "price": 60,
@@ -13480,8 +14133,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-garden-fresh-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-garden-fresh-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Garden Fresh Maggi",
     "category": "Maggi Noodles",
     "price": 65,
@@ -13498,8 +14152,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-butter-garlic-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-butter-garlic-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Butter Garlic Maggi",
     "category": "Maggi Noodles",
     "price": 70,
@@ -13516,8 +14171,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-chilli-garlic-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-chilli-garlic-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chilli Garlic Maggi",
     "category": "Maggi Noodles",
     "price": 75,
@@ -13534,8 +14190,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-periperi-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-periperi-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Periperi Maggi",
     "category": "Maggi Noodles",
     "price": 80,
@@ -13552,8 +14209,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-barbeque-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-barbeque-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Barbeque Maggi",
     "category": "Maggi Noodles",
     "price": 80,
@@ -13569,8 +14227,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-shillong-szechuan-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-shillong-szechuan-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Shillong Szechuan Maggi",
     "category": "Maggi Noodles",
     "price": 80,
@@ -13587,8 +14246,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-hostel-wali-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hostel-wali-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hostel Wali Maggi",
     "category": "Maggi Noodles",
     "price": 80,
@@ -13605,8 +14265,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-italiano-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-italiano-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Italiano Maggi",
     "category": "Maggi Noodles",
     "price": 90,
@@ -13624,8 +14285,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-kolkata-special-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-kolkata-special-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Kolkata Special Maggi",
     "category": "Maggi Noodles",
     "price": 90,
@@ -13641,8 +14303,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-hyderabadi-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hyderabadi-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hyderabadi Maggi",
     "category": "Maggi Noodles",
     "price": 90,
@@ -13658,8 +14321,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-patiala-tandoori-maggi",
-    "shop": "MAGGIE POINT",
+    "id": "ff-patiala-tandoori-maggi",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Patiala Tandoori Maggi",
     "category": "Maggi Noodles",
     "price": 90,
@@ -13675,8 +14339,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-korean-bbq-noodles",
-    "shop": "MAGGIE POINT",
+    "id": "ff-korean-bbq-noodles",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Korean BBQ Noodles",
     "category": "Maggi Noodles",
     "price": 110,
@@ -13692,8 +14357,9 @@
     "foodType": "maggi"
   },
   {
-    "id": "mp-cheese-oregano-maggi-pazzta",
-    "shop": "MAGGIE POINT",
+    "id": "ff-cheese-oregano-maggi-pazzta",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cheese Oregano Maggi Pazzta",
     "category": "Pazzta",
     "price": 80,
@@ -13710,8 +14376,9 @@
     "foodType": "pasta"
   },
   {
-    "id": "mp-tomato-pazzta",
-    "shop": "MAGGIE POINT",
+    "id": "ff-tomato-pazzta",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tomato Pazzta",
     "category": "Pazzta",
     "price": 80,
@@ -13727,8 +14394,9 @@
     "foodType": "pasta"
   },
   {
-    "id": "mp-mushroom-pazzta",
-    "shop": "MAGGIE POINT",
+    "id": "ff-mushroom-pazzta",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Mushroom Pazzta",
     "category": "Pazzta",
     "price": 80,
@@ -13745,8 +14413,9 @@
     "foodType": "pasta"
   },
   {
-    "id": "mp-masala-pazzta",
-    "shop": "MAGGIE POINT",
+    "id": "ff-masala-pazzta",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Masala Pazzta",
     "category": "Pazzta",
     "price": 80,
@@ -13762,8 +14431,9 @@
     "foodType": "pasta"
   },
   {
-    "id": "mp-wok-rice-bowl",
-    "shop": "MAGGIE POINT",
+    "id": "ff-wok-rice-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "WOK Rice Bowl",
     "category": "Rice Bowl",
     "price": 100,
@@ -13780,8 +14450,9 @@
     "foodType": "rice"
   },
   {
-    "id": "mp-chilli-garlic-rice-bowl",
-    "shop": "MAGGIE POINT",
+    "id": "ff-chilli-garlic-rice-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chilli Garlic Rice Bowl",
     "category": "Rice Bowl",
     "price": 100,
@@ -13799,8 +14470,9 @@
     "foodType": "rice"
   },
   {
-    "id": "mp-chilli-garlic-sweet-corn",
-    "shop": "MAGGIE POINT",
+    "id": "ff-chilli-garlic-sweet-corn",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chilli Garlic Sweet Corn",
     "category": "Sweet Corn",
     "price": 80,
@@ -13818,8 +14490,9 @@
     "foodType": "snack"
   },
   {
-    "id": "mp-masala-ae-magic-sweet-corn",
-    "shop": "MAGGIE POINT",
+    "id": "ff-masala-ae-magic-sweet-corn",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Masala-AE-Magic Sweet Corn",
     "category": "Sweet Corn",
     "price": 80,
@@ -13837,7 +14510,8 @@
   },
   {
     "id": "mp_bev_1",
-    "shop": "MAGGIE POINT",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Lemon Tea",
     "category": "Nescafe Hot Beverages",
     "price": 25,
@@ -13854,8 +14528,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-black-tea",
-    "shop": "MAGGIE POINT",
+    "id": "ff-black-tea",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Black Tea",
     "category": "Nescafe Hot Beverages",
     "price": 25,
@@ -13872,8 +14547,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-cardamom-tea",
-    "shop": "MAGGIE POINT",
+    "id": "ff-cardamom-tea",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cardamom Tea",
     "category": "Nescafe Hot Beverages",
     "price": 30,
@@ -13891,7 +14567,8 @@
   },
   {
     "id": "mp_bev_4",
-    "shop": "MAGGIE POINT",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Masala Tea",
     "category": "Nescafe Hot Beverages",
     "price": 30,
@@ -13908,8 +14585,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-espresso-black-coffee",
-    "shop": "MAGGIE POINT",
+    "id": "ff-espresso-black-coffee",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Espresso Black Coffee",
     "category": "Nescafe Hot Beverages",
     "price": 30,
@@ -13927,7 +14605,8 @@
   },
   {
     "id": "mp_bev_6",
-    "shop": "MAGGIE POINT",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Nescafe Regular Coffee",
     "category": "Nescafe Hot Beverages",
     "price": 30,
@@ -13944,8 +14623,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-cappuccino",
-    "shop": "MAGGIE POINT",
+    "id": "ff-cappuccino",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cappuccino",
     "category": "Nescafe Hot Beverages",
     "price": 50,
@@ -13962,8 +14642,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-caf-latte",
-    "shop": "MAGGIE POINT",
+    "id": "ff-caf-latte",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Café Latte",
     "category": "Nescafe Hot Beverages",
     "price": 50,
@@ -13980,8 +14661,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-hot-chocolate",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hot-chocolate",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hot Chocolate",
     "category": "Nescafe Hot Beverages",
     "price": 50,
@@ -13999,8 +14681,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-caf-mocha",
-    "shop": "MAGGIE POINT",
+    "id": "ff-caf-mocha",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Café Mocha",
     "category": "Nescafe Hot Beverages",
     "price": 60,
@@ -14018,8 +14701,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-irish-cappuccino",
-    "shop": "MAGGIE POINT",
+    "id": "ff-irish-cappuccino",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Irish Cappuccino",
     "category": "Nescafe Hot Beverages",
     "price": 60,
@@ -14037,8 +14721,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-hazelnut-cappuccino",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hazelnut-cappuccino",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hazelnut Cappuccino",
     "category": "Nescafe Hot Beverages",
     "price": 60,
@@ -14056,8 +14741,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-caramel-cappuccino",
-    "shop": "MAGGIE POINT",
+    "id": "ff-caramel-cappuccino",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Caramel Cappuccino",
     "category": "Nescafe Hot Beverages",
     "price": 60,
@@ -14075,8 +14761,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-hot-cup-tomato-soup",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hot-cup-tomato-soup",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hot Cup Tomato Soup",
     "category": "Hot Cup Soup",
     "price": 80,
@@ -14094,8 +14781,9 @@
     "foodType": "soup"
   },
   {
-    "id": "mp-hot-cup-manchow-soup",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hot-cup-manchow-soup",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hot Cup Manchow Soup",
     "category": "Hot Cup Soup",
     "price": 80,
@@ -14114,7 +14802,8 @@
   },
   {
     "id": "mp_cbev_1",
-    "shop": "MAGGIE POINT",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Lemon Ice Tea",
     "category": "Cold Coolers & Frappes",
     "price": 60,
@@ -14132,8 +14821,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-masala-ice-tea",
-    "shop": "MAGGIE POINT",
+    "id": "ff-masala-ice-tea",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Masala Ice Tea",
     "category": "Cold Coolers & Frappes",
     "price": 65,
@@ -14151,8 +14841,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-peach-ice-tea",
-    "shop": "MAGGIE POINT",
+    "id": "ff-peach-ice-tea",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peach Ice Tea",
     "category": "Cold Coolers & Frappes",
     "price": 75,
@@ -14170,8 +14861,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-frappe-mocha-cold-chocolate",
-    "shop": "MAGGIE POINT",
+    "id": "ff-frappe-mocha-cold-chocolate",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Frappe Mocha / Cold Chocolate",
     "category": "Cold Coolers & Frappes",
     "price": 75,
@@ -14190,7 +14882,8 @@
   },
   {
     "id": "mp_cbev_6",
-    "shop": "MAGGIE POINT",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Café Frappe (Cold Coffee)",
     "category": "Cold Coolers & Frappes",
     "price": 80,
@@ -14208,8 +14901,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-irish-caramel-frappe",
-    "shop": "MAGGIE POINT",
+    "id": "ff-irish-caramel-frappe",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Irish / Caramel Frappe",
     "category": "Cold Coolers & Frappes",
     "price": 85,
@@ -14227,8 +14921,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-hazelnut-frappe",
-    "shop": "MAGGIE POINT",
+    "id": "ff-hazelnut-frappe",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Hazelnut Frappe",
     "category": "Cold Coolers & Frappes",
     "price": 85,
@@ -14246,8 +14941,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "mp-kit-kat-munch-nuts-frappe",
-    "shop": "MAGGIE POINT",
+    "id": "ff-kit-kat-munch-nuts-frappe",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Kit Kat / Munch Nuts Frappe",
     "category": "Cold Coolers & Frappes",
     "price": 100,
@@ -14265,8 +14961,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-kfc-chicken-momo",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-kfc-chicken-momo",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "KFC Chicken Momo",
     "category": "Today's Specials",
     "price": 60,
@@ -14283,8 +14980,9 @@
     "foodType": "momo"
   },
   {
-    "id": "tps-cafe-latte",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-cafe-latte",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cafe Latte",
     "category": "Today's Specials",
     "price": 35,
@@ -14301,8 +14999,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-cafe-mocha",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-cafe-mocha",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cafe Mocha",
     "category": "Today's Specials",
     "price": 35,
@@ -14320,8 +15019,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-cappuccino",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-cappuccino-2",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cappuccino",
     "category": "Today's Specials",
     "price": 35,
@@ -14338,8 +15038,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-cold-coffee",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-cold-coffee",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Cold Coffee",
     "category": "Today's Specials",
     "price": 40,
@@ -14357,8 +15058,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-mocktail-special",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-mocktail-special",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Mocktail Special",
     "category": "Today's Specials",
     "price": 39,
@@ -14376,8 +15078,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-fries-masala-coldrinks-combo",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-fries-masala-coldrinks-combo",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Fries & Masala Coldrinks Combo",
     "category": "Today's Specials",
     "price": 89,
@@ -14396,8 +15099,9 @@
     "foodType": "fries"
   },
   {
-    "id": "tps-peri-peri-fries-coldrinks-combo",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-peri-peri-fries-coldrinks-combo",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peri Peri Fries & Coldrinks Combo",
     "category": "Today's Specials",
     "price": 99,
@@ -14417,8 +15121,9 @@
     "foodType": "fries"
   },
   {
-    "id": "tps-masala-coldrinks",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-masala-coldrinks",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Masala Coldrinks",
     "category": "Today's Specials",
     "price": 29,
@@ -14435,8 +15140,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-crispy-chicken-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Burger",
     "category": "Non-Veg Burgers",
     "price": 109,
@@ -14453,8 +15159,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-crispy-chicken-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Burger Meal",
     "category": "Combo Meals",
     "price": 189,
@@ -14472,8 +15179,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-tandoori-chicken-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-chicken-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Chicken Burger",
     "category": "Non-Veg Burgers",
     "price": 119,
@@ -14489,8 +15197,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-peri-peri-chicken-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-peri-peri-chicken-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peri Peri Chicken Burger",
     "category": "Non-Veg Burgers",
     "price": 109,
@@ -14507,8 +15216,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-bbq-grilled-chicken-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-bbq-grilled-chicken-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "BBQ Grilled Chicken Burger",
     "category": "Non-Veg Burgers",
     "price": 139,
@@ -14524,8 +15234,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-bbq-grilled-chicken-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-bbq-grilled-chicken-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "BBQ Grilled Chicken Burger Meal",
     "category": "Combo Meals",
     "price": 209,
@@ -14542,8 +15253,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-doubledown-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-doubledown-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Doubledown Burger",
     "category": "Non-Veg Burgers",
     "price": 169,
@@ -14560,8 +15272,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-doubledown-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-doubledown-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Doubledown Burger Meal",
     "category": "Combo Meals",
     "price": 249,
@@ -14579,8 +15292,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-crispy-paneer-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-paneer-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Paneer Burger",
     "category": "Veg Burgers",
     "price": 119,
@@ -14608,8 +15322,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-crispy-paneer-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-paneer-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Paneer Burger Meal",
     "category": "Combo Meals",
     "price": 189,
@@ -14628,8 +15343,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-veg-deluxe-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-veg-deluxe-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Veg Deluxe Burger",
     "category": "Veg Burgers",
     "price": 109,
@@ -14645,8 +15361,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-tandoori-paneer-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-paneer-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Paneer Burger",
     "category": "Veg Burgers",
     "price": 119,
@@ -14663,8 +15380,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-aloo-tikki-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-aloo-tikki-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Aloo Tikki Burger",
     "category": "Veg Burgers",
     "price": 89,
@@ -14680,8 +15398,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-aloo-tikki-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-aloo-tikki-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Aloo Tikki Burger Meal",
     "category": "Combo Meals",
     "price": 169,
@@ -14698,8 +15417,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-crispy-mushroom-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-mushroom-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Mushroom Burger",
     "category": "Veg Burgers",
     "price": 99,
@@ -14717,8 +15437,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-veg-finger-burger",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-veg-finger-burger",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Veg Finger Burger",
     "category": "Veg Burgers",
     "price": 89,
@@ -14735,8 +15456,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-veg-finger-burger-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-veg-finger-burger-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Veg Finger Burger Meal",
     "category": "Combo Meals",
     "price": 169,
@@ -14754,8 +15476,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-farm-fresh-burger-paneer-with-mushroom",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-farm-fresh-burger-paneer-with-mushroom",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Farm Fresh Burger (Paneer With Mushroom)",
     "category": "Veg Burgers",
     "price": 109,
@@ -14773,8 +15496,9 @@
     "foodType": "burger"
   },
   {
-    "id": "tps-crispy-chicken-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Wrap",
     "category": "Non-Veg Wraps",
     "price": 119,
@@ -14791,8 +15515,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-crispy-chicken-wrap-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-wrap-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Wrap Meal",
     "category": "Combo Meals",
     "price": 199,
@@ -14810,8 +15535,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-peri-peri-chicken-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-peri-peri-chicken-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peri Peri Chicken Wrap",
     "category": "Non-Veg Wraps",
     "price": 119,
@@ -14828,8 +15554,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-tandoori-chicken-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-chicken-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Chicken Wrap",
     "category": "Non-Veg Wraps",
     "price": 129,
@@ -14845,8 +15572,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-grilled-chicken-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-grilled-chicken-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Grilled Chicken Wrap",
     "category": "Non-Veg Wraps",
     "price": 139,
@@ -14862,8 +15590,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-grilled-chicken-wrap-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-grilled-chicken-wrap-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Grilled Chicken Wrap Meal",
     "category": "Combo Meals",
     "price": 219,
@@ -14880,8 +15609,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-prawn-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-prawn-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Prawn Wrap",
     "category": "Non-Veg Wraps",
     "price": 139,
@@ -14897,8 +15627,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-prawn-wrap-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-prawn-wrap-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Prawn Wrap Meal",
     "category": "Combo Meals",
     "price": 219,
@@ -14915,8 +15646,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-crispy-paneer-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-paneer-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Paneer Wrap",
     "category": "Veg Wraps",
     "price": 109,
@@ -14934,8 +15666,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-crispy-mushroom-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-mushroom-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Mushroom Wrap",
     "category": "Veg Wraps",
     "price": 99,
@@ -14953,8 +15686,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-crispy-veg-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-veg-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Veg Wrap",
     "category": "Veg Wraps",
     "price": 99,
@@ -14971,8 +15705,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-aloo-tiki-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-aloo-tiki-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Aloo Tiki Wrap",
     "category": "Veg Wraps",
     "price": 99,
@@ -14988,8 +15723,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-tandoori-paneer-wrap",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-paneer-wrap",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Paneer Wrap",
     "category": "Veg Wraps",
     "price": 119,
@@ -15006,8 +15742,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-farm-fresh-wrap-paneer-with-mushroom",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-farm-fresh-wrap-paneer-with-mushroom",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Farm Fresh Wrap (Paneer With Mushroom)",
     "category": "Veg Wraps",
     "price": 119,
@@ -15025,8 +15762,9 @@
     "foodType": "wrap"
   },
   {
-    "id": "tps-crispy-chicken-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Longer",
     "category": "Non-Veg Longer",
     "price": 129,
@@ -15054,8 +15792,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-crispy-chicken-longer-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-chicken-longer-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Chicken Longer Meal",
     "category": "Combo Meals",
     "price": 199,
@@ -15074,8 +15813,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-peri-peri-chicken-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-peri-peri-chicken-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peri Peri Chicken Longer",
     "category": "Non-Veg Longer",
     "price": 129,
@@ -15093,8 +15833,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-tandoori-chicken-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-chicken-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Chicken Longer",
     "category": "Non-Veg Longer",
     "price": 129,
@@ -15111,8 +15852,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-grill-chicken-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-grill-chicken-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Grill Chicken Longer",
     "category": "Non-Veg Longer",
     "price": 129,
@@ -15129,8 +15871,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-grill-chicken-longer-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-grill-chicken-longer-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Grill Chicken Longer Meal",
     "category": "Combo Meals",
     "price": 209,
@@ -15148,8 +15891,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-crispy-paneer-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-paneer-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Paneer Longer",
     "category": "Veg Longer",
     "price": 129,
@@ -15168,8 +15912,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-veg-deluxe-chilli-cheese-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-veg-deluxe-chilli-cheese-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Veg Deluxe Chilli Cheese Longer",
     "category": "Veg Longer",
     "price": 139,
@@ -15188,8 +15933,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-tandoori-paneer-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-tandoori-paneer-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Tandoori Paneer Longer",
     "category": "Veg Longer",
     "price": 129,
@@ -15207,8 +15953,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-farm-fresh-longer",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-farm-fresh-longer",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Farm Fresh Longer",
     "category": "Veg Longer",
     "price": 129,
@@ -15225,8 +15972,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-chicken-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Sandwich",
     "category": "Non-Veg Sandwich",
     "price": 79,
@@ -15242,8 +15990,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-chicken-cheese-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-cheese-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Cheese Sandwich",
     "category": "Non-Veg Sandwich",
     "price": 99,
@@ -15260,8 +16009,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-chicken-sub-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-sub-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Sub Sandwich",
     "category": "Non-Veg Sandwich",
     "price": 129,
@@ -15277,8 +16027,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-chicken-sub-sandwich-meal",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-sub-sandwich-meal",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Sub Sandwich Meal",
     "category": "Combo Meals",
     "price": 209,
@@ -15295,8 +16046,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-paneer-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-paneer-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Paneer Sandwich",
     "category": "Veg Sandwich",
     "price": 79,
@@ -15313,8 +16065,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-paneer-cheese-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-paneer-cheese-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Paneer Cheese Sandwich",
     "category": "Veg Sandwich",
     "price": 99,
@@ -15332,8 +16085,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-mushroom-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-mushroom-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Mushroom Sandwich",
     "category": "Veg Sandwich",
     "price": 79,
@@ -15350,8 +16104,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-veg-corn-sandwich",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-veg-corn-sandwich",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Veg Corn Sandwich",
     "category": "Veg Sandwich",
     "price": 69,
@@ -15367,8 +16122,9 @@
     "foodType": "sandwich"
   },
   {
-    "id": "tps-chicken-wings-big-size-4pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-wings-big-size-4pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Wings Big Size (4pc)",
     "category": "Hot & Crispy Chicken",
     "price": 109,
@@ -15385,8 +16141,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-chicken-wings-small-size-5pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-wings-small-size-5pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Wings Small Size (5pc)",
     "category": "Hot & Crispy Chicken",
     "price": 99,
@@ -15403,8 +16160,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-boneless-strips-5pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-boneless-strips-5pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Boneless Strips (5pc)",
     "category": "Hot & Crispy Chicken",
     "price": 89,
@@ -15421,8 +16179,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-chicken-popcorn-15pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-popcorn-15pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Popcorn (15pc)",
     "category": "Hot & Crispy Chicken",
     "price": 99,
@@ -15439,8 +16198,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-chicken-popcorn-25pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chicken-popcorn-25pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chicken Popcorn (25pc)",
     "category": "Hot & Crispy Chicken",
     "price": 159,
@@ -15458,8 +16218,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-drumstick-1pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-drumstick-1pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Drumstick (1pc)",
     "category": "Hot & Crispy Chicken",
     "price": 79,
@@ -15476,8 +16237,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-drumstick-2pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-drumstick-2pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Drumstick (2pc)",
     "category": "Hot & Crispy Chicken",
     "price": 149,
@@ -15494,8 +16256,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-crispy-paneer-strips-4pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-paneer-strips-4pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Paneer Strips (4pc)",
     "category": "Hot & Crispy Veg",
     "price": 99,
@@ -15513,8 +16276,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-chilli-garlic-potato-bites-15pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-chilli-garlic-potato-bites-15pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Chilli Garlic Potato Bites (15pc)",
     "category": "Hot & Crispy Veg",
     "price": 99,
@@ -15533,8 +16297,9 @@
     "foodType": "fries"
   },
   {
-    "id": "tps-french-fries",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-french-fries",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "French Fries",
     "category": "Hot & Crispy Veg",
     "price": 69,
@@ -15552,8 +16317,9 @@
     "foodType": "fries"
   },
   {
-    "id": "tps-peri-peri-fries",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-peri-peri-fries",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Peri Peri Fries",
     "category": "Hot & Crispy Veg",
     "price": 79,
@@ -15572,8 +16338,9 @@
     "foodType": "fries"
   },
   {
-    "id": "tps-crispy-veggie-finger-4pc",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-crispy-veggie-finger-4pc",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Crispy Veggie Finger (4pc)",
     "category": "Hot & Crispy Veg",
     "price": 99,
@@ -15590,8 +16357,9 @@
     "foodType": "starter"
   },
   {
-    "id": "tps-protein-chicken-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-protein-chicken-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Protein Chicken Salad",
     "category": "Non-Veg Salad",
     "price": 169,
@@ -15610,8 +16378,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-extreme-chicken-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-extreme-chicken-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Extreme Chicken Salad",
     "category": "Non-Veg Salad",
     "price": 169,
@@ -15630,8 +16399,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-greek-chicken-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-greek-chicken-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Greek Chicken Salad",
     "category": "Non-Veg Salad",
     "price": 159,
@@ -15649,8 +16419,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-russian-chicken-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-russian-chicken-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Russian Chicken Salad",
     "category": "Non-Veg Salad",
     "price": 159,
@@ -15668,8 +16439,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-protein-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-protein-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Protein Salad",
     "category": "Veg Salad",
     "price": 149,
@@ -15688,8 +16460,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-extreme-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-extreme-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Extreme Salad",
     "category": "Veg Salad",
     "price": 149,
@@ -15707,8 +16480,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-greek-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-greek-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Greek Salad",
     "category": "Veg Salad",
     "price": 149,
@@ -15726,8 +16500,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-russian-salad",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-russian-salad",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Russian Salad",
     "category": "Veg Salad",
     "price": 159,
@@ -15745,8 +16520,9 @@
     "foodType": "salad"
   },
   {
-    "id": "tps-strawberry-smoothie-bowl",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-strawberry-smoothie-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Strawberry Smoothie Bowl",
     "category": "Smoothie Bowl",
     "price": 149,
@@ -15766,8 +16542,9 @@
     "foodType": "smoothie_bowl"
   },
   {
-    "id": "tps-blueberry-smoothie-bowl",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-blueberry-smoothie-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Blueberry Smoothie Bowl",
     "category": "Smoothie Bowl",
     "price": 149,
@@ -15787,8 +16564,9 @@
     "foodType": "smoothie_bowl"
   },
   {
-    "id": "tps-pineapple-smoothie-bowl",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-pineapple-smoothie-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Pineapple Smoothie Bowl",
     "category": "Smoothie Bowl",
     "price": 149,
@@ -15808,8 +16586,9 @@
     "foodType": "smoothie_bowl"
   },
   {
-    "id": "tps-mix-dry-fruit-smoothie-bowl",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-mix-dry-fruit-smoothie-bowl",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Mix Dry Fruit Smoothie Bowl",
     "category": "Smoothie Bowl",
     "price": 159,
@@ -15829,8 +16608,9 @@
     "foodType": "smoothie_bowl"
   },
   {
-    "id": "tps-blue-lagoon",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-blue-lagoon",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Blue Lagoon",
     "category": "Beverages",
     "price": 59,
@@ -15848,8 +16628,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-blueberry-cooler",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-blueberry-cooler",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Blueberry Cooler",
     "category": "Beverages",
     "price": 69,
@@ -15867,8 +16648,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-mint-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-mint-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Mint Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15886,8 +16668,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-virgin-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-virgin-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Virgin Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15905,8 +16688,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-watermelon-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-watermelon-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Watermelon Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15924,8 +16708,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-green-apple-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-green-apple-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Green Apple Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15943,8 +16728,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-lime-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-lime-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Lime Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15962,8 +16748,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-orange-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-orange-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Orange Mojito",
     "category": "Beverages",
     "price": 59,
@@ -15981,8 +16768,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-lichi-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-lichi-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Lichi Mojito",
     "category": "Beverages",
     "price": 59,
@@ -16000,8 +16788,9 @@
     "foodType": "beverage"
   },
   {
-    "id": "tps-strawberry-mojito",
-    "shop": "Tapas (4th Floor)",
+    "id": "ff-strawberry-mojito",
+    "shop": "Foods and Fun",
+    "floor": "4th Floor",
     "name": "Strawberry Mojito",
     "category": "Beverages",
     "price": 59,

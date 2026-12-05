@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { RecommendationCandidate } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 import { Check, Clock, Sparkles, Share2, Copy } from "lucide-react";
 
 interface RecommendationCardProps {
@@ -13,13 +14,14 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
 }) => {
   const { item, selectedPortion, selectedPrice } = candidate;
   const [copied, setCopied] = useState<boolean>(false);
+  const shopDisplay = formatShopWithFloor(item.shop, item.floor);
 
   const portionLabel =
     selectedPortion && selectedPortion !== "standard"
       ? ` — ${selectedPortion === "half" ? "Half" : "Full"}`
       : "";
 
-  const formattedShareText = `🍽️ CanteenCue Recommendation:\n• Dish: ${item.name}${portionLabel} (${item.shop})\n• Price: ₹${selectedPrice} | Prep Time: ~${item.estimatedPreparationTime || 10} mins\n• Dietary: ${item.dietary === "vegetarian" ? "Veg" : item.dietary === "contains_egg" ? "Egg" : "Non-Veg"}\n• Why it fits:\n${whyFitsList.map((r) => `  ✓ ${r}`).join("\n")}\n\nDecided with CanteenCue AI!`;
+  const formattedShareText = `🍽️ CanteenCue Recommendation:\n• Dish: ${item.name}${portionLabel} (${shopDisplay})\n• Price: ₹${selectedPrice} | Prep Time: ~${item.estimatedPreparationTime || 10} mins\n• Dietary: ${item.dietary === "vegetarian" ? "Veg" : item.dietary === "contains_egg" ? "Egg" : "Non-Veg"}\n• Why it fits:\n${whyFitsList.map((r) => `  ✓ ${r}`).join("\n")}\n\nDecided with CanteenCue AI!`;
 
   const handleCopy = async () => {
     try {
@@ -112,7 +114,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
             {item.name}
             {portionLabel}
           </h3>
-          <p className="rec-shop">{item.shop}</p>
+          <p className="rec-shop">{shopDisplay}</p>
         </div>
         <div className="rec-price">₹{selectedPrice}</div>
       </div>
