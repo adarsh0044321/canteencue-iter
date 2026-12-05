@@ -92,7 +92,10 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
 
     it("flags off-menu items, negation, and clarification as NOT caught by offline model", () => {
       const offlinePizza = processUserDecision("pizza");
-      expect(isOfflineEngineConfidentlyCatching("pizza", offlinePizza)).toBe(false);
+      expect(isOfflineEngineConfidentlyCatching("pizza", offlinePizza)).toBe(true);
+
+      const offlineShawarma = processUserDecision("shawarma");
+      expect(isOfflineEngineConfidentlyCatching("shawarma", offlineShawarma)).toBe(false);
 
       const offlineDosaNegation = processUserDecision("damnnnn dosa isn't light");
       expect(isOfflineEngineConfidentlyCatching("damnnnn dosa isn't light", offlineDosaNegation)).toBe(false);
@@ -112,10 +115,10 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       const mockAiResponse = {
         response: {
           type: "clarification" as const,
-          summaryText: "We don't serve pizza at the canteen, but I recommend checking out our Cheese Maggi or Paneer Roll!",
-          whyFitsList: ["Pizza not on menu", "Cheesy alternative available"],
+          summaryText: "We don't serve shawarma at the canteen, but I recommend checking out our Crispy Paneer Wrap or Paneer Pizza!",
+          whyFitsList: ["Shawarma not on menu", "Campus wraps & pizza available"],
           alternatives: [],
-          suggestedFollowUps: ["Show Maggie Point menu", "What rolls do you have?"],
+          suggestedFollowUps: ["Show URBAN FLAVOURS menu", "What rolls do you have?"],
           activePreferences: INITIAL_PREFERENCE_STATE,
         },
         nextState: INITIAL_PREFERENCE_STATE,
@@ -123,11 +126,11 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
 
       const processAiSpy = vi.spyOn(aiService, "processAiDecision").mockResolvedValue(mockAiResponse);
 
-      const result = await routeUserDecision("pizza", [], INITIAL_PREFERENCE_STATE);
+      const result = await routeUserDecision("shawarma", [], INITIAL_PREFERENCE_STATE);
 
       expect(result.source).toBe("live_llm");
-      expect(processAiSpy).toHaveBeenCalledWith("pizza", [], INITIAL_PREFERENCE_STATE, undefined);
-      expect(result.response.summaryText).toContain("We don't serve pizza");
+      expect(processAiSpy).toHaveBeenCalledWith("shawarma", [], INITIAL_PREFERENCE_STATE, undefined);
+      expect(result.response.summaryText).toContain("We don't serve shawarma");
     });
 
     it("displays live AI clarification response without forcing food items", async () => {
@@ -162,12 +165,17 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
   });
 
   describe("4. Offline Engine Fallback When Live AI Not Configured", () => {
-    it("handles off-menu dishes like 'pizza' gracefully instead of 'I didn't quite catch that'", () => {
-      const result = processUserDecision("pizza");
-      expect(result.response.type).toBe("recommendation");
-      expect(result.response.summaryText).toContain("isn't served at the campus canteens");
-      expect(result.response.summaryText).toContain("Maggi");
-      expect(result.response.primaryItem).toBeDefined();
+    it("handles on-menu items like 'pizza' directly and truly off-menu items like 'shawarma' gracefully", () => {
+      const pizzaResult = processUserDecision("pizza");
+      expect(pizzaResult.response.type).toBe("recommendation");
+      expect(pizzaResult.response.primaryItem?.item.name).toBe("Paneer Pizza");
+      expect(pizzaResult.response.primaryItem?.item.shop).toBe("URBAN FLAVOURS");
+
+      const shawarmaResult = processUserDecision("shawarma");
+      expect(shawarmaResult.response.type).toBe("recommendation");
+      expect(shawarmaResult.response.summaryText).toContain("isn't served at the campus canteens");
+      expect(shawarmaResult.response.summaryText).toContain("Maggi");
+      expect(shawarmaResult.response.primaryItem).toBeDefined();
     });
 
     it("parses typo 'somethinh' and 'lighter' into light craving", () => {
@@ -337,7 +345,7 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(result.response.summaryText).not.toContain("trial");
     });
 
-    it("enforces consistent English tone rules in instructions within the 14k limit and keeps live sessions on live_llm", async () => {
+    it("enforces consistent English tone rules in instructions within the 28k limit and keeps live sessions on live_llm", async () => {
       mockLocalStorage.setItem(
         "canteencue_ai_config",
         JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
@@ -393,7 +401,7 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(continuedRoute.response.primaryItem?.item.name).toBe("Paneer Roll");
       expect(capturedBody?.instructions).toContain("TONE & VOICE");
       expect(capturedBody?.instructions).toContain("CONFIRMATIONS");
-      expect(capturedBody?.instructions?.length || 0).toBeLessThan(14000);
+      expect(capturedBody?.instructions?.length || 0).toBeLessThan(28000);
     });
 
     it("locks confirmation phrases on the prior recommended dish when offline or failing over", async () => {

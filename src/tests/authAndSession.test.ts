@@ -27,6 +27,7 @@ import {
   recordRegisteredEmail,
   getKnownRegisteredEmails,
   isEmailKnownRegistered,
+  getGoogleProfilePhotoUrl,
 } from "../services/authService";
 import {
   saveChatSession,
@@ -37,6 +38,9 @@ import {
   ChatSession,
   isSessionWithin7Days,
 } from "../services/chatDatabase";
+import {
+  syncChatMessageToSupabase,
+} from "../services/supabaseClient";
 import { INITIAL_PREFERENCE_STATE } from "../engine/conversationState";
 
 describe("Auth and Chat Session Storage", () => {
@@ -53,18 +57,23 @@ describe("Auth and Chat Session Storage", () => {
     expect(isGuestModeActive()).toBe(false);
   });
 
-  it("validates real emails and strictly rejects fake, disposable, or malformed inputs", () => {
-    // Valid emails
-    expect(validateRealEmail("jaisingh@soa.ac.in").isValid).toBe(true);
-    expect(validateRealEmail("student.campus@soa.ac.in").isValid).toBe(true);
+  it("strictly accepts valid @gmail.com addresses and rejects @soa.ac.in, disposable, or malformed inputs", () => {
+    // Valid @gmail.com emails
     expect(validateRealEmail("adarshkumarsingh004@gmail.com").isValid).toBe(true);
-    expect(validateRealEmail("campus.student@outlook.com").isValid).toBe(true);
-    expect(validateRealEmail("user@yahoo.co.in").isValid).toBe(true);
+    expect(validateRealEmail("student.campus+iter@gmail.com").isValid).toBe(true);
+
+    // Reject non-Gmail institutional and alternative providers (prevents fake domain signups)
+    const soaRes = validateRealEmail("bhumika@soa.ac.in");
+    expect(soaRes.isValid).toBe(false);
+    expect(soaRes.reason).toContain("@gmail.com");
+
+    expect(validateRealEmail("campus.student@outlook.com").isValid).toBe(false);
+    expect(validateRealEmail("user@yahoo.co.in").isValid).toBe(false);
 
     // Disposable & fake domains must be rejected
     const tempRes = validateRealEmail("spammer@tempmail.com");
     expect(tempRes.isValid).toBe(false);
-    expect(tempRes.reason).toContain("Temporary, disposable");
+    expect(tempRes.reason).toContain("@gmail.com");
 
     const mailinatorRes = validateRealEmail("throwaway@mailinator.com");
     expect(mailinatorRes.isValid).toBe(false);
@@ -73,29 +82,65 @@ describe("Auth and Chat Session Storage", () => {
     expect(testDomainRes.isValid).toBe(false);
 
     // Boolean helper wrapper check
-    expect(isValidEmailFormat("jaisingh@soa.ac.in")).toBe(true);
+    expect(isValidEmailFormat("adarshkumarsingh004@gmail.com")).toBe(true);
+    expect(isValidEmailFormat("bhumika@soa.ac.in")).toBe(false);
     expect(isValidEmailFormat("spammer@tempmail.com")).toBe(false);
     expect(isValidEmailFormat("invalid-email")).toBe(false);
 
     // Malformed inputs
     expect(validateRealEmail("invalid-email").isValid).toBe(false);
     expect(validateRealEmail("test@").isValid).toBe(false);
-    expect(validateRealEmail("@soa.ac.in").isValid).toBe(false);
-    expect(validateRealEmail("test@soa").isValid).toBe(false);
-    expect(validateRealEmail("a@b.c").isValid).toBe(false);
-    expect(validateRealEmail("student@domain.123").isValid).toBe(false);
+    expect(validateRealEmail("@gmail.com").isValid).toBe(false);
+    expect(validateRealEmail("ab@gmail.com").isValid).toBe(false);
+    expect(validateRealEmail("bad..dots@gmail.com").isValid).toBe(false);
+    expect(validateRealEmail(".leadingdot@gmail.com").isValid).toBe(false);
 
     // Live UI category detection
-    expect(getEmailCategory("jaisingh@soa.ac.in").type).toBe("soa");
-    expect(getEmailCategory("student@iitd.ac.in").type).toBe("university");
+    expect(getEmailCategory("bhumika@soa.ac.in").type).toBe("invalid");
+    expect(getEmailCategory("bhumika@soa.ac.in").label).toContain("@gmail.com");
     expect(getEmailCategory("user@gmail.com").type).toBe("standard");
-    expect(getEmailCategory("fake@tempmail.com").type).toBe("disposable");
+    expect(getEmailCategory("user@gmail.com").label).toContain("Valid Gmail");
     expect(getEmailCategory("").type).toBe("empty");
     expect(getEmailCategory("notanemail").type).toBe("invalid");
   });
 
+  it("extracts validated Google profile picture only for Google OAuth users with HTTPS photos", () => {
+    const googleUserWithPhoto = {
+      id: "g-1",
+      app_metadata: { provider: "google", providers: ["google"] },
+      user_metadata: { avatar_url: "https://lh3.googleusercontent.com/a/example-photo=s96-c" },
+    } as any;
+    expect(getGoogleProfilePhotoUrl(googleUserWithPhoto)).toBe(
+      "https://lh3.googleusercontent.com/a/example-photo=s96-c"
+    );
+
+    // Google user without profile picture -> null (falls back silently to random mascot)
+    const googleUserNoPhoto = {
+      id: "g-2",
+      app_metadata: { provider: "google", providers: ["google"] },
+      user_metadata: {},
+    } as any;
+    expect(getGoogleProfilePhotoUrl(googleUserNoPhoto)).toBeNull();
+
+    // Email/password user -> always null even if metadata happens to hold an avatar_url
+    const emailUser = {
+      id: "e-1",
+      app_metadata: { provider: "email", providers: ["email"] },
+      user_metadata: { avatar_url: "https://lh3.googleusercontent.com/a/should-ignore" },
+    } as any;
+    expect(getGoogleProfilePhotoUrl(emailUser)).toBeNull();
+
+    // Non-HTTPS URL rejected
+    const httpPhotoGoogleUser = {
+      id: "g-3",
+      app_metadata: { provider: "google" },
+      user_metadata: { picture: "http://insecure.example.com/photo.jpg" },
+    } as any;
+    expect(getGoogleProfilePhotoUrl(httpPhotoGoogleUser)).toBeNull();
+  });
+
   it("checks non-existent user registration probe without dispatching live emails", async () => {
-    const exists = await checkUserAlreadyExists("non_existent_student_probe_999@soa.ac.in");
+    const exists = await checkUserAlreadyExists("non_existent_student_probe_999@gmail.com");
     expect(typeof exists).toBe("boolean");
     expect(exists).toBe(false);
   });
@@ -111,20 +156,43 @@ describe("Auth and Chat Session Storage", () => {
 
   it("safely handles registration attempt without sending live bouncing emails in test mode", async () => {
     const res = await registerWithEmailAndPassword(
-      "test_student_mock@soa.ac.in",
-      "ValidPass123!"
+      "test_student_mock@gmail.com",
+      "ValidPass123!",
+      "Test Student"
     );
     expect(res).toHaveProperty("success");
-    expect(res).toHaveProperty("message");
+    expect(res.success).toBe(true);
+  });
+
+  it("requires a valid full name during email registration", async () => {
+    const missingNameRes = await registerWithEmailAndPassword(
+      "test_student_noname@gmail.com",
+      "ValidPass123!",
+      "   "
+    );
+    expect(missingNameRes.success).toBe(false);
+    expect(missingNameRes.message.toLowerCase()).toContain("full name");
   });
 
   it("rejects invalid email formats before contacting Supabase", async () => {
     const res = await registerWithEmailAndPassword(
       "bad-email-without-domain",
-      "ValidPass123!"
+      "ValidPass123!",
+      "Test Student"
     );
     expect(res.success).toBe(false);
     expect(res.message).toContain("@");
+  });
+
+  it("skips Supabase cloud message writes when user is Guest or unauthenticated (prevents 42501 RLS errors)", async () => {
+    await expect(
+      syncChatMessageToSupabase(
+        "session_guest_no_rls",
+        { id: "m_guest_1", sender: "user", text: "I have ₹80", timestamp: Date.now() },
+        null,
+        "Guest Food Decision"
+      )
+    ).resolves.not.toThrow();
   });
 
   it("saves, retrieves, lists, and deletes chat sessions", async () => {
@@ -316,18 +384,23 @@ describe("Auth and Chat Session Storage", () => {
     expect(getKnownRegisteredEmails().filter((e) => e === "student@soa.ac.in").length).toBe(1);
 
     // 4. Test account creation records it automatically
-    const regResult = await registerWithEmailAndPassword("test_newuser@soa.ac.in", "Password123!");
+    const regResult = await registerWithEmailAndPassword(
+      "test_newuser@gmail.com",
+      "Password123!",
+      "Test User"
+    );
     expect(regResult.success).toBe(true);
-    expect(isEmailKnownRegistered("test_newuser@soa.ac.in")).toBe(true);
+    expect(isEmailKnownRegistered("test_newuser@gmail.com")).toBe(true);
 
     // 5. Unregistered email sign-in marks isAccountNotFound: true
-    const unregResult = await signInWithPassword("unregistered.user@soa.ac.in", "anyPassword123!");
+    const unregResult = await signInWithPassword("unregistered.user@gmail.com", "anyPassword123!");
     expect(unregResult.success).toBe(false);
     expect(unregResult.isAccountNotFound).toBe(true);
     expect(unregResult.message).toContain("No account found");
 
     // 6. Known registered email with wrong password marks isAccountNotFound: false
-    const knownResult = await signInWithPassword("student@soa.ac.in", "wrongPassword123!");
+    recordRegisteredEmail("known.student@gmail.com");
+    const knownResult = await signInWithPassword("known.student@gmail.com", "wrongPassword123!");
     expect(knownResult.success).toBe(false);
     expect(knownResult.isAccountNotFound).toBe(false);
     expect(knownResult.message).toContain("Incorrect password");

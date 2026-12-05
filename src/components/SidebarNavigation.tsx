@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Clock,
   Sparkles,
+  LifeBuoy,
 } from "lucide-react";
 import {
   ChatSession,
@@ -32,11 +33,13 @@ interface SidebarNavigationProps {
   onOpenMenuModal: () => void;
   onOpenApiConfigModal: () => void;
   onOpenQuickOptions: () => void;
+  onOpenSupportModal: () => void;
   // Chat History Callbacks
   currentSessionId: string;
   onSelectSession: (session: ChatSession) => void;
   // Auth state
   userEmail: string | null;
+  userFullName?: string | null;
   userId?: string | null;
   isGuest: boolean;
   onOpenLogin: () => void;
@@ -46,6 +49,7 @@ interface SidebarNavigationProps {
   aiProvider?: "system" | "gemini" | "builtin";
   // Cute Avatar Mascot
   currentAvatarId: string;
+  avatarImageUrl?: string | null;
   onOpenAvatarPicker: () => void;
 }
 
@@ -68,8 +72,16 @@ function formatRelativeTime(timestamp: number): string {
   });
 }
 
-function extractDisplayName(email: string | null, isGuest: boolean): string {
-  if (isGuest || !email) return "Guest Student";
+function extractDisplayName(
+  email: string | null,
+  isGuest: boolean,
+  userFullName?: string | null
+): string {
+  if (isGuest) return "Guest Student";
+  if (userFullName && userFullName.trim()) {
+    return userFullName.trim();
+  }
+  if (!email) return "Guest Student";
   const prefix = email.split("@")[0];
   const parts = prefix.split(/[._-]+/);
   return parts
@@ -86,9 +98,11 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onOpenMenuModal,
   onOpenApiConfigModal,
   onOpenQuickOptions,
+  onOpenSupportModal,
   currentSessionId,
   onSelectSession,
   userEmail,
+  userFullName = null,
   userId,
   isGuest,
   onOpenLogin,
@@ -96,6 +110,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   isAiApiActive = false,
   aiProvider = "system",
   currentAvatarId,
+  avatarImageUrl = null,
   onOpenAvatarPicker,
 }) => {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -166,7 +181,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     }
   };
 
-  const displayName = extractDisplayName(userEmail, isGuest);
+  const displayName = extractDisplayName(userEmail, isGuest, userFullName);
   const currentAvatarMeta = CUTE_AVATARS.find((a) => a.id === currentAvatarId) || CUTE_AVATARS[0];
 
   return (
@@ -347,7 +362,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             >
               <BookOpen size={16} className="sidebar-nav-icon" />
               <span className="sidebar-nav-label">Canteen Menu</span>
-              <span className="sidebar-badge">6 Outlets</span>
+              <span className="sidebar-badge">10 Outlets</span>
             </button>
           ) : (
             <button
@@ -363,7 +378,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             >
               <BookOpen size={18} />
               {hoveredTooltip === "menu" && (
-                <div className="sidebar-rail-tooltip">Canteen Menu (6 Outlets)</div>
+                <div className="sidebar-rail-tooltip">Canteen Menu (10 Outlets)</div>
               )}
             </button>
           )}
@@ -441,6 +456,38 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               <Flame size={18} />
               {hoveredTooltip === "quick-options" && (
                 <div className="sidebar-rail-tooltip">Craving Helper</div>
+              )}
+            </button>
+          )}
+
+          {/* Support & Contact */}
+          {!isCollapsed ? (
+            <button
+              type="button"
+              className="sidebar-nav-item"
+              onClick={() => {
+                onOpenSupportModal();
+                onCloseMobile();
+              }}
+            >
+              <LifeBuoy size={16} className="sidebar-nav-icon" />
+              <span className="sidebar-nav-label">Support & Contact</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="sidebar-nav-item-collapsed"
+              onClick={() => {
+                onOpenSupportModal();
+                onCloseMobile();
+              }}
+              onMouseEnter={() => setHoveredTooltip("support")}
+              onMouseLeave={() => setHoveredTooltip(null)}
+              aria-label="Support & Contact"
+            >
+              <LifeBuoy size={18} />
+              {hoveredTooltip === "support" && (
+                <div className="sidebar-rail-tooltip">Support & Contact</div>
               )}
             </button>
           )}
@@ -551,7 +598,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 title="Click to change your foodie mascot"
                 style={{ cursor: "pointer" }}
               >
-                <AvatarGraphic avatarId={currentAvatarId} size={36} />
+                <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={36} />
                 <span
                   className="sidebar-online-indicator"
                   title="Session Connected"
@@ -622,7 +669,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 onMouseLeave={() => setHoveredTooltip(null)}
                 aria-label={`Current mascot: ${currentAvatarMeta.name}. Click to change.`}
               >
-                <AvatarGraphic avatarId={currentAvatarId} size={36} />
+                <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={36} />
                 <span className="sidebar-online-indicator" />
                 {hoveredTooltip === "profile" && (
                   <div className="sidebar-rail-tooltip sidebar-profile-tooltip">

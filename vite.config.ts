@@ -77,6 +77,9 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use('/gemini', (req, res) => {
             void proxyToCloudflareHandler('./functions/gemini.js', req, res, env)
           })
+          server.middlewares.use('/support', (req, res) => {
+            void proxyToCloudflareHandler('./functions/support.js', req, res, env)
+          })
         },
       },
     ],

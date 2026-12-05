@@ -220,6 +220,8 @@ export async function fetchLiveMenuItems(): Promise<MenuItem[]> {
 
 /**
  * Persist a chat message to Supabase cloud.
+ * Strictly requires an active authenticated Supabase session so Guest / anonymous chats
+ * stay local (IndexedDB) and never trigger 42501 RLS rejections in Postgres.
  */
 export async function syncChatMessageToSupabase(
   sessionId: string,
@@ -228,30 +230,57 @@ export async function syncChatMessageToSupabase(
   sessionTitle?: string | null
 ): Promise<void> {
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client || !sessionId || !message?.id) return;
 
   try {
-    const { data: userData } = await client.auth.getUser();
-    const currentUser = userData?.user;
+    const { data: sessionData, error: sessionAuthError } = await client.auth.getSession();
+    const activeSession = sessionData?.session;
+    const currentUser = activeSession?.user;
 
-    // Ensure session exists with user ID association and readable title
-    await client.from("chat_sessions").upsert({
+    // Guests or unauthenticated clients must never attempt RLS-protected cloud writes
+    if (sessionAuthError || !activeSession?.access_token || !currentUser?.id) {
+      return;
+    }
+
+    const displayName =
+      currentUser.user_metadata?.full_name ||
+      currentUser.user_metadata?.name ||
+      userEmail ||
+      currentUser.email ||
+      "Student";
+
+    // Ensure session exists with strict auth.uid() ownership
+    const { error: sessionError } = await client.from("chat_sessions").upsert({
       id: sessionId,
-      user_id: currentUser?.id || null,
-      user_name: userEmail || currentUser?.email || "Student",
+      user_id: currentUser.id,
+      user_name: displayName,
       session_name: sessionTitle || "Campus Food Decision",
       last_interaction: new Date().toISOString(),
     });
 
-    // Insert message
-    await client.from("chat_messages").upsert({
-      id: message.id,
-      session_id: sessionId,
-      sender: message.sender,
-      text: message.text || "",
-      decision: message.decision ? JSON.parse(JSON.stringify(message.decision)) : null,
-      timestamp: message.timestamp,
-    });
+    if (sessionError) {
+      console.warn("Skipped cloud message sync due to session RLS/DB notice:", sessionError.code || sessionError.message);
+      return;
+    }
+
+    // Insert message with ignoreDuplicates so no UPDATE RLS policy is ever required on chat_messages
+    const { error: msgError } = await client
+      .from("chat_messages")
+      .upsert(
+        {
+          id: message.id,
+          session_id: sessionId,
+          sender: message.sender,
+          text: message.text || "",
+          decision: message.decision ? JSON.parse(JSON.stringify(message.decision)) : null,
+          timestamp: message.timestamp,
+        },
+        { onConflict: "id", ignoreDuplicates: true }
+      );
+
+    if (msgError) {
+      console.warn("Failed to sync message to Supabase:", msgError.code || msgError.message);
+    }
   } catch (err) {
     console.warn("Failed to sync message to Supabase:", err);
   }
@@ -307,14 +336,16 @@ export async function fetchAllCloudSessions(
   if (!client) return [];
 
   try {
-    const { data: userData } = await client.auth.getUser();
-    const currentUser = userData?.user;
-    const effectiveEmail = currentUser?.email || (userEmail && userEmail !== "all" ? userEmail : null);
+    const { data: sessionData } = await client.auth.getSession();
+    const activeSession = sessionData?.session;
+    const currentUser = activeSession?.user;
 
-    // Prevent unconstrained queries across all users' chat histories
-    if (!currentUser && !effectiveEmail) {
+    // Guests or unauthenticated callers cannot access owner-scoped cloud sessions
+    if (!activeSession?.access_token || !currentUser?.id) {
       return [];
     }
+
+    const effectiveEmail = currentUser.email || (userEmail && userEmail !== "all" && userEmail !== "guest" ? userEmail : null);
 
     const sevenDaysAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     let query = client
@@ -393,8 +424,8 @@ export async function deleteCloudChatSession(sessionId: string): Promise<void> {
   if (!client || !sessionId) return;
 
   try {
-    const { data: userData } = await client.auth.getUser();
-    if (!userData?.user) return; // Only authenticated users delete cloud sessions
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData?.session?.user?.id) return; // Only authenticated users delete cloud sessions
 
     await client.from("chat_messages").delete().eq("session_id", sessionId);
     await client.from("chat_sessions").delete().eq("id", sessionId);

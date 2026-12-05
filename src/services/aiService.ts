@@ -196,7 +196,7 @@ export function saveAiConfig(config: AiConfig): void {
   }
 }
 
-// Ultra-compact shop-grouped catalog (~2,100 tokens across all 279 items, 3x smaller & faster)
+// Ultra-compact shop-grouped catalog covering all 10 campus outlets (~22.6KB)
 const SHOP_GROUPED_MENU: Record<string, string[]> = {};
 for (const item of ALL_MENU_ITEMS) {
   if (!SHOP_GROUPED_MENU[item.shop]) SHOP_GROUPED_MENU[item.shop] = [];
@@ -206,12 +206,11 @@ for (const item of ALL_MENU_ITEMS) {
         .join(",")
     : String(item.price);
   const dietaryTag = item.dietary === "vegetarian" ? "V" : item.dietary === "contains_egg" ? "E" : "NV";
-  const prepTag = `${item.estimatedPreparationTime || 15}m`;
   const unavailTag = item.availability === false ? "[OUT]" : "";
-  SHOP_GROUPED_MENU[item.shop].push(`${item.name}|${portions}|${dietaryTag}|${prepTag}${unavailTag}`);
+  SHOP_GROUPED_MENU[item.shop].push(`${item.name}|${portions}|${dietaryTag}${unavailTag}`);
 }
 const COMPACT_MENU_PROMPT = Object.entries(SHOP_GROUPED_MENU)
-  .map(([shop, items]) => `[${shop}]\n${items.join("; ")}`)
+  .map(([shop, items]) => `[${shop}]\n${items.join(";")}`)
   .join("\n");
 
 function buildSystemInstruction(): string {
@@ -237,10 +236,10 @@ OUTPUT FORMAT (Respond ONLY with a single raw valid JSON object without markdown
 }
 
 RULES:
-1. ONLY recommend dishes listed in the menu catalog below (Legend: Name|Price or h:half,f:full|V=veg,E=egg,NV=non-veg|prep mins|[OUT]=unavailable). Never invent dishes or shops.
+1. ONLY recommend dishes listed in the menu catalog below (Legend: Name|Price or h:half,f:full|V=veg,E=egg,NV=non-veg|[OUT]=unavailable today—say so honestly and offer an in-stock alternative). Never invent dishes or shops.
 2. Track preferences across turns (budget, exclusions, time, cravings). Parse typos (e.g., "ruppes", "bucks").
 3. Respond politely to greetings ("type":"clarification","primaryItemName":null). Redirect non-canteen queries ("type":"redirect","primaryItemName":null).
-4. For off-menu requests (pizza/burger/pasta/shawarma): explain we serve campus canteen dishes instead and suggest the closest catalog item (e.g., Italiano Maggi, Paneer Roll, or Veg Schezwan Noodles).
+4. For truly off-menu requests (shawarma/tacos/quesadilla/burrito/sushi/croissant): explain our 10 campus outlets serve campus canteen dishes instead and suggest the closest catalog item (e.g., Paneer Pizza, Crispy Paneer Wrap, Italiano Maggi, or Korean Paneer Wrap). Pizza, burger, pasta, momos, sandwich, french fries, waffles, wraps, bao, corn dogs, ice cream, thalis, noodles, biryani, juices, and coffee ARE on the menu!
 5. On reactions/negations ("not this", "lighter", "something else"): acknowledge naturally, update exclusions, and recommend a fresh matching dish.
 6. TONE & VOICE: Always reply in a consistent, warm, concise, natural English voice across the entire conversation. Even if the student writes casual Hinglish or slang ("arre", "yaar", "bhookh"), understand their intent silently without switching into Hinglish, heavy slang, or exclamation/emoji overload. Avoid emojis in summaryText, keep replies crisp (2-3 concise sentences max), never start with bracket tags like "[Recommended: ...]", and include 2-3 specific reasons in whyFitsList.
 7. CONFIRMATIONS: When the student confirms or accepts a recommendation ("its final now", "done", "ok", "sounds good", "i'll take it"), confirm that exact previously recommended dish briefly (keep primaryItemName set to that dish, set "combination": null and "alternatives": []) and never switch to a different dish.
@@ -593,9 +592,9 @@ export async function processAiDecision(
       response: {
         type: "clarification",
         summaryText:
-          "Tell me your budget (e.g. ₹80), cravings (like spicy roll, Maggi, dosa, or cold coffee), or preferred canteen outlet and I'll pick the best meal for you across our 6 campus canteens!",
+          "Tell me your budget (e.g. ₹80), cravings (like pizza, burger, spicy roll, Maggi, dosa, or cold coffee), or preferred canteen outlet and I'll pick the best meal for you across all 10 campus outlets!",
         whyFitsList: [
-          "All 6 ITER campus outlets indexed with live portions & prep times",
+          "All 10 ITER campus outlets indexed with live portions & prep times",
         ],
         alternatives: [],
         suggestedFollowUps: [

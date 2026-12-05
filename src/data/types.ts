@@ -1,10 +1,14 @@
 export type ShopName =
-  | "Anna's Restaurant & Catering"
-  | "Mughlai Affair's"
+  | "URBAN FLAVOURS"
   | "HALKA PHULKA"
+  | "Maggie Point (1st Floor)"
+  | "Mughlai Affair's"
+  | "1st Floor Store-1"
+  | "Iter Juice Centre"
+  | "SAI KHANA KHAZANA"
+  | "Anna's Restaurant & Catering"
   | "MAGGIE POINT"
-  | "4TH FLOOR"
-  | "Iter Juice Centre";
+  | "Tapas (4th Floor)";
 
 
 export type DietaryType = "vegetarian" | "non_vegetarian" | "contains_egg";

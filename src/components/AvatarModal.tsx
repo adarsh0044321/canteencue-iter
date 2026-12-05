@@ -7,6 +7,7 @@ interface AvatarModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentAvatarId: string;
+  avatarImageUrl?: string | null;
   onSelectAvatar: (id: string) => void;
 }
 
@@ -14,6 +15,7 @@ export const AvatarModal: React.FC<AvatarModalProps> = ({
   isOpen,
   onClose,
   currentAvatarId,
+  avatarImageUrl = null,
   onSelectAvatar,
 }) => {
   if (!isOpen) return null;
@@ -61,11 +63,13 @@ export const AvatarModal: React.FC<AvatarModalProps> = ({
 
         {/* Current Active Banner */}
         <div className="avatar-modal-current-banner">
-          <AvatarGraphic avatarId={currentAvatarId} size={48} />
+          <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={48} />
           <div className="avatar-modal-current-info">
             <span className="current-label">Currently Equipped</span>
             <span className="current-name">
-              {CUTE_AVATARS.find((a) => a.id === currentAvatarId)?.name || "Foodie Mascot"}
+              {avatarImageUrl
+                ? "Profile Avatar"
+                : CUTE_AVATARS.find((a) => a.id === currentAvatarId)?.name || "Foodie Mascot"}
             </span>
           </div>
           <button

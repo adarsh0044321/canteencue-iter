@@ -221,7 +221,7 @@ export async function onRequestPost(context) {
       }
 
       const rawInstructions = typeof body.instructions === "string" ? body.instructions.trim() : "";
-      const clampedInstructions = rawInstructions.slice(0, 14000);
+      const clampedInstructions = rawInstructions.slice(0, 28000);
       const rawMaxTokens = Number(body.max_output_tokens) || 1000;
       const clampedMaxTokens = Math.min(Math.max(Math.floor(rawMaxTokens), 64), 1400);
       const rawTemp = typeof body.temperature === "number" ? body.temperature : 0.2;

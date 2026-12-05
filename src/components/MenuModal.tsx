@@ -105,7 +105,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               Campus Menu Catalog
             </h2>
             <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--muted)" }}>
-              6 Live Outlets • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
+              10 Live Outlets • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
             </p>
           </div>
           <button
@@ -173,23 +173,43 @@ export const MenuModal: React.FC<MenuModalProps> = ({
         {/* Outlet Tabs */}
         <div style={{ marginBottom: "12px" }}>
           <div className="menu-shop-tabs" style={{ flexWrap: "wrap", gap: "6px" }}>
-            {(["All", "Anna's Restaurant & Catering", "Mughlai Affair's", "HALKA PHULKA", "MAGGIE POINT", "4TH FLOOR", "Iter Juice Centre"] as const).map((shop) => (
-              <button
-                key={shop}
-                type="button"
-                className={`chip ${selectedShop === shop ? "chip--active" : ""}`}
-                onClick={() => setSelectedShop(shop)}
-                style={{ fontSize: "12px", padding: "6px 12px" }}
-              >
-                {shop === "Anna's Restaurant & Catering"
-                  ? "Anna's"
-                  : shop === "Mughlai Affair's"
-                  ? "Mughlai"
-                  : shop === "Iter Juice Centre"
-                  ? "Juice Centre"
-                  : shop}
-              </button>
-            ))}
+            {([
+              "All",
+              "URBAN FLAVOURS",
+              "HALKA PHULKA",
+              "Maggie Point (1st Floor)",
+              "Mughlai Affair's",
+              "1st Floor Store-1",
+              "Iter Juice Centre",
+              "SAI KHANA KHAZANA",
+              "Anna's Restaurant & Catering",
+              "MAGGIE POINT",
+              "Tapas (4th Floor)",
+            ] as const).map((shop) => {
+              const tabLabels: Record<string, string> = {
+                "URBAN FLAVOURS": "Urban Flavours",
+                "HALKA PHULKA": "Halka Phulka",
+                "Maggie Point (1st Floor)": "Maggie Point (1F)",
+                "Mughlai Affair's": "Mughlai",
+                "1st Floor Store-1": "1st Floor Store-1",
+                "Iter Juice Centre": "Juice Centre",
+                "SAI KHANA KHAZANA": "Sai Khana Khazana",
+                "Anna's Restaurant & Catering": "Anna's",
+                "MAGGIE POINT": "Maggie Point",
+                "Tapas (4th Floor)": "Tapas (4th Floor)",
+              };
+              return (
+                <button
+                  key={shop}
+                  type="button"
+                  className={`chip ${selectedShop === shop ? "chip--active" : ""}`}
+                  onClick={() => setSelectedShop(shop)}
+                  style={{ fontSize: "12px", padding: "6px 12px" }}
+                >
+                  {tabLabels[shop] ?? shop}
+                </button>
+              );
+            })}
           </div>
         </div>
 

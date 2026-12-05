@@ -104,7 +104,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
 
   describe("4. Brute-Force Rate Limiting & Cooldown on Login", () => {
     it("allows attempts below the rate limit threshold", () => {
-      const testEmail = "student.auth@soa.ac.in";
+      const testEmail = "student.auth@gmail.com";
       clearLoginAttempts(testEmail);
       expect(checkLoginRateLimit(testEmail).isLocked).toBe(false);
 
@@ -115,7 +115,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     });
 
     it("locks out an account after 5 consecutive failed attempts", () => {
-      const testEmail = "brute.force.test@soa.ac.in";
+      const testEmail = "brute.force.test@gmail.com";
       clearLoginAttempts(testEmail);
 
       for (let i = 0; i < 5; i++) {
@@ -129,7 +129,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     });
 
     it("clears lockout attempts on successful authentication", () => {
-      const testEmail = "cleared.student@soa.ac.in";
+      const testEmail = "cleared.student@gmail.com";
       recordFailedLoginAttempt(testEmail);
       recordFailedLoginAttempt(testEmail);
       clearLoginAttempts(testEmail);
@@ -159,13 +159,13 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     });
 
     it("rejects oversized emails (> 254 chars) and passwords (> 128 chars) in auth", async () => {
-      const oversizedEmail = "a".repeat(250) + "@soa.ac.in";
+      const oversizedEmail = "a".repeat(250) + "@gmail.com";
       const regRes = await registerWithEmailAndPassword(oversizedEmail, "ValidPass123!");
       expect(regRes.success).toBe(false);
       expect(regRes.message).toContain("exceeds maximum permitted length");
 
       const oversizedPass = "P".repeat(150);
-      const regPassRes = await registerWithEmailAndPassword("valid@soa.ac.in", oversizedPass);
+      const regPassRes = await registerWithEmailAndPassword("valid@gmail.com", oversizedPass);
       expect(regPassRes.success).toBe(false);
       expect(regPassRes.message).toContain("exceeds maximum permitted length");
     });
@@ -191,6 +191,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(content).toContain("Permissions-Policy");
       expect(content).toContain("/adaption*");
       expect(content).toContain("/gemini*");
+      expect(content).toContain("/support*");
     });
 
     it("verifies .gitignore strictly ignores .env and private certificate files", () => {
@@ -505,6 +506,109 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
         const text = fs.readFileSync(file, "utf-8");
         expect(text).not.toContain("dangerouslySetInnerHTML");
       }
+    });
+  });
+
+  describe("12. Support & Telegram Proxy Security (/support)", () => {
+    it("blocks cross-origin abuse, validates inputs, handles honeypots, and delivers via Telegram + Supabase without leaking tokens", async () => {
+      // @ts-ignore JS edge module runtime import
+      const supportMod = await import("../../functions/support.js");
+
+      // 1. Cross-origin blocked
+      const evilReq = new Request("https://canteencue-iter.pages.dev/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://evil-phish.example",
+          "User-Agent": "Mozilla/5.0",
+        },
+        body: JSON.stringify({ email: "user@gmail.com", message: "Hello from attacker site!" }),
+      });
+      const evilRes = await supportMod.onRequestPost({ request: evilReq, env: {} });
+      expect(evilRes.status).toBe(403);
+
+      // 2. Honeypot trap returns 200 without invoking fetch
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      const botReq = new Request("https://canteencue-iter.pages.dev/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.81",
+        },
+        body: JSON.stringify({
+          email: "bot@gmail.com",
+          message: "Buy crypto cheap now!",
+          website_hp: "http://spam.example",
+        }),
+      });
+      const botRes = await supportMod.onRequestPost({ request: botReq, env: {} });
+      expect(botRes.status).toBe(200);
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      // 3. Invalid message length -> 400
+      const shortReq = new Request("https://canteencue-iter.pages.dev/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.82",
+        },
+        body: JSON.stringify({
+          name: "Student",
+          email: "student@gmail.com",
+          category: "Bug / Technical Issue",
+          message: "hi",
+        }),
+      });
+      const shortRes = await supportMod.onRequestPost({ request: shortReq, env: {} });
+      expect(shortRes.status).toBe(400);
+
+      // 4. Valid request dispatches HTML-escaped Telegram message & saves Supabase row
+      const dispatchedCalls: Array<{ url: string; body: any }> = [];
+      fetchSpy.mockImplementation(async (url: any, init: any) => {
+        dispatchedCalls.push({ url: String(url), body: JSON.parse(String(init?.body || "{}")) });
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+      const validReq = new Request("https://canteencue-iter.pages.dev/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.83",
+        },
+        body: JSON.stringify({
+          name: "Riya <script>",
+          email: "riya@gmail.com",
+          category: "Menu / Price Fix",
+          message: "Paneer Roll price changed on campus menu board.",
+        }),
+      });
+
+      const validRes = await supportMod.onRequestPost({
+        request: validReq,
+        env: {
+          TELEGRAM_BOT_TOKEN: "123456789:FakeTelegramBotTokenForTestOnly",
+          TELEGRAM_CHAT_ID: "987654321",
+          SUPABASE_URL: "https://example-project.supabase.co",
+          SUPABASE_ANON_KEY: "anon-key-placeholder",
+        },
+      });
+      expect(validRes.status).toBe(200);
+      const validJson = await validRes.json();
+      expect(validJson.ok).toBe(true);
+      expect(validJson.telegramSent).toBe(true);
+      expect(validJson.ticketSaved).toBe(true);
+
+      expect(dispatchedCalls.length).toBe(2);
+      expect(dispatchedCalls[0].url).toContain("api.telegram.org/bot");
+      expect(dispatchedCalls[0].body.text).toContain("&lt;script&gt;");
+      expect(dispatchedCalls[0].body.text).not.toContain("<script>");
+      expect(dispatchedCalls[1].url).toContain("/rest/v1/support_tickets");
     });
   });
 });
