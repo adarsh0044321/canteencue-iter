@@ -1,16 +1,24 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { User } from "@supabase/supabase-js";
 import { Header } from "./components/Header";
 import { BackgroundAtmosphere } from "./components/BackgroundAtmosphere";
 import { Hero } from "./components/Hero";
 import { ChatWorkspace } from "./components/ChatWorkspace";
-import { MenuModal } from "./components/MenuModal";
-import { QuickOptionsModal } from "./components/QuickOptionsModal";
-import { ApiConfigModal } from "./components/ApiConfigModal";
-import { LoginPage } from "./components/LoginPage";
 import { SidebarNavigation } from "./components/SidebarNavigation";
-import { AvatarModal } from "./components/AvatarModal";
-import { SupportModal } from "./components/SupportModal";
+
+const MenuModal = lazy(() => import("./components/MenuModal").then((m) => ({ default: m.MenuModal })));
+const QuickOptionsModal = lazy(() =>
+  import("./components/QuickOptionsModal").then((m) => ({ default: m.QuickOptionsModal }))
+);
+const ApiConfigModal = lazy(() =>
+  import("./components/ApiConfigModal").then((m) => ({ default: m.ApiConfigModal }))
+);
+const LoginPage = lazy(() => import("./components/LoginPage").then((m) => ({ default: m.LoginPage })));
+const AvatarModal = lazy(() => import("./components/AvatarModal").then((m) => ({ default: m.AvatarModal })));
+const SupportModal = lazy(() => import("./components/SupportModal").then((m) => ({ default: m.SupportModal })));
+const ResetPasswordModal = lazy(() =>
+  import("./components/ResetPasswordModal").then((m) => ({ default: m.ResetPasswordModal }))
+);
 import {
   getStoredAvatarId,
   setStoredAvatarId,
@@ -18,14 +26,22 @@ import {
   setManualAvatarOverride,
   getUserAvatarPreference,
   saveUserAvatarPreference,
+  getRandomAvatarId,
 } from "./data/avatars";
 import { ChatMessage, UserPreferenceState, RecommendationCandidate } from "./data/types";
 import { INITIAL_PREFERENCE_STATE } from "./engine/conversationState";
-import { getStoredAiConfig, saveAiConfig, AiConfig } from "./services/aiService";
+import {
+  getStoredAiConfig,
+  saveAiConfig,
+  resetStoredAiConfig,
+  DEFAULT_AI_CONFIG,
+  AiConfig,
+} from "./services/aiService";
 import { routeUserDecision } from "./services/hybridRouter";
 import {
   saveChatSession,
   getChatSession,
+  clearCurrentSessionId,
   ChatSession,
 } from "./services/chatDatabase";
 import { syncChatMessageToSupabase } from "./services/supabaseClient";
@@ -85,6 +101,9 @@ export const App: React.FC = () => {
   // Mascot Avatar State (Randomized on first visit, switchable anytime)
   const [currentAvatarId, setCurrentAvatarId] = useState<string>(() => getStoredAvatarId());
   const [hasAvatarOverride, setHasAvatarOverride] = useState<boolean>(() => hasManualAvatarOverride());
+
+  // Password recovery modal (triggered when user returns via email reset link)
+  const [isRecoveryModalOpen, setIsRecoveryModalOpen] = useState<boolean>(false);
 
   // Unified Mutually Exclusive Modal State (Closes previous modal when new one opens)
   const [activeModal, setActiveModal] = useState<
@@ -168,6 +187,40 @@ export const App: React.FC = () => {
     aiConfig.provider === "system" ||
     (aiConfig.provider === "gemini" && !!aiConfig.apiKey.trim());
 
+  const TAB_SESSION_STORAGE_KEY = "canteencue_tab_session_id";
+  const activeUserId = !isGuest && currentUser
+    ? (currentUser.email?.trim().toLowerCase() || currentUser.id)
+    : "guest";
+  const currentAccountPrincipal = !isGuest && currentUser
+    ? `auth:${currentUser.id}`
+    : isGuest
+    ? "guest"
+    : "anon";
+  const activeOwnerRef = useRef<string>(activeUserId);
+  const prevPrincipalRef = useRef<string | null>(null);
+  const isSubmittingRef = useRef<boolean>(false);
+  const sessionCreatedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    activeOwnerRef.current = activeUserId;
+  }, [activeUserId]);
+
+  const resetActiveConversationState = useCallback(() => {
+    const newId = createUniqueId("session");
+    sessionCreatedAtRef.current = Date.now();
+    isSubmittingRef.current = false;
+    setSessionId(newId);
+    setSessionTitle("");
+    setMessages([]);
+    setPreferenceState(INITIAL_PREFERENCE_STATE);
+    setLastPrimary(undefined);
+    setRequestCount(0);
+    clearCurrentSessionId();
+    try {
+      sessionStorage.removeItem(TAB_SESSION_STORAGE_KEY);
+    } catch {}
+  }, []);
+
   // 1. Initialize Supabase Auth & Session Check (Fast, Non-Blocking)
   useEffect(() => {
     let isMounted = true;
@@ -177,6 +230,10 @@ export const App: React.FC = () => {
       if (customConfig) {
         saveAiConfig(customConfig);
         setAiConfig(customConfig);
+      } else {
+        // Strictly clear any prior account's personal API key from browser localStorage
+        resetStoredAiConfig(false);
+        setAiConfig(DEFAULT_AI_CONFIG);
       }
 
       const metadataAvatar = loadUserAvatarPreferenceFromMetadata(loggedInUser);
@@ -189,6 +246,8 @@ export const App: React.FC = () => {
           : localAvatar?.manualOverride
           ? localAvatar
           : metadataAvatar || localAvatar;
+
+      const photoUrl = getGoogleProfilePhotoUrl(loggedInUser);
 
       if (resolvedAvatarPref?.manualOverride) {
         setStoredAvatarId(resolvedAvatarPref.avatarId);
@@ -205,10 +264,18 @@ export const App: React.FC = () => {
         if (resolvedAvatarPref?.avatarId) {
           setStoredAvatarId(resolvedAvatarPref.avatarId);
           setCurrentAvatarId(resolvedAvatarPref.avatarId);
+        } else {
+          // Assign an isolated per-user fallback mascot cleanly instead of leaking prior user's mascot
+          const freshId = getRandomAvatarId();
+          setStoredAvatarId(freshId);
+          setCurrentAvatarId(freshId);
+          saveUserAvatarPreference(loggedInUser.id, freshId, false);
+          if (loggedInUser.email) {
+            saveUserAvatarPreference(loggedInUser.email, freshId, false);
+          }
         }
       }
 
-      const photoUrl = getGoogleProfilePhotoUrl(loggedInUser);
       if (photoUrl && loggedInUser.email) {
         saveAccountProfile(
           loggedInUser.email,
@@ -248,8 +315,11 @@ export const App: React.FC = () => {
 
     initAuth();
 
-    const unsubscribe = subscribeToAuthChanges((user) => {
+    const unsubscribe = subscribeToAuthChanges((user, event) => {
       if (isMounted) {
+        if (event === "PASSWORD_RECOVERY") {
+          setIsRecoveryModalOpen(true);
+        }
         if (user) {
           setCurrentUser(user);
           setIsGuest(false);
@@ -259,6 +329,8 @@ export const App: React.FC = () => {
           }
         } else {
           setCurrentUser(null);
+          resetStoredAiConfig(false);
+          setAiConfig(DEFAULT_AI_CONFIG);
         }
       }
     });
@@ -269,33 +341,34 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const TAB_SESSION_STORAGE_KEY = "canteencue_tab_session_id";
-  const activeUserId = currentUser?.email || currentUser?.id || "guest";
-
   // Start fresh decision
   const handleNewChat = useCallback(() => {
     closeAllModals();
     setIsMobileSidebarOpen(false);
-    const newId = createUniqueId("session");
-    setSessionId(newId);
-    setSessionTitle("");
-    setMessages([]);
-    setPreferenceState(INITIAL_PREFERENCE_STATE);
-    setLastPrimary(undefined);
-    setRequestCount(0);
-    try {
-      sessionStorage.removeItem(TAB_SESSION_STORAGE_KEY);
-    } catch {}
-  }, [closeAllModals]);
+    resetActiveConversationState();
+  }, [closeAllModals, resetActiveConversationState]);
 
-  // 2. Restore active tab session if present (tab-isolated: page refresh retains session, new tab starts fresh)
+  // 2. Enforce strict account isolation on every principal change & restore tab session ONLY if owned by current user
   useEffect(() => {
+    const prevPrincipal = prevPrincipalRef.current;
+    prevPrincipalRef.current = currentAccountPrincipal;
+
+    const didAccountSwitch =
+      prevPrincipal !== null && prevPrincipal !== currentAccountPrincipal;
+
+    if (didAccountSwitch) {
+      resetActiveConversationState();
+      return;
+    }
+
     async function restoreActiveTabSession() {
       try {
         const storedTabSessionId = sessionStorage.getItem(TAB_SESSION_STORAGE_KEY);
         if (storedTabSessionId) {
-          const session = await getChatSession(storedTabSessionId);
-          if (session && session.messages.length > 0 && (session.userId || "guest") === activeUserId) {
+          const session = await getChatSession(storedTabSessionId, activeUserId, currentUser?.id);
+          if (session && session.messages.length > 0) {
+            sessionCreatedAtRef.current =
+              session.createdAt || session.messages[0]?.timestamp || Date.now();
             setSessionId(session.id);
             setSessionTitle(session.title || "Campus Food Decision");
             setMessages(session.messages);
@@ -309,14 +382,13 @@ export const App: React.FC = () => {
             return;
           }
         }
-        // If no tab session exists or it belonged to a different user, start a fresh session
-        handleNewChat();
+        resetActiveConversationState();
       } catch (e) {
         console.warn("Could not restore tab session:", e);
       }
     }
     restoreActiveTabSession();
-  }, [activeUserId, handleNewChat]);
+  }, [currentAccountPrincipal, activeUserId, currentUser?.id, resetActiveConversationState]);
 
   // Persist session to local DB & cloud
   const persistSession = async (
@@ -326,11 +398,17 @@ export const App: React.FC = () => {
     targetState: UserPreferenceState
   ) => {
     if (targetMessages.length === 0) return;
+    const refTs = sessionCreatedAtRef.current;
+    const validCreatedAt =
+      refTs !== null && Number.isFinite(refTs) && refTs > 1_000_000_000_000
+        ? refTs
+        : targetMessages[0]?.timestamp || Date.now();
+    sessionCreatedAtRef.current = validCreatedAt;
     const sessionObj: ChatSession = {
       id: targetSessionId,
       userId: activeUserId,
       title: targetTitle || "Campus Food Decision",
-      createdAt: parseInt(targetSessionId.replace("session_", "") || String(Date.now())),
+      createdAt: validCreatedAt,
       updatedAt: Date.now(),
       messages: targetMessages,
       preferenceState: targetState,
@@ -343,10 +421,19 @@ export const App: React.FC = () => {
     }
   };
 
-  // Select an existing past chat from drawer
+  // Select an existing past chat from drawer (strict owner check)
   const handleSelectSession = (session: ChatSession) => {
+    const owner = (session.userId || "guest").trim().toLowerCase();
+    const expected = activeUserId.trim().toLowerCase();
+    const expectedAlt = currentUser?.id?.trim().toLowerCase();
+    if (owner !== expected && (!expectedAlt || owner !== expectedAlt)) {
+      return;
+    }
+
     closeAllModals();
     setIsMobileSidebarOpen(false);
+    sessionCreatedAtRef.current =
+      session.createdAt || session.messages?.[0]?.timestamp || Date.now();
     setSessionId(session.id);
     setSessionTitle(session.title || "Campus Food Decision");
     setMessages(session.messages || []);
@@ -361,15 +448,16 @@ export const App: React.FC = () => {
   };
 
   const handleSignOut = async () => {
+    resetActiveConversationState();
+    resetStoredAiConfig(false);
+    setAiConfig(DEFAULT_AI_CONFIG);
     await signOutUser();
     setCurrentUser(null);
     setHasAvatarOverride(false);
     setIsGuest(false);
     setGuestMode(false);
-    try {
-      sessionStorage.removeItem(TAB_SESSION_STORAGE_KEY);
-    } catch {}
-    handleNewChat();
+    closeAllModals();
+    setIsMobileSidebarOpen(false);
   };
 
   const handleConfigSaved = () => {
@@ -377,7 +465,7 @@ export const App: React.FC = () => {
   };
 
   const handleUserSubmit = async (userText: string) => {
-    if (!userText.trim() || isLoading) return;
+    if (!userText.trim() || isLoading || isSubmittingRef.current) return;
 
     // Quick action trigger for AI settings
     if (userText.trim().toLowerCase() === "open ai settings") {
@@ -414,6 +502,7 @@ export const App: React.FC = () => {
       return;
     }
 
+    isSubmittingRef.current = true;
     setRequestCount((c) => c + 1);
 
     // Generate initial session title if first message
@@ -431,12 +520,15 @@ export const App: React.FC = () => {
       text: userText,
     };
 
+    const submittingOwnerId = activeUserId;
+    const submittingSessionId = sessionId;
+
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     if (!isGuest && currentUser?.id) {
-      syncChatMessageToSupabase(sessionId, userMsg, currentUser.email, activeTitle).catch(() => {});
+      syncChatMessageToSupabase(submittingSessionId, userMsg, currentUser.email, activeTitle).catch(() => {});
     }
-    persistSession(sessionId, activeTitle, nextHistory, preferenceState);
+    await persistSession(submittingSessionId, activeTitle, nextHistory, preferenceState);
 
     setIsLoading(true);
 
@@ -447,10 +539,16 @@ export const App: React.FC = () => {
         userText,
         messages,
         preferenceState,
-        lastPrimary
+        lastPrimary,
+        { sessionId: submittingSessionId, userId: submittingOwnerId, skipSessionPersist: true }
       );
 
       const [_, result] = await Promise.all([thinkingDelay, decisionPromise]);
+
+      // Discard stale response if user signed out or switched account mid-flight
+      if (activeOwnerRef.current !== submittingOwnerId) {
+        return;
+      }
 
       setPreferenceState(result.nextState);
       if (result.response.primaryItem) {
@@ -470,12 +568,13 @@ export const App: React.FC = () => {
       const finalHistory = [...nextHistory, assistantMsg];
       setMessages(finalHistory);
       if (!isGuest && currentUser?.id) {
-        syncChatMessageToSupabase(sessionId, assistantMsg, currentUser.email, activeTitle).catch(() => {});
+        syncChatMessageToSupabase(submittingSessionId, assistantMsg, currentUser.email, activeTitle).catch(() => {});
       }
-      persistSession(sessionId, activeTitle, finalHistory, result.nextState);
+      await persistSession(submittingSessionId, activeTitle, finalHistory, result.nextState);
     } catch (err) {
       console.error("Decision engine error:", err);
     } finally {
+      isSubmittingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -572,19 +671,23 @@ export const App: React.FC = () => {
   // If user is neither signed in nor a guest, show the LoginPage gateway
   if (!currentUser && !isGuest) {
     return (
-      <LoginPage
-        onAuthSuccess={async () => {
-          const { user } = await getInitialSession();
-          if (user) setCurrentUser(user);
-          setIsGuest(false);
-          closeAllModals();
-        }}
-        onContinueAsGuest={() => {
-          setGuestMode(true);
-          setIsGuest(true);
-          closeAllModals();
-        }}
-      />
+      <Suspense fallback={null}>
+        <LoginPage
+          onAuthSuccess={async () => {
+            const { user } = await getInitialSession();
+            resetActiveConversationState();
+            if (user) setCurrentUser(user);
+            setIsGuest(false);
+            closeAllModals();
+          }}
+          onContinueAsGuest={() => {
+            resetActiveConversationState();
+            setGuestMode(true);
+            setIsGuest(true);
+            closeAllModals();
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -663,78 +766,87 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Mascot Avatar Picker Modal */}
-      <AvatarModal
-        isOpen={isAvatarModalOpen}
-        onClose={closeAllModals}
-        currentAvatarId={currentAvatarId}
-        avatarImageUrl={activeAvatarImageUrl}
-        onSelectAvatar={handleSelectAvatar}
-      />
-
-      {/* Support & Contact Modal */}
-      {isSupportModalOpen && (
-        <SupportModal
-          isOpen={isSupportModalOpen}
+      <Suspense fallback={null}>
+        {/* Mascot Avatar Picker Modal */}
+        <AvatarModal
+          isOpen={isAvatarModalOpen}
           onClose={closeAllModals}
-          defaultName={
-            currentUser?.user_metadata?.full_name ||
-            currentUser?.user_metadata?.name ||
-            (currentUser?.email ? currentUser.email.split("@")[0] : "")
-          }
-          defaultEmail={currentUser?.email || ""}
+          currentAvatarId={currentAvatarId}
+          avatarImageUrl={activeAvatarImageUrl}
+          onSelectAvatar={handleSelectAvatar}
         />
-      )}
 
-      {/* In-App Login Modal (When user clicks Sign In from Header/Drawer) */}
-      {isLoginModalOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1100,
-            background: "#080c0a",
-            overflowY: "auto",
-          }}
-        >
-          <LoginPage
-            onAuthSuccess={async () => {
-              const { user } = await getInitialSession();
-              if (user) setCurrentUser(user);
-              setIsGuest(false);
-              closeAllModals();
-              handleNewChat();
-            }}
-            onContinueAsGuest={() => {
-              setGuestMode(true);
-              setIsGuest(true);
-              closeAllModals();
-            }}
+        {/* Support & Contact Modal */}
+        {isSupportModalOpen && (
+          <SupportModal
+            isOpen={isSupportModalOpen}
             onClose={closeAllModals}
+            defaultName={
+              currentUser?.user_metadata?.full_name ||
+              currentUser?.user_metadata?.name ||
+              (currentUser?.email ? currentUser.email.split("@")[0] : "")
+            }
+            defaultEmail={currentUser?.email || ""}
           />
-        </div>
-      )}
+        )}
 
-      {/* Modals */}
-      <MenuModal
-        isOpen={isMenuModalOpen}
-        onClose={closeAllModals}
-        onSelectItem={handleUserSubmit}
-      />
+        {/* In-App Login Modal (When user clicks Sign In from Header/Drawer) */}
+        {isLoginModalOpen && (
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 1100,
+              background: "#080c0a",
+              overflowY: "auto",
+            }}
+          >
+            <LoginPage
+              onAuthSuccess={async () => {
+                const { user } = await getInitialSession();
+                if (user) setCurrentUser(user);
+                setIsGuest(false);
+                closeAllModals();
+                handleNewChat();
+              }}
+              onContinueAsGuest={() => {
+                setGuestMode(true);
+                setIsGuest(true);
+                closeAllModals();
+              }}
+              onClose={closeAllModals}
+            />
+          </div>
+        )}
 
-      <QuickOptionsModal
-        isOpen={isQuickOptionsOpen}
-        onClose={closeAllModals}
-        onApply={handleUserSubmit}
-      />
-
-      {isApiConfigOpen && (
-        <ApiConfigModal
-          isOpen={isApiConfigOpen}
+        {/* Modals */}
+        <MenuModal
+          isOpen={isMenuModalOpen}
           onClose={closeAllModals}
-          onConfigSaved={handleConfigSaved}
+          onSelectItem={handleUserSubmit}
         />
-      )}
+
+        <QuickOptionsModal
+          isOpen={isQuickOptionsOpen}
+          onClose={closeAllModals}
+          onApply={handleUserSubmit}
+        />
+
+        {isApiConfigOpen && (
+          <ApiConfigModal
+            isOpen={isApiConfigOpen}
+            onClose={closeAllModals}
+            onConfigSaved={handleConfigSaved}
+          />
+        )}
+
+        {isRecoveryModalOpen && (
+          <ResetPasswordModal
+            isOpen={isRecoveryModalOpen}
+            onClose={() => setIsRecoveryModalOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

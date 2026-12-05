@@ -16,6 +16,7 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const [showGuided, setShowGuided] = useState<boolean>(false);
   const [selectedBudget, setSelectedBudget] = useState<string>("₹100");
+  const [customBudgetInput, setCustomBudgetInput] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("15 min");
   const [selectedMood, setSelectedMood] = useState<string>("Comfort food");
   const [selectedDietary, setSelectedDietary] = useState<string>("Vegetarian");
@@ -23,7 +24,14 @@ export const Hero: React.FC<HeroProps> = ({
 
   const handleGetRecommendation = () => {
     const parts: string[] = [];
-    if (selectedBudget && selectedBudget !== "No limit") parts.push(`budget ${selectedBudget}`);
+    if (selectedBudget === "Custom") {
+      const parsedBudget = parseInt(customBudgetInput.replace(/[^\d]/g, ""), 10);
+      if (Number.isFinite(parsedBudget) && parsedBudget >= 10 && parsedBudget <= 5000) {
+        parts.push(`budget ₹${parsedBudget}`);
+      }
+    } else if (selectedBudget && selectedBudget !== "No limit") {
+      parts.push(`budget ${selectedBudget}`);
+    }
     if (selectedTime && selectedTime !== "No limit") parts.push(`have ${selectedTime}`);
     if (selectedDietary && selectedDietary !== "No restrictions") parts.push(selectedDietary.toLowerCase());
     if (selectedCraving) parts.push(`craving something ${selectedCraving.toLowerCase()}`);
@@ -95,7 +103,7 @@ export const Hero: React.FC<HeroProps> = ({
               <div style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--muted)", marginBottom: "6px" }}>
                 BUDGET
               </div>
-              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
                 {["₹50", "₹100", "₹150", "Custom"].map((b) => (
                   <button
                     key={b}
@@ -106,6 +114,28 @@ export const Hero: React.FC<HeroProps> = ({
                     {b}
                   </button>
                 ))}
+                {selectedBudget === "Custom" && (
+                  <input
+                    type="number"
+                    min={10}
+                    max={5000}
+                    inputMode="numeric"
+                    placeholder="Enter ₹ amount (e.g. 85)"
+                    aria-label="Custom budget in rupees"
+                    value={customBudgetInput}
+                    onChange={(e) => setCustomBudgetInput(e.target.value)}
+                    style={{
+                      width: "180px",
+                      padding: "6px 12px",
+                      borderRadius: "999px",
+                      background: "rgba(0, 0, 0, 0.45)",
+                      border: "1px solid rgba(45, 212, 191, 0.45)",
+                      color: "#ffffff",
+                      fontSize: "13px",
+                      outline: "none",
+                    }}
+                  />
+                )}
               </div>
             </div>
 
@@ -153,7 +183,7 @@ export const Hero: React.FC<HeroProps> = ({
                 DIETARY PREFERENCE
               </div>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {["Vegetarian", "Vegan", "No restrictions", "Chicken"].map((d) => (
+                {["Vegetarian", "Contains Egg", "Chicken", "No restrictions"].map((d) => (
                   <button
                     key={d}
                     type="button"

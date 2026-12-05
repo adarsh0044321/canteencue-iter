@@ -13,6 +13,8 @@
 import {
   buildCorsHeaders,
   validateRequestOriginAndHeaders,
+  extractClientIp,
+  verifyTurnstileToken,
   checkRateLimits,
   readValidatedJsonBody,
   sanitizeServerError,
@@ -74,7 +76,7 @@ export async function onRequestPost(context) {
     );
   }
 
-  const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+  const clientIp = extractClientIp(request);
   const rateCheck = checkRateLimits(clientIp, {
     bucket: "support",
     perMinute: 4,
@@ -103,6 +105,15 @@ export async function onRequestPost(context) {
   }
 
   const body = bodyResult.body;
+
+  // Optional zero-cost Cloudflare Turnstile check if TURNSTILE_SECRET_KEY is configured
+  const turnstileCheck = await verifyTurnstileToken(request, body, env);
+  if (!turnstileCheck.ok) {
+    return new Response(
+      JSON.stringify({ error: { message: turnstileCheck.message } }),
+      { status: turnstileCheck.status || 403, headers: corsHeaders }
+    );
+  }
 
   // Silent honeypot trap for automated spam bots
   if (typeof body.website_hp === "string" && body.website_hp.trim().length > 0) {
@@ -189,14 +200,15 @@ export async function onRequestPost(context) {
   // 2. Persist support ticket into Supabase table if URL & key are configured
   if (supabaseUrl && supabaseKey && supabaseUrl.startsWith("https://")) {
     try {
+      const dbHeaders = {
+        "Content-Type": "application/json",
+        "apikey": supabaseKey,
+        "Prefer": "return=minimal",
+        ...(!supabaseKey.startsWith("sb_secret_") ? { Authorization: `Bearer ${supabaseKey}` } : {}),
+      };
       const dbRes = await fetch(`${supabaseUrl}/rest/v1/support_tickets`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
-          "Prefer": "return=minimal",
-        },
+        headers: dbHeaders,
         body: JSON.stringify({
           name,
           email,

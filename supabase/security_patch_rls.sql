@@ -175,6 +175,75 @@ CREATE POLICY "Allow public read reviews" ON public.product_reviews
     FOR SELECT USING (true);
 
 CREATE POLICY "Allow verified write reviews" ON public.product_reviews
-    FOR INSERT WITH CHECK (
-        rating >= 1.0 AND rating <= 5.0 AND length(user_name) > 0
+    FOR INSERT TO authenticated
+    WITH CHECK (
+        rating >= 1.0
+        AND rating <= 5.0
+        AND char_length(trim(user_name)) BETWEEN 1 AND 80
+        AND char_length(coalesce(comment, '')) <= 1000
     );
+
+-- 9. STORAGE ABUSE GUARDS ON CHAT TABLES (Idempotent CHECK constraints)
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_chat_sessions_size') THEN
+        ALTER TABLE public.chat_sessions
+            ADD CONSTRAINT chk_chat_sessions_size
+            CHECK (
+                char_length(coalesce(user_name, '')) <= 120
+                AND char_length(coalesce(session_name, '')) <= 160
+                AND pg_column_size(preferences) <= 8192
+            );
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_chat_messages_size') THEN
+        ALTER TABLE public.chat_messages
+            ADD CONSTRAINT chk_chat_messages_size
+            CHECK (
+                char_length(coalesce(text, '')) <= 8000
+                AND pg_column_size(decision) <= 32768
+            );
+    END IF;
+END $$;
+
+-- 10. SERVER-SIDE SIGNUP GUARD (@gmail.com + Full Name required even if client UI is bypassed)
+CREATE OR REPLACE FUNCTION public.enforce_canteencue_auth_rules()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    provider_name TEXT;
+    full_name_val TEXT;
+BEGIN
+    provider_name := lower(coalesce(NEW.raw_app_meta_data->>'provider', 'email'));
+
+    -- Allow verified Google OAuth identities seamlessly
+    IF provider_name = 'google' THEN
+        RETURN NEW;
+    END IF;
+
+    IF NEW.email IS NULL OR lower(trim(NEW.email)) !~ '^[a-z0-9._+-]+@gmail\.com$' THEN
+        RAISE EXCEPTION 'Only valid @gmail.com email addresses are permitted for registration.'
+            USING ERRCODE = '23514';
+    END IF;
+
+    full_name_val := trim(coalesce(
+        NEW.raw_user_meta_data->>'full_name',
+        NEW.raw_user_meta_data->>'name',
+        ''
+    ));
+    IF char_length(full_name_val) < 2 OR char_length(full_name_val) > 60 THEN
+        RAISE EXCEPTION 'A valid full name (2-60 characters) is required for registration.'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_canteencue_auth_rules ON auth.users;
+CREATE TRIGGER trg_enforce_canteencue_auth_rules
+    BEFORE INSERT ON auth.users
+    FOR EACH ROW
+    EXECUTE FUNCTION public.enforce_canteencue_auth_rules();

@@ -294,11 +294,19 @@ export interface DecisionExecutionResult {
   source: "deterministic_engine" | "live_llm";
 }
 
+export interface RouterSessionContext {
+  sessionId?: string;
+  userId?: string;
+  /** When called from App.tsx (which persists with canonical IDs), skip redundant parallel saveChatSession writes */
+  skipSessionPersist?: boolean;
+}
+
 export async function routeUserDecision(
   query: string,
   history: ChatMessage[],
   currentState: UserPreferenceState,
-  lastPrimaryItem?: RecommendationCandidate
+  lastPrimaryItem?: RecommendationCandidate,
+  sessionContext?: RouterSessionContext
 ): Promise<DecisionExecutionResult> {
   const cleanQuery = (query || "").trim().slice(0, 1000);
   const isReset = /^(reset|clear|start over|new decision)$/i.test(cleanQuery);
@@ -306,7 +314,7 @@ export async function routeUserDecision(
   // 1. Reset command -> handled instantly by offline engine
   if (isReset) {
     const offlineReset = processUserDecision(cleanQuery, currentState, lastPrimaryItem);
-    await persistDecisionHistory(cleanQuery, history, offlineReset);
+    await persistDecisionHistory(cleanQuery, history, offlineReset, sessionContext);
     return { ...offlineReset, source: "deterministic_engine" };
   }
 
@@ -320,7 +328,7 @@ export async function routeUserDecision(
         "I am CanteenCue, your campus canteen food decision assistant. I can only help you with food recommendations, menus, cravings, dietary preferences, and budgets across all 9 campus outlets.",
       whyFitsList: [
         "Specialized Campus Focus: Dedicated strictly to campus food decisions and outlet recommendations",
-        "Campus Outlets: URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE, SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)",
+        "Campus Outlets: URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE (Ground Floor), SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)",
       ],
       alternatives: [],
       suggestedFollowUps: [
@@ -332,7 +340,7 @@ export async function routeUserDecision(
       activePreferences: currentState,
     };
     const nonFoodResult = { response: nonFoodResponse, nextState: currentState };
-    await persistDecisionHistory(cleanQuery, history, nonFoodResult);
+    await persistDecisionHistory(cleanQuery, history, nonFoodResult, sessionContext);
     return { ...nonFoodResult, source: "deterministic_engine" };
   }
 
@@ -383,7 +391,7 @@ export async function routeUserDecision(
     source = "deterministic_engine";
   }
 
-  await persistDecisionHistory(cleanQuery, history, result);
+  await persistDecisionHistory(cleanQuery, history, result, sessionContext);
 
   return { ...result, source };
 }
@@ -391,10 +399,14 @@ export async function routeUserDecision(
 async function persistDecisionHistory(
   query: string,
   history: ChatMessage[],
-  result: { response: DecisionResponse; nextState: UserPreferenceState }
+  result: { response: DecisionResponse; nextState: UserPreferenceState },
+  sessionContext?: RouterSessionContext
 ): Promise<void> {
   try {
-    const sessionId = getCurrentSessionId() || `session_${Date.now()}`;
+    const ownerId = sessionContext?.userId || "guest";
+    // When called from App with explicit sessionContext, never read/overwrite shared cross-tab localStorage session IDs
+    const sessionId =
+      sessionContext?.sessionId || getCurrentSessionId() || `session_${Date.now()}`;
     const userMsg: ChatMessage = {
       id: `usr_${Date.now()}`,
       sender: "user",
@@ -416,22 +428,28 @@ async function persistDecisionHistory(
       return true;
     });
 
-    await saveChatSession({
-      id: sessionId,
-      title: baseHistory[0]?.text?.slice(0, 30) || query.slice(0, 30),
-      createdAt: baseHistory[0]?.timestamp || Date.now(),
-      updatedAt: Date.now(),
-      messages: [...baseHistory, userMsg, asstMsg],
-      preferenceState: result.nextState,
-    });
+    if (!sessionContext?.skipSessionPersist) {
+      await saveChatSession({
+        id: sessionId,
+        userId: ownerId,
+        title: baseHistory[0]?.text?.slice(0, 30) || query.slice(0, 30),
+        createdAt: baseHistory[0]?.timestamp || Date.now(),
+        updatedAt: Date.now(),
+        messages: [...baseHistory, userMsg, asstMsg],
+        preferenceState: result.nextState,
+      });
+    }
 
     if (result.nextState.craving && result.nextState.craving.length > 0) {
-      await updateUserProfile({
-        likes: result.nextState.craving,
-        dietaryPreference: result.nextState.dietary,
-        averageBudget: result.nextState.budget || undefined,
-        favoriteItems: result.response.primaryItem ? [result.response.primaryItem.item.name] : [],
-      });
+      await updateUserProfile(
+        {
+          likes: result.nextState.craving,
+          dietaryPreference: result.nextState.dietary,
+          averageBudget: result.nextState.budget || undefined,
+          favoriteItems: result.response.primaryItem ? [result.response.primaryItem.item.name] : [],
+        },
+        ownerId
+      );
     }
   } catch (err) {
     console.warn("Failed to persist to chat database:", err);

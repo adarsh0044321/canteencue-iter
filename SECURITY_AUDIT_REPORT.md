@@ -3,9 +3,9 @@
 **Project:** CanteenCue ITER  
 **Repository:** `https://github.com/adarsh0044321/canteencue-iter`  
 **Production URL:** `https://canteencue-iter.pages.dev/`  
-**Latest Audit & Remediation Date:** December 5, 2026  
+**Latest Audit & Remediation Date:** December 6, 2026  
 **Auditor Roles:** Senior Application Security Engineer, DevSecOps Engineer, Backend Security Architect & Full-Stack Security Engineer  
-**Audit Status:** COMPLETE — Remediated, Migrated & Verified (0 Vulnerabilities, 92/92 Tests Passing)  
+**Audit Status:** COMPLETE — Hardened for Penetration Testing & Verified (0 Dependency Vulnerabilities, 114/114 Tests Passing, 0 Lint Warnings)  
 
 ---
 
@@ -21,12 +21,12 @@ Following the initial security audit, CanteenCue ITER's AI proxy architecture wa
    - **Complete OpenAI & Trial Removal:** Removed OpenAI UI, SDK calls, CSP origins (`api.openai.com`), and all 3-day trial logic. Legacy stored configurations automatically migrate cleanly to System AI (`glm-5.3-flash`).
 2. **Next-Level Anti-Denial-of-Wallet (DoW) & Shared Edge Hardening (`functions/_shared/security.js`):**
    - **Chunk-Safe Size Enforcement:** Measures actual UTF-8 byte length after reading payload (`<= 51,200` bytes / 50 KB), preventing `Transfer-Encoding: chunked` bypasses.
-   - **Dual-Window IP Rate Limiting & Circuit Breaker:** Enforces both per-minute burst caps (`20 req/min` on `/adaption`, `35 req/min` on `/gemini`) and hourly IP caps (`120 req/hr` on `/adaption`) with HTTP `429` + `Retry-After` headers, bounded `ipRateMap` memory (`MAX_RATE_ENTRIES = 5000`), and a global isolate circuit breaker (`600 req/min`).
-   - **Model Allowlisting & Token Clamping (Anti-DoW):** `/adaption` rejects unapproved models outside the curated allowlist (`glm-5.3-flash`, `deepseek-v4-flash`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `qwen3.8-27b`, `qwen3.5-397b`), bounds conversation history to 10 turns (`<= 1,500` chars/turn), clamps instructions (`<= 8,000` chars), and strictly caps `max_output_tokens <= 1200`.
-   - **Origin, Referer & User-Agent Validation:** Rejects unauthorized cross-origin calls (`403 Forbidden`), enforces HTTP method restriction (`405 Method Not Allowed` for GET/PUT/DELETE/PATCH), and enforces `Content-Type: application/json` (`415`).
-3. **Locked-Down Browser Content Security Policy (`public/_headers`):**
-   - Tightened CSP `connect-src` to `'self' https://*.supabase.co wss://*.supabase.co`, removing both `https://api.openai.com` and `https://generativelanguage.googleapis.com` from client-side connectivity.
-   - Enforced `Cache-Control: no-store, no-cache, must-revalidate` across `/adaption*` and `/gemini*`.
+   - **Dual-Window IP/User Rate Limiting & Circuit Breaker:** Enforces both per-minute burst caps (`20 req/min` / `120 req/hr` for verified signed-in users via Supabase JWT, `10 req/min` / `40 req/hr` for unauthenticated callers on `/adaption`; `30 req/min` on `/gemini`; `4 req/min` / `20 req/hr` on `/support`) with HTTP `429` + `Retry-After` headers, deterministic missing-IP fallback buckets (no shared `"unknown"` collision), bounded `ipRateMap` memory (`MAX_RATE_ENTRIES = 5000`), and a global isolate circuit breaker (`600 req/min`).
+   - **Model Allowlisting, Server Prompt Guard & Token Clamping (Anti-DoW):** `/adaption` rejects unapproved models and non-CanteenCue coding/exploit/jailbreak prompts (`400`), guards `instructions` against arbitrary LLM proxy abuse (`30,000` char cap), bounds conversation history to 10 turns (`<= 1,500` chars/turn), clamps `max_output_tokens <= 1400`, sends `reasoning: { effort: "low" }` on reasoning models, and fails over automatically if upstream returns `status: "incomplete"` or truncated JSON.
+   - **Strict Origin, Referer, User-Agent & Optional Free Turnstile Validation:** Rejects arbitrary third-party `*.pages.dev` subdomains (strictly pinned to `canteencue-iter.pages.dev`, `*.canteencue-iter.pages.dev`, and localhost), blocks unauthorized cross-origin calls (`403`), enforces `405` / `415`, and verifies Cloudflare Turnstile (`TURNSTILE_SECRET_KEY`) at $0 cost when enabled.
+3. **Locked-Down Browser Content Security Policy & Bundle Splitting (`public/_headers`, `vite.config.ts`):**
+   - Pinned CSP `connect-src` to `'self'`, project Supabase URL `https://onemcemddewbcazkyogm.supabase.co` (`wss://...`), and `https://challenges.cloudflare.com` (removing wildcard `*.supabase.co`, `api.openai.com`, and direct `generativelanguage.googleapis.com`).
+   - Enforced `Cache-Control: no-store, no-cache, must-revalidate` across `/adaption*`, `/gemini*`, and `/support*`, and lazy-loaded heavy modals so the main bundle compiles cleanly with zero chunk warnings.
 4. **Dependency Security & Input Bounds:**
    - Verified `npm audit` reports **0 vulnerabilities** (`vite@8.3.5`, `vitest@5.0.5`).
    - Verified 0 occurrences of `dangerouslySetInnerHTML` across all application source files.
@@ -83,9 +83,9 @@ Following the initial security audit, CanteenCue ITER's AI proxy architecture wa
 | 5 | CSRF & session management | **PASS** | Stateless JWT Authorization headers + origin/referer validation on `/adaption` & `/gemini` + `SameSite=Lax` cookies. |
 | 6 | Sanitize forms | **PASS** | HTML `maxLength` attributes and JS validation enforce strict length bounds on emails, passwords, names, prompts, and keys. |
 | 7 | Protect against XSS | **PASS** | Automated AST/file scan confirms zero `dangerouslySetInnerHTML`, `innerHTML`, or `eval`; CSP enforces `script-src 'self'`. |
-| 8 | Add rate limiting | **PASS** | Dual-window IP rate limiter (20/min, 120/hr) + isolate circuit breaker (600/min) + `Retry-After` headers + bounded memory map. |
-| 9 | Secure API endpoints | **PASS** | Method guards (`405`), `application/json` enforcement (`415`), chunk-proof 50KB cap (`413`), allowlisted models, and token limits. |
-| 10 | Check CORS settings | **PASS** | Wildcard CORS eliminated; restricted to `canteencue-iter.pages.dev`, `*.pages.dev`, and localhost. Untrusted origins receive `403`. |
+| 8 | Add rate limiting | **PASS** | Dual-window IP/JWT rate limiter (`20/min` auth, `10/min` anon on `/adaption`; `4/min` `/support`) + isolate circuit breaker + Cloudflare Turnstile support. |
+| 9 | Secure API endpoints | **PASS** | Method guards (`405`), `application/json` enforcement (`415`), chunk-proof 50KB cap (`413`), allowlisted models, food-topic guard, and incomplete-output failover. |
+| 10 | Check CORS settings | **PASS** | Wildcard `*.pages.dev` removed; restricted strictly to `canteencue-iter.pages.dev`, `*.canteencue-iter.pages.dev`, and localhost. Untrusted origins receive `403`. |
 | 11 | Add security headers | **PASS** | `public/_headers` enforces HSTS preload, `X-Frame-Options: DENY`, `nosniff`, strict CSP `connect-src`, and `no-store` on `/adaption*` & `/gemini*`. |
 | 12 | Turn off debug mode | **PASS** | Production Vite build omits `.map` source maps; server errors pass through `sanitizeServerError`. |
 | 13 | Update dependencies | **PASS** | `npm audit` reports **0 vulnerabilities** (`vite@8.3.5`, `vitest@5.0.5`). |
@@ -114,20 +114,24 @@ Following the initial security audit, CanteenCue ITER's AI proxy architecture wa
 
 ## 5. Verification & Test Results
 
-- **Unit, Functional & Security Tests (`npm test`):** **92 / 92 passed (100%)** across 5 test suites.
-- **Linter (`npm run lint`):** **0 warnings, 0 errors** across 50 files via `oxlint`.
-- **Production Build (`npm run build`):** `tsc -b && vite build` compiled cleanly in `<1s`.
-- **Dependency Audit (`npm audit`):** **0 vulnerabilities**.
+- **Unit, Functional & Security Tests (`npm test`):** **114 / 114 passed (100%)** across 5 test suites.
+- **Linter (`npm run lint`):** **0 warnings, 0 errors** across 53 files via `oxlint`.
+- **Production Build (`npm run build`):** `tsc -b && vite build` compiled cleanly with split vendor/route chunks and zero chunk-size warnings.
+- **Dependency Audit (`npm audit`):** **0 vulnerabilities** (`total: 0`).
 - **Compiled JS Bundle Scan (`dist/assets/*.js`):** Confirmed `0` occurrences of server env vars, API key strings, OpenAI URLs, or direct Gemini endpoints.
 
 ---
 
-## 6. External Dashboard Actions Required
+## 6. Free ($0) Manual Dashboard Actions Required
 
-1. **Cloudflare Pages Dashboard (`Settings > Environment variables`):**
-   - Delete or remove any old `GEMINI_API_KEY` / `GEMINI_API_KEYS` server variables so System AI relies solely on Adaption AI.
-   - Add **`ADAPTION_API_KEYS`** (Encrypted / Secret, enabled for both Production & Preview) containing your comma-separated `pt_live_...` keys.
-2. **Adaption Dashboard:**
-   - Monitor usage credits periodically in Adaption `Settings > API keys` and rotate any key suspected of prior sharing.
-3. **Supabase SQL Editor:**
-   - Confirm `supabase/security_patch_rls.sql` has been executed on your Supabase database instance.
+1. **Cloudflare Turnstile + Pages Dashboard (`Settings > Environment variables`):**
+   - Create a **$0 Free Cloudflare Turnstile** widget (`canteencue-iter.pages.dev`, plus `localhost` if testing locally), then add `VITE_TURNSTILE_SITE_KEY` (Plaintext) and `TURNSTILE_SECRET_KEY` (Secret) in Cloudflare Pages (`Production` & `Preview`).
+   - Confirm **`ADAPTION_API_KEYS`** (Secret, Production & Preview), **`TELEGRAM_BOT_TOKEN`**, and **`TELEGRAM_CHAT_ID`** are set.
+   - Add **`SUPABASE_URL`** (`https://onemcemddewbcazkyogm.supabase.co`) and **`SUPABASE_SERVICE_ROLE_KEY`** (Secret) so `/support` saves tickets after anonymous `support_tickets` RLS is locked down.
+   - **Deploy the updated frontend BEFORE turning ON CAPTCHA enforcement in Supabase**, so email login/signup/reset/resend always supply the Turnstile token.
+2. **Supabase SQL Editor:**
+   - Re-run `supabase/security_patch_rls.sql` and `supabase/support_tickets.sql` (adds storage size caps, server-side `@gmail.com` + full-name signup trigger, locks `product_reviews` to authenticated users, and blocks direct `anon` inserts into `support_tickets`).
+3. **Supabase Authentication & Legacy Edge Function Cleanup:**
+   - In **Authentication > Attack Protection**: once the Turnstile-enabled site is deployed, enable Turnstile CAPTCHA protection (free!) and paste your Cloudflare Turnstile **Secret Key**, keeping email confirmation and rate limits ON.
+   - In **Authentication > URL Configuration**: confirm **Site URL** is `https://canteencue-iter.pages.dev` and Redirect URLs match production & localhost.
+   - In **Edge Functions**: delete legacy `canteen-cue-ai` if previously deployed.

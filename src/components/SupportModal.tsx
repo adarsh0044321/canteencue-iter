@@ -13,6 +13,8 @@ import {
   Briefcase,
 } from "lucide-react";
 
+import { TurnstileWidget } from "./TurnstileWidget";
+
 interface SupportModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -47,6 +49,9 @@ export const SupportModal: React.FC<SupportModalProps> = ({
   const [honeypot, setHoneypot] = useState<string>("");
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const [turnstileResetCounter, setTurnstileResetCounter] = useState<number>(0);
+  const turnstileSiteKey = ((import.meta as any).env?.VITE_TURNSTILE_SITE_KEY || "").trim();
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -97,6 +102,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
           category,
           message: cleanMsg,
           website_hp: honeypot,
+          ...(turnstileToken ? { turnstileToken } : {}),
         }),
       });
 
@@ -122,6 +128,8 @@ export const SupportModal: React.FC<SupportModalProps> = ({
       });
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken("");
+      setTurnstileResetCounter((c) => c + 1);
     }
   };
 
@@ -305,6 +313,16 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               disabled={isSubmitting}
             />
           </div>
+
+          {turnstileSiteKey && (
+            <TurnstileWidget
+              siteKey={turnstileSiteKey}
+              onVerify={setTurnstileToken}
+              onExpire={() => setTurnstileToken("")}
+              resetCounter={turnstileResetCounter}
+              theme="dark"
+            />
+          )}
 
           {feedback && (
             <div

@@ -15,6 +15,7 @@ import {
 } from "../services/authService";
 import { LoginIllustration } from "./LoginIllustration";
 import { AvatarGraphic } from "./AvatarGraphic";
+import { TurnstileWidget } from "./TurnstileWidget";
 import { Eye, EyeOff, CheckCircle2, AlertCircle, X, ArrowRight } from "lucide-react";
 
 interface LoginPageProps {
@@ -50,6 +51,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+
+  // Cloudflare Turnstile CAPTCHA state (wired cleanly into Supabase Attack Protection when configured)
+  const turnstileSiteKey = ((import.meta as any).env?.VITE_TURNSTILE_SITE_KEY || "").trim();
+  const [captchaToken, setCaptchaToken] = useState<string>("");
+  const [captchaResetCounter, setCaptchaResetCounter] = useState<number>(0);
+
+  const resetCaptcha = () => {
+    if (!turnstileSiteKey) return;
+    setCaptchaToken("");
+    setCaptchaResetCounter((c) => c + 1);
+  };
 
   // Status feedback
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -105,10 +117,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    if (turnstileSiteKey && !captchaToken) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete the verification check below before signing in.",
+      });
+      return;
+    }
+
     setIsLoading(true);
     setStatusMessage(null);
 
-    const result = await signInWithPassword(trimmedEmail, password);
+    const activeToken = captchaToken || undefined;
+    const result = await signInWithPassword(trimmedEmail, password, activeToken);
+    resetCaptcha();
     setIsLoading(false);
 
     if (result.success) {
@@ -130,8 +152,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         action: {
           label: "Resend Verification Link",
           onClick: async () => {
+            if (turnstileSiteKey && !captchaToken) {
+              setStatusMessage({
+                type: "info",
+                text: "Please complete the refreshed verification check below, then click Resend Verification Link.",
+              });
+              return;
+            }
             setIsLoading(true);
-            const resendRes = await resendVerificationEmail(trimmedEmail);
+            const resendRes = await resendVerificationEmail(trimmedEmail, captchaToken || undefined);
+            resetCaptcha();
             setIsLoading(false);
             setStatusMessage({
               type: resendRes.success ? "info" : "error",
@@ -203,10 +233,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    if (turnstileSiteKey && !captchaToken) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete the verification check below before creating your account.",
+      });
+      return;
+    }
+
     setIsLoading(true);
     setStatusMessage(null);
 
-    const result = await registerWithEmailAndPassword(trimmedEmail, password, trimmedName);
+    const result = await registerWithEmailAndPassword(
+      trimmedEmail,
+      password,
+      trimmedName,
+      captchaToken || undefined
+    );
+    resetCaptcha();
     setIsLoading(false);
 
     if (result.alreadyExists) {
@@ -263,10 +307,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    const emailValidation = validateRealEmail(savedAccount.email);
+    if (!emailValidation.isValid) {
+      setStatusMessage({
+        type: "error",
+        text: emailValidation.reason || "Only valid @gmail.com email addresses are accepted.",
+      });
+      return;
+    }
+
+    if (turnstileSiteKey && !captchaToken) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete the verification check below before signing in.",
+      });
+      return;
+    }
+
     setIsLoading(true);
     setStatusMessage(null);
 
-    const result = await signInWithPassword(savedAccount.email, password);
+    const result = await signInWithPassword(savedAccount.email, password, captchaToken || undefined);
+    resetCaptcha();
     setIsLoading(false);
 
     if (result.success) {
@@ -275,6 +337,34 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setTimeout(() => {
         onAuthSuccess(savedAccount.email);
       }, 400);
+    } else if (result.requiresEmailVerification) {
+      setStatusMessage({
+        type: "error",
+        text: result.message,
+        action: {
+          label: "Resend Verification Link",
+          onClick: async () => {
+            if (turnstileSiteKey && !captchaToken) {
+              setStatusMessage({
+                type: "info",
+                text: "Please complete the refreshed verification check below, then click Resend Verification Link.",
+              });
+              return;
+            }
+            setIsLoading(true);
+            const resendRes = await resendVerificationEmail(
+              savedAccount.email,
+              captchaToken || undefined
+            );
+            resetCaptcha();
+            setIsLoading(false);
+            setStatusMessage({
+              type: resendRes.success ? "info" : "error",
+              text: resendRes.message,
+            });
+          },
+        },
+      });
     } else {
       setStatusMessage({ type: "error", text: result.message });
     }
@@ -315,9 +405,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    if (turnstileSiteKey && !captchaToken) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete the verification check below before requesting a password reset.",
+      });
+      return;
+    }
+
     setIsLoading(true);
     setStatusMessage(null);
-    const res = await sendPasswordResetOtp(trimmedEmail);
+    const res = await sendPasswordResetOtp(trimmedEmail, captchaToken || undefined);
+    resetCaptcha();
     setIsLoading(false);
     setStatusMessage({ type: res.success ? "success" : "error", text: res.message });
   };
@@ -329,6 +428,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setConfirmPassword("");
     setAuthMode("signin");
     setStatusMessage(null);
+    resetCaptcha();
   };
 
   // Instagram-style "Need an account? Sign up"
@@ -338,6 +438,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setConfirmPassword("");
     setAuthMode("signup");
     setStatusMessage(null);
+    resetCaptcha();
   };
 
   // Remove saved account from this device (for public/library computers)
@@ -596,6 +697,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     </button>
                   </div>
 
+                  {turnstileSiteKey && (
+                    <TurnstileWidget
+                      siteKey={turnstileSiteKey}
+                      onVerify={setCaptchaToken}
+                      onExpire={() => setCaptchaToken("")}
+                      resetCounter={captchaResetCounter}
+                      theme="light"
+                    />
+                  )}
+
                   {/* Primary Submit Button */}
                   <button
                     type="submit"
@@ -777,6 +888,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     </label>
                   </div>
 
+                  {turnstileSiteKey && (
+                    <TurnstileWidget
+                      siteKey={turnstileSiteKey}
+                      onVerify={setCaptchaToken}
+                      onExpire={() => setCaptchaToken("")}
+                      resetCounter={captchaResetCounter}
+                      theme="light"
+                    />
+                  )}
+
                   {/* Primary Submit Button */}
                   <button
                     type="submit"
@@ -886,6 +1007,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
+
+                    {turnstileSiteKey && (
+                      <TurnstileWidget
+                        siteKey={turnstileSiteKey}
+                        onVerify={setCaptchaToken}
+                        onExpire={() => setCaptchaToken("")}
+                        resetCounter={captchaResetCounter}
+                        theme="light"
+                      />
+                    )}
 
                     <button
                       type="submit"

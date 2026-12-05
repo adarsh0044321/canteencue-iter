@@ -7,7 +7,7 @@ interface AiThinkingPhaseProps {
 
 const THINKING_STEPS = [
   "AI is choosing something for you...",
-  "Analyzing all 10 ITER canteen outlets & menus...",
+  "Analyzing all 9 ITER canteen outlets & menus...",
   "Balancing your cravings, budget & preparation time...",
   "Synthesizing smart combinations & pairings...",
   "Finalizing recommendations for you...",

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Polyfill localStorage and window for node test runner
 const storageMap = new Map<string, string>();
@@ -29,6 +29,8 @@ import {
   isEmailKnownRegistered,
   getGoogleProfilePhotoUrl,
   loadUserAvatarPreferenceFromMetadata,
+  resendVerificationEmail,
+  sendPasswordResetOtp,
   signOutUser,
 } from "../services/authService";
 import {
@@ -43,10 +45,10 @@ import {
   clearAllChatSessions,
   ChatSession,
   isSessionWithin7Days,
+  deduplicateChatSessions,
 } from "../services/chatDatabase";
-import {
-  syncChatMessageToSupabase,
-} from "../services/supabaseClient";
+import * as supabaseClientMod from "../services/supabaseClient";
+import { syncChatMessageToSupabase } from "../services/supabaseClient";
 import { INITIAL_PREFERENCE_STATE } from "../engine/conversationState";
 
 describe("Auth and Chat Session Storage", () => {
@@ -436,5 +438,133 @@ describe("Auth and Chat Session Storage", () => {
     expect(knownResult.success).toBe(false);
     expect(knownResult.isAccountNotFound).toBe(false);
     expect(knownResult.message).toContain("Incorrect password");
+  });
+
+  it("blocks cross-account getChatSession reads and overwrites inside the same browser", async () => {
+    await saveChatSession({
+      id: "session_adarsh_private",
+      userId: "adarsh@gmail.com",
+      title: "Adarsh Private Chat",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      messages: [{ id: "m1", sender: "user", text: "Can I get Chocobar Mini?", timestamp: Date.now() }],
+      preferenceState: INITIAL_PREFERENCE_STATE,
+    });
+
+    // Different user requesting Adarsh's tab session ID must get null
+    const leaked = await getChatSession("session_adarsh_private", "ayush@gmail.com", "uid-ayush");
+    expect(leaked).toBeNull();
+
+    // Owner requesting own session ID succeeds
+    const owned = await getChatSession("session_adarsh_private", "adarsh@gmail.com");
+    expect(owned).not.toBeNull();
+    expect(owned?.title).toBe("Adarsh Private Chat");
+
+    // Different user attempting to overwrite Adarsh's session ID must be ignored
+    await saveChatSession({
+      id: "session_adarsh_private",
+      userId: "ayush@gmail.com",
+      title: "Hijacked Chat",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      messages: [{ id: "m2", sender: "user", text: "Hijacked", timestamp: Date.now() }],
+      preferenceState: INITIAL_PREFERENCE_STATE,
+    });
+    const untouched = await getChatSession("session_adarsh_private", "adarsh@gmail.com");
+    expect(untouched?.title).toBe("Adarsh Private Chat");
+    expect(untouched?.messages).toHaveLength(1);
+  });
+
+  it("deduplicates legacy ghost duplicate chat sessions while keeping genuinely separate sessions intact", () => {
+    const t0 = Date.now() - 5000;
+    const expandedSession: ChatSession = {
+      id: "session_uuid_main",
+      userId: "adarsh@gmail.com",
+      title: "Veg Thali (SAI KHANA KHAZANA)",
+      createdAt: t0,
+      updatedAt: t0 + 120_000,
+      messages: [
+        { id: "u1", sender: "user", text: "is everything working fine", timestamp: t0 },
+        { id: "a1", sender: "assistant", text: "Yes, everything is working fine.", timestamp: t0 + 400 },
+        { id: "u2", sender: "user", text: "Hyaku rupi ika", timestamp: t0 + 119_000 },
+      ],
+      preferenceState: INITIAL_PREFERENCE_STATE,
+    };
+    const legacyGhostClone: ChatSession = {
+      id: "session_1796500000",
+      userId: "adarsh@gmail.com",
+      title: "is everything working fine",
+      createdAt: t0 + 250,
+      updatedAt: t0 + 600,
+      messages: [
+        { id: "usr_1", sender: "user", text: "is everything working fine", timestamp: t0 + 250 },
+        { id: "asst_1", sender: "assistant", text: "Yes, everything is working fine.", timestamp: t0 + 550 },
+      ],
+      preferenceState: INITIAL_PREFERENCE_STATE,
+    };
+    const separateLaterSession: ChatSession = {
+      id: "session_separate_later",
+      userId: "adarsh@gmail.com",
+      title: "is everything working fine",
+      createdAt: t0 + 60_000,
+      updatedAt: t0 + 61_000,
+      messages: [
+        { id: "u_later", sender: "user", text: "is everything working fine", timestamp: t0 + 60_000 },
+        { id: "a_later", sender: "assistant", text: "Yes, everything is working fine.", timestamp: t0 + 60_500 },
+      ],
+      preferenceState: INITIAL_PREFERENCE_STATE,
+    };
+
+    const cleaned = deduplicateChatSessions([legacyGhostClone, expandedSession, separateLaterSession], true);
+    expect(cleaned.map((s) => s.id)).toEqual(["session_uuid_main", "session_separate_later"]);
+  });
+
+  it("forwards Turnstile captchaToken across Supabase email auth calls when supplied", async () => {
+    const signInMock = vi.fn().mockResolvedValue({ data: { user: { id: "u1", email: "captchatest@gmail.com" } }, error: null });
+    const signUpMock = vi.fn().mockResolvedValue({ data: { user: { id: "u2", email: "captchatest@gmail.com" }, session: null }, error: null });
+    const resendMock = vi.fn().mockResolvedValue({ error: null });
+    const resetMock = vi.fn().mockResolvedValue({ error: null });
+
+    const clientSpy = vi.spyOn(supabaseClientMod, "getSupabaseClient").mockReturnValue({
+      auth: {
+        signInWithPassword: signInMock,
+        signUp: signUpMock,
+        resend: resendMock,
+        resetPasswordForEmail: resetMock,
+      },
+    } as any);
+
+    await signInWithPassword("captchatest@gmail.com", "StrongPass123!", "turnstile-tok-1");
+    expect(signInMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "captchatest@gmail.com",
+        options: { captchaToken: "turnstile-tok-1" },
+      })
+    );
+
+    await registerWithEmailAndPassword("captchareg@gmail.com", "StrongPass123!", "Captcha Student", "turnstile-tok-2");
+    expect(signUpMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "captchareg@gmail.com",
+        options: expect.objectContaining({ captchaToken: "turnstile-tok-2" }),
+      })
+    );
+
+    await resendVerificationEmail("captchareg@gmail.com", "turnstile-tok-3");
+    expect(resendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "signup",
+        email: "captchareg@gmail.com",
+        options: expect.objectContaining({ captchaToken: "turnstile-tok-3" }),
+      })
+    );
+
+    await sendPasswordResetOtp("captchareg@gmail.com", "turnstile-tok-4");
+    expect(resetMock).toHaveBeenCalledWith(
+      "captchareg@gmail.com",
+      expect.objectContaining({ captchaToken: "turnstile-tok-4" })
+    );
+
+    clientSpy.mockRestore();
   });
 });

@@ -7201,7 +7201,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-rose-shake",
@@ -7220,7 +7221,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-badam-shake",
@@ -7239,7 +7241,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-cold-coffee-shake",
@@ -7258,7 +7261,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-butter-scotch-shake",
@@ -7277,7 +7281,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-oreo-shake",
@@ -7296,7 +7301,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-oreo-coffee-shake",
@@ -7315,7 +7321,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-oreo-chocolate-shake",
@@ -7334,7 +7341,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-oreo-butter-scotch-shake",
@@ -7353,7 +7361,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-chocolate-shake",
@@ -7372,7 +7381,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-chocolate-coffee-shake",
@@ -7391,7 +7401,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-chocolate-butter-scotch-shake",
@@ -7410,7 +7421,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-blackcurrent-shake",
@@ -7429,7 +7441,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-special-rasmalai",
@@ -7447,7 +7460,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "medium",
-    "foodType": "dessert"
+    "foodType": "dessert",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-pineapple",
@@ -7469,7 +7483,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-grapes",
@@ -7491,7 +7506,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-orange",
@@ -7513,7 +7529,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-mousambi",
@@ -7535,7 +7552,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-apple",
@@ -7557,7 +7575,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-mix-juice",
@@ -7579,7 +7598,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-pineapple-shake",
@@ -7598,7 +7618,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-apple-shake",
@@ -7617,7 +7638,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-strawberry-shake",
@@ -7636,7 +7658,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-litchi-shake",
@@ -7655,7 +7678,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-rose-shake",
@@ -7674,7 +7698,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-badam-shake",
@@ -7693,7 +7718,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-cold-coffee-shake",
@@ -7712,7 +7738,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-butter-scotch-shake",
@@ -7731,7 +7758,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-mango-shake",
@@ -7750,7 +7778,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-oreo-shake",
@@ -7769,7 +7798,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-banana-oreo-shake",
@@ -7788,7 +7818,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-chocolate-banana-shake",
@@ -7807,7 +7838,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-chocolate-butter-scotch-shake",
@@ -7826,7 +7858,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-chocolate-coffee-shake",
@@ -7845,7 +7878,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-apple-banana-shake",
@@ -7864,7 +7898,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-oreo-coffee-shake",
@@ -7883,7 +7918,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-oreo-butter-scotch",
@@ -7902,7 +7938,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-banana-shake",
@@ -7921,7 +7958,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-chocolate-shake",
@@ -7940,7 +7978,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-oreo-chocolate-shake",
@@ -7959,7 +7998,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-black-current-shake",
@@ -7978,7 +8018,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "light",
-    "foodType": "beverage"
+    "foodType": "beverage",
+    "floor": "Ground Floor"
   },
   {
     "id": "ijc-rasmalai",
@@ -7996,7 +8037,8 @@
     "availability": true,
     "spiceLevel": "mild",
     "fillingLevel": "medium",
-    "foodType": "dessert"
+    "foodType": "dessert",
+    "floor": "Ground Floor"
   },
   {
     "id": "skk-french-fries",
@@ -9132,12 +9174,31 @@
     "id": "skk-chilly-chicken-paneer-mushroom-2-pcs-lachha-fried-rice",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Chilly Chicken / Paneer / Mushroom + 2 pcs Lachha / Fried Rice",
+    "name": "Chilly Chicken + 2 pcs Lachha / Fried Rice",
     "category": "Combo",
     "price": 130,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "spicy",
+      "rice"
+    ],
+    "estimatedPreparationTime": 15,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "rice"
+  },
+  {
+    "id": "skk-chilly-paneer-mushroom-lachha-rice-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Chilly Paneer / Mushroom + 2 pcs Lachha / Fried Rice",
+    "category": "Combo",
+    "price": 130,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "mushroom",
       "spicy",
@@ -9153,12 +9214,32 @@
     "id": "skk-manchurian-veg-chicken-2-pcs-lachha-fried-rice",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Manchurian Veg / Chicken + 2 pcs Lachha / Fried Rice",
+    "name": "Chicken Manchurian + 2 pcs Lachha / Fried Rice",
     "category": "Combo",
     "price": 130,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "spicy",
+      "rice"
+    ],
+    "estimatedPreparationTime": 15,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "rice"
+  },
+  {
+    "id": "skk-veg-manchurian-lachha-rice",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Veg Manchurian + 2 pcs Lachha / Fried Rice",
+    "category": "Combo",
+    "price": 130,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
+      "spicy",
       "rice"
     ],
     "estimatedPreparationTime": 15,
@@ -9171,12 +9252,31 @@
     "id": "skk-chilly-chicken-paneer-mushroom-noodles",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Chilly Chicken / Paneer / Mushroom + Noodles",
+    "name": "Chilly Chicken + Noodles",
     "category": "Combo",
     "price": 130,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "spicy",
+      "noodles"
+    ],
+    "estimatedPreparationTime": 15,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "noodles"
+  },
+  {
+    "id": "skk-chilly-paneer-mushroom-noodles-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Chilly Paneer / Mushroom + Noodles",
+    "category": "Combo",
+    "price": 130,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "mushroom",
       "spicy",
@@ -9210,14 +9310,32 @@
     "id": "skk-steam-momo-chicken-paneer-veg",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Steam Momo (Chicken / Paneer / Veg)",
+    "name": "Steam Momo (Chicken)",
     "category": "Momo",
     "price": 50,
     "dietary": "non_vegetarian",
     "tags": [
+      "chicken",
+      "light",
+      "momo"
+    ],
+    "estimatedPreparationTime": 8,
+    "availability": true,
+    "spiceLevel": "medium",
+    "fillingLevel": "medium",
+    "foodType": "momo"
+  },
+  {
+    "id": "skk-steam-momo-veg-paneer",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Steam Momo (Veg / Paneer)",
+    "category": "Momo",
+    "price": 50,
+    "dietary": "vegetarian",
+    "tags": [
       "veg",
       "paneer",
-      "chicken",
       "light",
       "momo"
     ],
@@ -9231,14 +9349,32 @@
     "id": "skk-fried-momo-chicken-paneer-veg",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Fried Momo (Chicken / Paneer / Veg)",
+    "name": "Fried Momo (Chicken)",
     "category": "Momo",
     "price": 60,
     "dietary": "non_vegetarian",
     "tags": [
+      "chicken",
+      "crispy",
+      "momo"
+    ],
+    "estimatedPreparationTime": 10,
+    "availability": true,
+    "spiceLevel": "medium",
+    "fillingLevel": "medium",
+    "foodType": "momo"
+  },
+  {
+    "id": "skk-fried-momo-veg-paneer",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Fried Momo (Veg / Paneer)",
+    "category": "Momo",
+    "price": 60,
+    "dietary": "vegetarian",
+    "tags": [
       "veg",
       "paneer",
-      "chicken",
       "crispy",
       "momo"
     ],
@@ -9252,14 +9388,32 @@
     "id": "skk-kfc-chilly-garlic-schezwan-momo",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "KFC / Chilly / Garlic / Schezwan Momo",
+    "name": "KFC / Chilly / Garlic / Schezwan Momo (Chicken)",
     "category": "Momo",
     "price": 70,
     "dietary": "non_vegetarian",
     "tags": [
+      "chicken",
+      "spicy",
+      "momo"
+    ],
+    "estimatedPreparationTime": 10,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "momo"
+  },
+  {
+    "id": "skk-chilly-garlic-schezwan-momo-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Chilly / Garlic / Schezwan Momo (Veg / Paneer)",
+    "category": "Momo",
+    "price": 70,
+    "dietary": "vegetarian",
+    "tags": [
       "veg",
       "paneer",
-      "chicken",
       "spicy",
       "momo"
     ],
@@ -9518,12 +9672,30 @@
     "id": "skk-butter-paneer-chicken",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Butter Paneer / Chicken",
+    "name": "Butter Chicken",
     "category": "Indian Main Course",
     "price": 120,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "gravy"
+    ],
+    "estimatedPreparationTime": 14,
+    "availability": true,
+    "spiceLevel": "medium",
+    "fillingLevel": "medium",
+    "foodType": "gravy"
+  },
+  {
+    "id": "skk-butter-paneer-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Butter Paneer",
+    "category": "Indian Main Course",
+    "price": 120,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "gravy"
     ],
@@ -9537,12 +9709,30 @@
     "id": "skk-kadhai-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Kadhai Chicken / Paneer / Mushroom",
+    "name": "Kadhai Chicken",
     "category": "Indian Main Course",
     "price": 120,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "gravy"
+    ],
+    "estimatedPreparationTime": 14,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "gravy"
+  },
+  {
+    "id": "skk-kadhai-paneer-mushroom-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Kadhai Paneer / Mushroom",
+    "category": "Indian Main Course",
+    "price": 120,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "mushroom",
       "gravy"
@@ -9557,12 +9747,30 @@
     "id": "skk-hydrabadi-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Hydrabadi Chicken / Paneer / Mushroom",
+    "name": "Hydrabadi Chicken",
     "category": "Indian Main Course",
     "price": 120,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "starter"
+    ],
+    "estimatedPreparationTime": 14,
+    "availability": true,
+    "spiceLevel": "spicy",
+    "fillingLevel": "medium",
+    "foodType": "starter"
+  },
+  {
+    "id": "skk-hydrabadi-paneer-mushroom-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Hydrabadi Paneer / Mushroom",
+    "category": "Indian Main Course",
+    "price": 120,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "mushroom",
       "starter"
@@ -9577,12 +9785,30 @@
     "id": "skk-punjabi-chicken-paneer-mushroom",
     "shop": "SAI KHANA KHAZANA",
     "floor": "2nd Floor",
-    "name": "Punjabi Chicken / Paneer / Mushroom",
+    "name": "Punjabi Chicken",
     "category": "Indian Main Course",
     "price": 120,
     "dietary": "non_vegetarian",
     "tags": [
       "chicken",
+      "starter"
+    ],
+    "estimatedPreparationTime": 14,
+    "availability": true,
+    "spiceLevel": "medium",
+    "fillingLevel": "medium",
+    "foodType": "starter"
+  },
+  {
+    "id": "skk-punjabi-paneer-mushroom-veg",
+    "shop": "SAI KHANA KHAZANA",
+    "floor": "2nd Floor",
+    "name": "Punjabi Paneer / Mushroom",
+    "category": "Indian Main Course",
+    "price": 120,
+    "dietary": "vegetarian",
+    "tags": [
+      "veg",
       "paneer",
       "mushroom",
       "starter"
@@ -15022,7 +15248,7 @@
     "id": "ff-cappuccino-2",
     "shop": "Foods and Fun",
     "floor": "4th Floor",
-    "name": "Cappuccino",
+    "name": "Cappuccino (Today's Special)",
     "category": "Today's Specials",
     "price": 35,
     "dietary": "vegetarian",

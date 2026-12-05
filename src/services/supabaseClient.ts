@@ -199,6 +199,7 @@ export async function fetchLiveMenuItems(): Promise<MenuItem[]> {
     return data.map((row: any) => ({
       id: row.id,
       shop: row.shop,
+      floor: row.floor || undefined,
       name: row.name,
       category: row.category,
       price: Number(row.price),
@@ -355,8 +356,13 @@ export async function fetchAllCloudSessions(
       .order("last_interaction", { ascending: false })
       .limit(50);
 
-    if (currentUser?.id) {
-      query = query.or(`user_id.eq.${currentUser.id},user_name.eq.${currentUser.email || effectiveEmail}`);
+    const rawFilterEmail = currentUser.email || effectiveEmail || "";
+    const quotedFilterEmail = `"${rawFilterEmail.replace(/["\\]/g, "")}"`;
+
+    if (currentUser?.id && rawFilterEmail) {
+      query = query.or(`user_id.eq.${currentUser.id},user_name.eq.${quotedFilterEmail}`);
+    } else if (currentUser?.id) {
+      query = query.eq("user_id", currentUser.id);
     } else if (effectiveEmail) {
       query = query.eq("user_name", effectiveEmail);
     }
@@ -396,9 +402,15 @@ export async function fetchAllCloudSessions(
           sRow.session_name ||
           "Campus Food Decision";
 
+        const canonicalOwnerId =
+          currentUser.email?.toLowerCase() ||
+          sRow.user_id ||
+          currentUser.id ||
+          "guest";
+
         return {
           id: sRow.id,
-          userId: sRow.user_name || userEmail || "guest",
+          userId: canonicalOwnerId,
           title,
           createdAt: new Date(sRow.created_at).getTime() || Date.now(),
           updatedAt: new Date(sRow.last_interaction).getTime() || Date.now(),

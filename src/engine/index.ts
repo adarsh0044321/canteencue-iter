@@ -459,13 +459,19 @@ export function processUserDecision(
 
   // 6. Handle Failure Case 1: Unavailable Item (e.g. Chicken Tikka)
   if (parsed.intentType === "unavailable_item") {
-    const fallbackItem = getItemById("anna-egg-chicken-roll") || getItemById("anna-chicken-kasa");
-    const fallbackPrice = fallbackItem ? fallbackItem.price : 79;
+    const requestedName = parsed.specificItemQuery || parsed.matchedMenuItem?.name || "Chicken Tikka";
+    const originalPrice = parsed.matchedMenuItem?.price || 119;
+    const isVegActive = currentState.dietary === "vegetarian";
+    const fallbackItem = isVegActive
+      ? getItemById("anna-paneer-roll") || getItemById("anna-veg-roll")
+      : getItemById("anna-egg-chicken-roll") || getItemById("anna-chicken-kasa");
+    const fallbackPrice = fallbackItem ? fallbackItem.price : isVegActive ? 69 : 79;
+    const prefLabel = isVegActive ? "vegetarian" : "chicken";
 
     const fallbackCandidate: AlternativeCandidate = {
       item: fallbackItem!,
       selectedPrice: fallbackPrice,
-      reason: "Available substitute that provides chicken at an affordable price.",
+      reason: `Available substitute matching your ${prefLabel} preference at an affordable price.`,
       type: "unavailable_substitute",
     };
 
@@ -474,19 +480,21 @@ export function processUserDecision(
         type: "alternative_only",
         failureCase: {
           type: "unavailable",
-          originalItemName: "Chicken Tikka",
-          originalPrice: 119,
-          whyOriginalFailed: "Chicken Tikka is currently marked unavailable in the live canteen menu.",
-          whyAlternativeChosen: `I chose ${fallbackItem?.name || "Egg Chicken Roll"} instead because it still matches your chicken preference while staying under your budget.`,
+          originalItemName: requestedName,
+          originalPrice,
+          whyOriginalFailed: `${requestedName} is currently marked unavailable in the live canteen menu.`,
+          whyAlternativeChosen: `I chose ${fallbackItem?.name || "Egg Chicken Roll"} instead because it still matches your ${prefLabel} preference while staying under your budget.`,
         },
-        summaryText: `Chicken Tikka would have matched your preferences, but it's currently marked unavailable in the live canteen menu.\n\nAlternative: ${fallbackItem?.name} — ₹${fallbackPrice}\nI chose this instead because it still matches your chicken preference while staying under your budget.`,
+        summaryText: `${requestedName} would have matched your preferences, but it's currently marked unavailable in the live canteen menu.\n\nAlternative: ${fallbackItem?.name} — ₹${fallbackPrice}\nI chose this instead because it still matches your ${prefLabel} preference while staying under your budget.`,
         whyFitsList: [
-          "Chicken Tikka: Marked unavailable in live menu",
+          `${requestedName}: Marked unavailable in live menu`,
           `Suggested alternative: ${fallbackItem?.name} at ₹${fallbackPrice}`,
-          "Reason: Matches your chicken preference within budget",
+          `Reason: Matches your ${prefLabel} preference within budget`,
         ],
         alternatives: [fallbackCandidate],
-        suggestedFollowUps: ["What about Chicken Kasa?", "Something vegetarian", "Start a new decision"],
+        suggestedFollowUps: isVegActive
+          ? ["Something cheaper", "Show Anna's menu", "Start a new decision"]
+          : ["What about Chicken Kasa?", "Something vegetarian", "Start a new decision"],
         activePreferences: currentState,
       },
       nextState: currentState,
@@ -539,13 +547,24 @@ export function processUserDecision(
 
     // Check if user previously set an explicit hard budget and this item exceeds it
     if (currentState.budget !== null && price > currentState.budget) {
-      const fallbackItem =
-        getItemById("anna-chicken-kasa") ||
-        getItemById("anna-egg-chicken-roll") ||
-        allItems.find((it) => it.price <= currentState.budget! && it.dietary === item.dietary) ||
-        allItems.find((it) => it.price <= currentState.budget!);
+      const mustRespectVeg = currentState.dietary === "vegetarian" || item.dietary === "vegetarian";
+      const budgetPool = allItems
+        .filter((it) => it.availability !== false && (it.portionOptions?.[0]?.price || it.price) <= currentState.budget!)
+        .filter((it) => (mustRespectVeg ? it.dietary === "vegetarian" : true));
 
-      const fallbackPrice = fallbackItem ? fallbackItem.price : currentState.budget;
+      const nonVegDefault = !mustRespectVeg
+        ? [getItemById("anna-chicken-kasa"), getItemById("anna-egg-chicken-roll")].find(
+            (it) => it && (it.portionOptions?.[0]?.price || it.price) <= currentState.budget!
+          )
+        : undefined;
+
+      const fallbackItem =
+        nonVegDefault ||
+        budgetPool.find((it) => it.category === item.category) ||
+        budgetPool.sort((a, b) => b.price - a.price)[0] ||
+        allItems.find((it) => it.availability !== false && it.price <= currentState.budget!);
+
+      const fallbackPrice = fallbackItem ? (fallbackItem.portionOptions?.[0]?.price || fallbackItem.price) : currentState.budget;
       const fallbackCandidate: AlternativeCandidate = {
         item: fallbackItem!,
         selectedPrice: fallbackPrice,

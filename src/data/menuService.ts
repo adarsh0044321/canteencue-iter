@@ -9,6 +9,7 @@ export const SHOP_FLOORS: Record<string, string> = {
   "Maggie Point": "Ground Floor",
   "Mughlai Affair's": "Ground Floor",
   "Store-1": "Ground Floor",
+  "ITER JUICE CENTRE": "Ground Floor",
   "SAI KHANA KHAZANA": "2nd Floor",
   "Anna's Restaurant & Catering": "3rd & 5th Floor",
   "Foods and Fun": "4th Floor",
