@@ -5,6 +5,7 @@ export interface ParsedIntent {
   intentType:
     | "recommend"
     | "followup"
+    | "confirm_choice"
     | "specific_item"
     | "off_menu_item"
     | "cheaper"
@@ -535,6 +536,29 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
+  // Check for confirmation / finalization (e.g. "its final now", "yeah ig its final now", "done", "sounds good")
+  const hasModificationOrRejection =
+    /\b(not|no|nah+|nope|else|instead|different|other|cheaper|better|budget|why|switch|change|cancel|stop|avoid|without|veg|non-?veg|chicken|paneer|egg|spicy|sweet|light|heavy|under|below)\b/i.test(
+      text
+    ) || /\d/.test(text);
+
+  const isConfirmationQuery =
+    !hasModificationOrRejection &&
+    !findMatchingMenuItem(text) &&
+    (/\b(it'?s?\s+final(?:\s+now)?|final\s+now|finalize(?:d)?|lock\s+it\s+in|i'?ll\s+(?:take|have|go\s+with|order)\s+(?:this|it|that)|go\s+with\s+(?:this|it|that)|sounds\s+good|that\s+works|this\s+works|perfect|cool\s*,?\s*(?:thanks?|thank\s+you)|settled|sorted)\b/i.test(
+      text
+    ) ||
+      /^(?:yeah|yes|yep|yup|ok|okay|sure|great|nice|awesome|cool|done|thanks|thank\s+you|thx|ty|final)[\s!.,]*(?:ig|i\s+guess|maybe|now|bro|yaar|please)?[\s!.,]*$/i.test(
+        text
+      ));
+
+  if (isConfirmationQuery) {
+    return {
+      intentType: "confirm_choice",
+      extractedPreferences: {},
+    };
+  }
+
   // Check for switching / alternative request (e.g. "nahh something else would be better", "not this", "something else")
   const isSwitchAlternative =
     /\b(something\s+else|anything\s+else|what\s+else|different\s+option|another\s+option|another\s+one|other\s+option|other\s+choice|not\s+this|not\s+that|skip\s+this|skip\s+it|switch|change\s+(?:this|item|dish)|something\s+different|anything\s+different)\b/i.test(text) ||
@@ -925,7 +949,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     // User explicitly asked to fill tummy / complete meal: clear any lingering 'light' craving
     const baseCravings = sanitizedPriorCravings.filter((c) => c !== "light");
     extracted.craving = Array.from(new Set([...baseCravings, ...sanitizedNewCravings.filter((c) => c !== "light"), "filling"]));
-  } else if (sanitizedNewCravings.length > 0 || sanitizedPriorCravings.length > 0 || exclusionList.length > 0) {
+  } else if (sanitizedNewCravings.length > 0 || exclusionList.length > 0) {
     extracted.craving = Array.from(new Set([...sanitizedPriorCravings, ...sanitizedNewCravings]));
   }
 

@@ -122,7 +122,7 @@ export function generateExplanation(
   if (reasons.length > 0) {
     summaryText = `I recommend ${item.name}${portionStr} from ${item.shop} at ₹${price}. It ${reasons.join(", ")}.`;
   } else {
-    summaryText = `I recommend ${item.name}${portionStr} from ${item.shop} at ₹${price}. Based on the menu, this gives you a balanced option that fits your current selection.`;
+    summaryText = `I recommend ${item.name}${portionStr} from ${item.shop} at ₹${price}. It's a fresh, reliable choice (~${item.estimatedPreparationTime || 15}m prep) that fits your current preferences.`;
   }
 
   // Generate intelligent contextual follow-up chips

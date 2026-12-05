@@ -407,5 +407,29 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     expect(overBudgetTurn.response.failureCase?.originalItemName).toBe("Chicken Thali");
     expect(overBudgetTurn.response.failureCase?.originalPrice).toBe(149);
   });
+
+  // Scenario Z — Finalization / Confirmation Locking & Non-Food Fallback Hygiene
+  it("Scenario Z: Locks in previously selected dish on confirmation phrases instead of switching to noodles", () => {
+    const spicyBudgetTurn = processUserDecision("Vegetarian food under ₹100, spicy");
+    expect(spicyBudgetTurn.nextState.craving).toContain("spicy");
+
+    const rollTurn = processUserDecision("Can I get Paneer Roll?", spicyBudgetTurn.nextState, spicyBudgetTurn.response.primaryItem);
+    expect(rollTurn.response.primaryItem?.item.name).toBe("Paneer Roll");
+
+    const confirmTurn = processUserDecision("yeah ig its final now", rollTurn.nextState, rollTurn.response.primaryItem);
+    expect(confirmTurn.response.type).toBe("recommendation");
+    expect(confirmTurn.response.primaryItem?.item.name).toBe("Paneer Roll");
+    expect(confirmTurn.response.summaryText.toLowerCase()).toContain("finalized");
+    expect(confirmTurn.response.alternatives).toEqual([]);
+    expect(confirmTurn.response.combination).toBeUndefined();
+
+    const shortConfirmTurn = processUserDecision("its final now", rollTurn.nextState, rollTurn.response.primaryItem);
+    expect(shortConfirmTurn.response.primaryItem?.item.name).toBe("Paneer Roll");
+
+    // Unrecognized text with existing active cravings must not re-recommend a random dish
+    const unknownTurn = processUserDecision("asdf qwerty", rollTurn.nextState, rollTurn.response.primaryItem);
+    expect(unknownTurn.response.type).toBe("clarification");
+    expect(unknownTurn.response.summaryText).toContain("didn't quite catch that");
+  });
 });
 

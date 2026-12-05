@@ -1,5 +1,65 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+
+async function proxyToCloudflareHandler(
+  moduleRelativePath: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+  env: Record<string, string>
+) {
+  try {
+    const chunks: Buffer[] = []
+    let totalBytes = 0
+    const MAX_DEV_BODY = 52 * 1024
+
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+      totalBytes += buf.length
+      if (totalBytes > MAX_DEV_BODY) {
+        res.writeHead(413, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: { message: 'Payload Too Large: Maximum request size is 50KB.' } }))
+        return
+      }
+      chunks.push(buf)
+    }
+
+    const rawBody = Buffer.concat(chunks)
+    const modUrl = new URL(moduleRelativePath, import.meta.url).href
+    const mod = await import(/* @vite-ignore */ modUrl)
+
+    const headers = new Headers()
+    for (const [k, v] of Object.entries(req.headers)) {
+      if (typeof v === 'string') headers.set(k, v)
+      else if (Array.isArray(v)) headers.set(k, v.join(', '))
+    }
+    if (!headers.has('cf-connecting-ip')) {
+      headers.set('cf-connecting-ip', req.socket?.remoteAddress || '127.0.0.1')
+    }
+
+    const method = (req.method || 'GET').toUpperCase()
+    const webReq = new Request(`http://localhost:3000${req.url || '/'}`, {
+      method,
+      headers,
+      body: method === 'POST' ? rawBody : undefined,
+    })
+
+    const handlerName = `onRequest${method.charAt(0)}${method.slice(1).toLowerCase()}`
+    const handlerFn = mod[handlerName] || mod.onRequestGet
+    const webRes: Response = await handlerFn({ request: webReq, env })
+
+    const outHeaders: Record<string, string> = {}
+    webRes.headers.forEach((value, key) => {
+      outHeaders[key] = value
+    })
+    res.writeHead(webRes.status, outHeaders)
+    const text = await webRes.text()
+    res.end(text)
+  } catch (err: any) {
+    res.writeHead(500, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: { message: err?.message || 'Local proxy middleware error.' } }))
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -9,74 +69,13 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
-        name: 'vite-plugin-local-gemini-proxy',
+        name: 'vite-plugin-local-ai-proxies',
         configureServer(server) {
-          server.middlewares.use('/gemini', async (req, res) => {
-            if (req.method === 'OPTIONS') {
-              res.writeHead(204, {
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'POST, OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-gemini-api-key',
-              })
-              return res.end()
-            }
-
-            if (req.method !== 'POST') {
-              res.writeHead(405, { 'Content-Type': 'application/json' })
-              return res.end(JSON.stringify({ error: { message: 'Method Not Allowed' } }))
-            }
-
-            let body = ''
-            req.on('data', (chunk) => (body += chunk))
-            req.on('end', async () => {
-              try {
-                const parsed = JSON.parse(body || '{}')
-                const customKey = req.headers['x-gemini-api-key'] || parsed.customApiKey || parsed.apiKey
-                const apiKey = (env.GEMINI_API_KEY || customKey || '').trim()
-
-                if (!apiKey) {
-                  res.writeHead(500, {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                  })
-                  return res.end(
-                    JSON.stringify({
-                      error: { message: 'GEMINI_API_KEY is not configured in .env' },
-                    })
-                  )
-                }
-
-                const model = parsed.model || 'gemini-flash-latest'
-                const payload = parsed.contents
-                  ? parsed
-                  : {
-                      contents: [{ parts: [{ text: String(parsed.prompt || '') }] }],
-                    }
-
-                const googleUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-                  model
-                )}:generateContent?key=${encodeURIComponent(apiKey)}`
-
-                const googleRes = await fetch(googleUrl, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(payload),
-                })
-
-                const data = await googleRes.json()
-                res.writeHead(googleRes.status, {
-                  'Content-Type': 'application/json',
-                  'Access-Control-Allow-Origin': '*',
-                })
-                res.end(JSON.stringify(data))
-              } catch (e: any) {
-                res.writeHead(500, {
-                  'Content-Type': 'application/json',
-                  'Access-Control-Allow-Origin': '*',
-                })
-                res.end(JSON.stringify({ error: { message: e.message } }))
-              }
-            })
+          server.middlewares.use('/adaption', (req, res) => {
+            void proxyToCloudflareHandler('./functions/adaption.js', req, res, env)
+          })
+          server.middlewares.use('/gemini', (req, res) => {
+            void proxyToCloudflareHandler('./functions/gemini.js', req, res, env)
           })
         },
       },

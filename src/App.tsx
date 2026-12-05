@@ -133,7 +133,9 @@ export const App: React.FC = () => {
   const MAX_SESSION_REQUESTS = 25;
 
   const isChatActive = messages.length > 0;
-  const isAiApiActive = aiConfig.provider !== "builtin" && !!aiConfig.apiKey.trim();
+  const isAiApiActive =
+    aiConfig.provider === "system" ||
+    (aiConfig.provider === "gemini" && !!aiConfig.apiKey.trim());
 
   // 1. Initialize Supabase Auth & Session Check (Fast, Non-Blocking)
   useEffect(() => {
@@ -366,8 +368,8 @@ export const App: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Minimum duration for the thinking phase so rotating statements can cycle smoothly
-      const thinkingDelay = new Promise((resolve) => setTimeout(resolve, 850));
+      // Brief minimum pulse so the thinking indicator animates cleanly without delaying fast replies
+      const thinkingDelay = new Promise((resolve) => setTimeout(resolve, 300));
       const decisionPromise = routeUserDecision(
         userText,
         messages,
@@ -528,6 +530,7 @@ export const App: React.FC = () => {
         onOpenLogin={openLogin}
         onSignOut={handleSignOut}
         isAiApiActive={isAiApiActive}
+        aiProvider={aiConfig.provider}
         currentAvatarId={currentAvatarId}
         onOpenAvatarPicker={openAvatarPicker}
       />

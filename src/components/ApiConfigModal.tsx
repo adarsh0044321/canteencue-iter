@@ -2,11 +2,14 @@ import React, { useState } from "react";
 import {
   AiConfig,
   AiProvider,
+  ADAPTION_DEFAULT_MODEL,
+  ADAPTION_MODELS,
+  GEMINI_DEFAULT_MODEL,
+  GEMINI_CUSTOM_MODELS,
   getStoredAiConfig,
   saveAiConfig,
   testAiConnection,
-  SYSTEM_GEMINI_KEY,
-  isSystemGeminiKey,
+  validateGeminiCustomApiKey,
   YOUTUBE_TUTORIAL_URL,
 } from "../services/aiService";
 import {
@@ -19,13 +22,13 @@ import {
   Eye,
   EyeOff,
   Cpu,
-  Bot,
   Zap,
   Activity,
   Lock,
   RefreshCw,
   Play,
   ExternalLink,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface ApiConfigModalProps {
@@ -34,22 +37,23 @@ interface ApiConfigModalProps {
   onConfigSaved: () => void;
 }
 
+const GEMINI_MODEL_LABELS: Record<(typeof GEMINI_CUSTOM_MODELS)[number], string> = {
+  "gemini-3.5-flash-lite": "gemini-3.5-flash-lite (Recommended: Fast & Active)",
+  "gemini-3.1-flash-lite": "gemini-3.1-flash-lite (High-Throughput Lite)",
+  "gemini-3.8-flash": "gemini-3.8-flash (Latest Flash Model)",
+  "gemini-3.6-flash": "gemini-3.6-flash (Stable Flash)",
+};
+
 export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
   isOpen,
   onClose,
   onConfigSaved,
 }) => {
-  // AI State
   const [aiConfig, setAiConfig] = useState<AiConfig>(getStoredAiConfig);
-  const [isCustomKeyMode, setIsCustomKeyMode] = useState<boolean>(() => {
-    const stored = getStoredAiConfig();
-    return !isSystemGeminiKey(stored.apiKey) && !!stored.apiKey.trim();
-  });
   const [showKey, setShowKey] = useState<boolean>(false);
   const [isAiTesting, setIsAiTesting] = useState<boolean>(false);
   const [aiTestResult, setAiTestResult] = useState<{ success: boolean; message: string } | null>(null);
 
-  // Connection Diagnostics & Latency History Log
   const [diagnosticHistory, setDiagnosticHistory] = useState<Array<{
     id: string;
     timestamp: string;
@@ -85,29 +89,34 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
 
   if (!isOpen) return null;
 
+  const isCustomGemini = aiConfig.provider === "gemini";
+  const keyValidation = isCustomGemini
+    ? validateGeminiCustomApiKey(aiConfig.apiKey)
+    : { isValid: true, cleaned: "" };
+
   const handleProviderChange = (provider: AiProvider) => {
-    let defaultModel = "gemini-flash-lite-latest";
-    let defaultKey = aiConfig.apiKey;
-
-    if (provider === "gemini") {
-      defaultModel = "gemini-flash-lite-latest";
-      if (!isCustomKeyMode) {
-        defaultKey = SYSTEM_GEMINI_KEY;
-      }
-    } else if (provider === "openai") {
-      defaultModel = "gpt-4o-mini";
-      defaultKey = isSystemGeminiKey(aiConfig.apiKey) ? "" : aiConfig.apiKey;
-    } else if (provider === "builtin") {
-      defaultModel = "built-in-neural";
-      defaultKey = "";
+    if (provider === "system") {
+      setAiConfig((prev) => ({
+        ...prev,
+        provider: "system",
+        model: ADAPTION_MODELS.includes(prev.model as any) ? prev.model : ADAPTION_DEFAULT_MODEL,
+        apiKey: "",
+      }));
+    } else if (provider === "gemini") {
+      setAiConfig((prev) => ({
+        ...prev,
+        provider: "gemini",
+        model: GEMINI_CUSTOM_MODELS.includes(prev.model as any) ? prev.model : GEMINI_DEFAULT_MODEL,
+        apiKey: prev.provider === "gemini" ? prev.apiKey : "",
+      }));
+    } else {
+      setAiConfig((prev) => ({
+        ...prev,
+        provider: "builtin",
+        model: "built-in-neural",
+        apiKey: "",
+      }));
     }
-
-    setAiConfig((prev) => ({
-      ...prev,
-      provider,
-      model: defaultModel,
-      apiKey: defaultKey,
-    }));
     setAiTestResult(null);
   };
 
@@ -129,7 +138,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
       });
     } catch (err: any) {
       const latencyMs = Math.round(performance.now() - start);
-      const msg = err.message || "Failed to reach AI provider";
+      const msg = err?.message || "Failed to reach AI provider";
       setAiTestResult({
         success: false,
         message: msg,
@@ -148,43 +157,47 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
   };
 
   const handleSaveAll = () => {
-    saveAiConfig(aiConfig);
+    if (aiConfig.provider === "gemini") {
+      const check = validateGeminiCustomApiKey(aiConfig.apiKey);
+      if (!check.isValid) {
+        setAiTestResult({
+          success: false,
+          message: check.reason || "Please enter a valid Google AI Studio API key (AIza... or AQ....).",
+        });
+        return;
+      }
+      saveAiConfig({ ...aiConfig, apiKey: check.cleaned });
+    } else {
+      saveAiConfig(aiConfig);
+    }
     onConfigSaved();
     onClose();
   };
 
-  const handleSwitchToCustomKey = () => {
-    setIsCustomKeyMode(true);
-    setAiConfig((prev) => ({
-      ...prev,
-      apiKey: isSystemGeminiKey(prev.apiKey) ? "" : prev.apiKey,
-    }));
-    setAiTestResult(null);
-  };
-
-  const handleRevertToSystemKey = () => {
-    setIsCustomKeyMode(false);
-    setAiConfig((prev) => ({
-      ...prev,
-      apiKey: SYSTEM_GEMINI_KEY,
-    }));
-    setAiTestResult(null);
-  };
-
-  const handleResetAi = () => {
-    const resetConfig: AiConfig = {
-      provider: "builtin",
+  const handleRevertToSystemSettings = () => {
+    const systemConfig: AiConfig = {
+      provider: "system",
       apiKey: "",
-      model: "gemini-flash-latest",
+      model: ADAPTION_DEFAULT_MODEL,
+      enableMemory: aiConfig.enableMemory,
+    };
+    setAiConfig(systemConfig);
+    setAiTestResult(null);
+  };
+
+  const handleResetToDefault = () => {
+    const defaultConfig: AiConfig = {
+      provider: "system",
+      apiKey: "",
+      model: ADAPTION_DEFAULT_MODEL,
       enableMemory: true,
     };
-    setAiConfig(resetConfig);
-    saveAiConfig(resetConfig);
-    setIsCustomKeyMode(false);
+    setAiConfig(defaultConfig);
+    saveAiConfig(defaultConfig);
     onConfigSaved();
     setAiTestResult({
       success: true,
-      message: "Reset to Built-in Engine (Offline & Free).",
+      message: "Reset to System Settings (Default).",
     });
   };
 
@@ -230,10 +243,10 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
             </div>
             <div>
               <h2 style={{ margin: 0, fontSize: "19px", fontWeight: 600, color: "#ffffff", letterSpacing: "-0.01em" }}>
-                AI & Decision Settings
+                AI &amp; Decision Settings
               </h2>
               <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--muted)" }}>
-                Multi-turn conversational memory & student preference understanding
+                System Settings enabled by default • Optional personal Gemini API key
               </p>
             </div>
           </div>
@@ -247,17 +260,16 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           </button>
         </div>
 
-        {/* AI CONFIGURATION & MODEL SELECTOR */}
-        {/* Account Profile Sync Status & Video Guide Banner */}
+        {/* Status Banner */}
         <div
           style={{
             marginBottom: "18px",
             padding: "12px 16px",
             borderRadius: "14px",
-            background: isCustomKeyMode
+            background: isCustomGemini
               ? "linear-gradient(135deg, rgba(20, 184, 166, 0.14) 0%, rgba(13, 148, 136, 0.08) 100%)"
               : "linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.08) 100%)",
-            border: isCustomKeyMode
+            border: isCustomGemini
               ? "1px solid rgba(45, 212, 191, 0.4)"
               : "1px solid rgba(59, 130, 246, 0.35)",
             display: "flex",
@@ -268,21 +280,25 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            {isCustomKeyMode ? (
+            {isCustomGemini ? (
               <ShieldCheck size={18} color="#2dd4bf" />
             ) : (
-              <Zap size={18} color="#60a5fa" />
+              <SlidersHorizontal size={18} color="#60a5fa" />
             )}
             <div>
               <div style={{ fontSize: "13px", fontWeight: 600, color: "#ffffff" }}>
-                {isCustomKeyMode
-                  ? "Personal API Key Active (Permanent)"
-                  : "System AI Engine Active"}
+                {aiConfig.provider === "gemini"
+                  ? "Personal Gemini API Key Active"
+                  : aiConfig.provider === "builtin"
+                  ? "Built-in Engine Active"
+                  : "System Settings Active"}
               </div>
               <div style={{ fontSize: "11px", color: "#cbd5e1", lineHeight: 1.4 }}>
-                {isCustomKeyMode
-                  ? "Saved to your account profile across login/logout on all your devices"
-                  : "Connected via pre-configured campus key pool. You can also switch to your custom key anytime."}
+                {aiConfig.provider === "gemini"
+                  ? "Using your personal Google AI Studio key saved across your devices."
+                  : aiConfig.provider === "builtin"
+                  ? "Instant offline canteen menu recommendations with zero external requests."
+                  : "Ready out of the box. You can switch to your own API key anytime."}
               </div>
             </div>
           </div>
@@ -310,446 +326,397 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           </a>
         </div>
 
-        {/* Provider Cards */}
+        {/* Engine Selection Cards */}
         <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", marginBottom: "10px" }}>
-                Select Decision Engine & AI Provider
-              </label>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px" }}>
-                {/* Google Gemini Card */}
-                <div
-                  onClick={() => handleProviderChange("gemini")}
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: aiConfig.provider === "gemini" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
-                    background: aiConfig.provider === "gemini"
-                      ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
-                      : "rgba(255, 255, 255, 0.04)",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                    <Zap size={16} color={aiConfig.provider === "gemini" ? "#2dd4bf" : "#94a3b8"} />
-                    <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "gemini" ? "#ffffff" : "#cbd5e1" }}>
-                      Google Gemini
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
-                    Pre-configured system key active. Fast flash conversational reasoning.
-                  </p>
-                </div>
-
-                {/* OpenAI Card */}
-                <div
-                  onClick={() => handleProviderChange("openai")}
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: aiConfig.provider === "openai" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
-                    background: aiConfig.provider === "openai"
-                      ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
-                      : "rgba(255, 255, 255, 0.04)",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                    <Bot size={16} color={aiConfig.provider === "openai" ? "#2dd4bf" : "#94a3b8"} />
-                    <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "openai" ? "#ffffff" : "#cbd5e1" }}>
-                      OpenAI
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
-                    Supports GPT-4o-mini & GPT-4o conversational reasoning.
-                  </p>
-                </div>
-
-                {/* Built-in Engine Card */}
-                <div
-                  onClick={() => handleProviderChange("builtin")}
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: aiConfig.provider === "builtin" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
-                    background: aiConfig.provider === "builtin"
-                      ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
-                      : "rgba(255, 255, 255, 0.04)",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                    <Cpu size={16} color={aiConfig.provider === "builtin" ? "#2dd4bf" : "#94a3b8"} />
-                    <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "builtin" ? "#ffffff" : "#cbd5e1" }}>
-                      Built-in Engine
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
-                    Offline, zero API key required, 100% deterministic & free.
-                  </p>
-                </div>
+          <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", marginBottom: "10px" }}>
+            Choose AI Mode
+          </label>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px" }}>
+            {/* System Settings Card */}
+            <div
+              onClick={() => handleProviderChange("system")}
+              style={{
+                padding: "12px",
+                borderRadius: "12px",
+                border: aiConfig.provider === "system" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
+                background: aiConfig.provider === "system"
+                  ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
+                  : "rgba(255, 255, 255, 0.04)",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+                <SlidersHorizontal size={16} color={aiConfig.provider === "system" ? "#2dd4bf" : "#94a3b8"} />
+                <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "system" ? "#ffffff" : "#cbd5e1" }}>
+                  System Settings
+                </span>
               </div>
+              <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
+                Default smart food assistant. Works automatically with zero setup.
+              </p>
             </div>
 
-            {/* Gemini Key Config: Masked System Key vs Custom Key Override */}
-            {aiConfig.provider === "gemini" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
-                {!isCustomKeyMode ? (
-                  /* Pre-configured System Key Active Card (Masked, No Plaintext Leaks) */
-                  <div
-                    style={{
-                      background: "rgba(20, 184, 166, 0.08)",
-                      border: "1px solid rgba(20, 184, 166, 0.3)",
-                      borderRadius: "14px",
-                      padding: "14px 16px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "10px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <Lock size={16} color="#2dd4bf" />
-                        <span style={{ fontSize: "13px", fontWeight: 600, color: "#ffffff" }}>
-                          Cloudflare Serverless Gemini Proxy
-                        </span>
-                        <span
-                          style={{
-                            fontSize: "11px",
-                            padding: "2px 8px",
-                            borderRadius: "999px",
-                            background: "rgba(16, 185, 129, 0.2)",
-                            border: "1px solid rgba(16, 185, 129, 0.4)",
-                            color: "#6ee7b7",
-                            fontWeight: 600,
-                          }}
-                        >
-                          ● Secure & Active
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleSwitchToCustomKey}
-                        style={{
-                          background: "rgba(255, 255, 255, 0.08)",
-                          border: "1px solid rgba(255, 255, 255, 0.16)",
-                          borderRadius: "8px",
-                          color: "#cbd5e1",
-                          fontSize: "11.5px",
-                          fontWeight: 500,
-                          padding: "5px 12px",
-                          cursor: "pointer",
-                          transition: "all 0.2s ease",
-                        }}
-                        onMouseOver={(e) => {
-                          e.currentTarget.style.background = "rgba(255, 255, 255, 0.14)";
-                          e.currentTarget.style.color = "#ffffff";
-                        }}
-                        onMouseOut={(e) => {
-                          e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
-                          e.currentTarget.style.color = "#cbd5e1";
-                        }}
-                      >
-                        Switch to Custom Key
-                      </button>
-                    </div>
-
-                    <div
-                      style={{
-                        padding: "9px 14px",
-                        background: "rgba(0, 0, 0, 0.4)",
-                        borderRadius: "10px",
-                        border: "1px solid rgba(255, 255, 255, 0.1)",
-                        fontSize: "13px",
-                        letterSpacing: "0.2em",
-                        color: "#94a3b8",
-                        fontFamily: "monospace",
-                        userSelect: "none",
-                      }}
-                    >
-                      ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-                    </div>
-
-                    <p style={{ margin: 0, fontSize: "11.5px", color: "#94a3b8", lineHeight: 1.45 }}>
-                      CanteenCue is connected to Google Gemini AI via our secure Cloudflare serverless proxy. API keys remain protected server-side. If you wish to use your personal Google AI Studio tier, click "Switch to Custom Key".
-                    </p>
-                  </div>
-                ) : (
-                  /* Custom Key Input Mode */
-                  <div
-                    style={{
-                      background: "rgba(0, 0, 0, 0.25)",
-                      border: "1px solid rgba(255, 255, 255, 0.12)",
-                      borderRadius: "14px",
-                      padding: "14px 16px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "10px",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <label style={{ fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Key size={14} color="#2dd4bf" />
-                        <span>Your Custom Google Gemini API Key</span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleRevertToSystemKey}
-                        style={{
-                          background: "transparent",
-                          border: "none",
-                          color: "#2dd4bf",
-                          fontSize: "11.5px",
-                          fontWeight: 500,
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "4px",
-                        }}
-                      >
-                        <RefreshCw size={12} />
-                        Revert to System Key
-                      </button>
-                    </div>
-
-                    <div style={{ position: "relative" }}>
-                      <input
-                        type={showKey ? "text" : "password"}
-                        value={aiConfig.apiKey}
-                        maxLength={200}
-                        onChange={(e) => {
-                          setAiConfig({ ...aiConfig, apiKey: e.target.value });
-                          setAiTestResult(null);
-                        }}
-                        placeholder="Paste your Gemini AI Studio API key (AIzaSy...)"
-                        style={{
-                          width: "100%",
-                          padding: "10px 40px 10px 14px",
-                          background: "rgba(0, 0, 0, 0.4)",
-                          border: "1px solid rgba(255, 255, 255, 0.16)",
-                          borderRadius: "12px",
-                          color: "#ffffff",
-                          fontSize: "13px",
-                          fontFamily: "inherit",
-                          outline: "none",
-                          boxSizing: "border-box",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowKey(!showKey)}
-                        style={{
-                          position: "absolute",
-                          right: "10px",
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          background: "transparent",
-                          border: "none",
-                          color: "#94a3b8",
-                          cursor: "pointer",
-                          padding: "4px",
-                        }}
-                        title={showKey ? "Hide key" : "Show key"}
-                      >
-                        {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-
-                    {/* YouTube Video Demonstration Tutorial Card */}
-                    <div
-                      style={{
-                        padding: "10px 14px",
-                        background: "rgba(239, 68, 68, 0.08)",
-                        border: "1px solid rgba(239, 68, 68, 0.25)",
-                        borderRadius: "10px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        flexWrap: "wrap",
-                        gap: "8px",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <Play size={14} color="#ef4444" fill="#ef4444" />
-                        <span style={{ fontSize: "11.5px", color: "#e2e8f0" }}>
-                          Need a free Gemini key? Watch the video demonstration:
-                        </span>
-                      </div>
-                      <a
-                        href={YOUTUBE_TUTORIAL_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          color: "#f87171",
-                          fontSize: "11px",
-                          fontWeight: 600,
-                          textDecoration: "underline",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        <span>Watch on YouTube</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    </div>
-
-                    <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.45 }}>
-                      🔒 Your custom API key is encrypted and saved directly to your account profile in Supabase. It will remain active across logins on all your devices until you change it.
-                    </p>
-                  </div>
-                )}
-
-                {/* Target AI Model */}
-                <div>
-                  <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", marginBottom: "6px" }}>
-                    Target AI Model
-                  </label>
-                  <select
-                    value={aiConfig.model}
-                    onChange={(e) => {
-                      setAiConfig({ ...aiConfig, model: e.target.value });
-                      setAiTestResult(null);
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: "9px 14px",
-                      background: "#161c18",
-                      border: "1px solid rgba(255, 255, 255, 0.16)",
-                      borderRadius: "12px",
-                      color: "#ffffff",
-                      fontSize: "13px",
-                      fontFamily: "inherit",
-                      outline: "none",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Recommended: Ultra-fast & active)</option>
-                    <option value="gemini-3.8-flash">gemini-3.8-flash (Latest Flash Model)</option>
-                    <option value="gemini-flash-latest">gemini-flash-latest</option>
-                  </select>
-                </div>
+            {/* Personal Gemini Key Card */}
+            <div
+              onClick={() => handleProviderChange("gemini")}
+              style={{
+                padding: "12px",
+                borderRadius: "12px",
+                border: aiConfig.provider === "gemini" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
+                background: aiConfig.provider === "gemini"
+                  ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
+                  : "rgba(255, 255, 255, 0.04)",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+                <Zap size={16} color={aiConfig.provider === "gemini" ? "#2dd4bf" : "#94a3b8"} />
+                <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "gemini" ? "#ffffff" : "#cbd5e1" }}>
+                  Use Own API Key
+                </span>
               </div>
-            )}
+              <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
+                Use your own Google AI Studio Gemini API key instead.
+              </p>
+            </div>
 
-            {/* OpenAI Configuration */}
-            {aiConfig.provider === "openai" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <label style={{ fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Key size={14} />
-                      <span>OpenAI API Key</span>
-                    </label>
-                    <a
-                      href="https://platform.openai.com/api-keys"
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ fontSize: "11.5px", color: "#2dd4bf", textDecoration: "none" }}
-                    >
-                      Get key →
-                    </a>
-                  </div>
-                  <div style={{ position: "relative" }}>
-                    <input
-                      type={showKey ? "text" : "password"}
-                      value={aiConfig.apiKey}
-                      maxLength={200}
-                      onChange={(e) => {
-                        setAiConfig({ ...aiConfig, apiKey: e.target.value });
-                        setAiTestResult(null);
-                      }}
-                      placeholder="sk-..."
-                      style={{
-                        width: "100%",
-                        padding: "10px 40px 10px 14px",
-                        background: "rgba(0, 0, 0, 0.35)",
-                        border: "1px solid rgba(255, 255, 255, 0.16)",
-                        borderRadius: "12px",
-                        color: "#ffffff",
-                        fontSize: "13px",
-                        fontFamily: "inherit",
-                        outline: "none",
-                        boxSizing: "border-box",
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowKey(!showKey)}
-                      style={{
-                        position: "absolute",
-                        right: "10px",
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        background: "transparent",
-                        border: "none",
-                        color: "#94a3b8",
-                        cursor: "pointer",
-                        padding: "4px",
-                      }}
-                      title={showKey ? "Hide key" : "Show key"}
-                    >
-                      {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </div>
+            {/* Built-in Engine Card */}
+            <div
+              onClick={() => handleProviderChange("builtin")}
+              style={{
+                padding: "12px",
+                borderRadius: "12px",
+                border: aiConfig.provider === "builtin" ? "1.5px solid #2dd4bf" : "1px solid rgba(255, 255, 255, 0.12)",
+                background: aiConfig.provider === "builtin"
+                  ? "linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.1) 100%)"
+                  : "rgba(255, 255, 255, 0.04)",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+                <Cpu size={16} color={aiConfig.provider === "builtin" ? "#2dd4bf" : "#94a3b8"} />
+                <span style={{ fontSize: "13.5px", fontWeight: 600, color: aiConfig.provider === "builtin" ? "#ffffff" : "#cbd5e1" }}>
+                  Built-in Engine
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.4 }}>
+                Offline, instant canteen menu decisions whenever applicable.
+              </p>
+            </div>
+          </div>
+        </div>
 
-                <div>
-                  <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", marginBottom: "6px" }}>
-                    Target AI Model
-                  </label>
-                  <select
-                    value={aiConfig.model}
-                    onChange={(e) => {
-                      setAiConfig({ ...aiConfig, model: e.target.value });
-                      setAiTestResult(null);
-                    }}
+        {/* System Settings Active View (No model selector clutter) */}
+        {aiConfig.provider === "system" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
+            <div
+              style={{
+                background: "rgba(20, 184, 166, 0.08)",
+                border: "1px solid rgba(20, 184, 166, 0.3)",
+                borderRadius: "14px",
+                padding: "14px 16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <Lock size={16} color="#2dd4bf" />
+                  <span style={{ fontSize: "13px", fontWeight: 600, color: "#ffffff" }}>
+                    System Configuration
+                  </span>
+                  <span
                     style={{
-                      width: "100%",
-                      padding: "9px 14px",
-                      background: "#161c18",
-                      border: "1px solid rgba(255, 255, 255, 0.16)",
-                      borderRadius: "12px",
-                      color: "#ffffff",
-                      fontSize: "13px",
-                      fontFamily: "inherit",
-                      outline: "none",
-                      cursor: "pointer",
+                      fontSize: "11px",
+                      padding: "2px 8px",
+                      borderRadius: "999px",
+                      background: "rgba(16, 185, 129, 0.2)",
+                      border: "1px solid rgba(16, 185, 129, 0.4)",
+                      color: "#6ee7b7",
+                      fontWeight: 600,
                     }}
                   >
-                    <option value="gpt-4o-mini">gpt-4o-mini (Fast & efficient)</option>
-                    <option value="gpt-4o">gpt-4o (Full capability)</option>
-                  </select>
+                    ● Active
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => handleProviderChange("gemini")}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.1)",
+                    border: "1px solid rgba(255, 255, 255, 0.2)",
+                    borderRadius: "8px",
+                    color: "#ffffff",
+                    fontSize: "12px",
+                    fontWeight: 500,
+                    padding: "6px 14px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Use Personal Gemini Key
+                </button>
               </div>
-            )}
 
-            {/* AI Test Status */}
-            {aiTestResult && (
+              <div
+                style={{
+                  padding: "9px 14px",
+                  background: "rgba(0, 0, 0, 0.4)",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                  fontSize: "13px",
+                  letterSpacing: "0.2em",
+                  color: "#94a3b8",
+                  fontFamily: "monospace",
+                  userSelect: "none",
+                }}
+              >
+                ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+              </div>
+
+              <p style={{ margin: 0, fontSize: "11.5px", color: "#94a3b8", lineHeight: 1.45 }}>
+                System Settings is enabled by default and securely managed server-side. If you prefer to use your own Google AI Studio key instead, click &quot;Use Personal Gemini Key&quot;.
+              </p>
+
+              {/* Video Guide Prompt */}
               <div
                 style={{
                   padding: "10px 14px",
+                  background: "rgba(239, 68, 68, 0.08)",
+                  border: "1px solid rgba(239, 68, 68, 0.25)",
                   borderRadius: "10px",
-                  marginBottom: "16px",
                   display: "flex",
-                  alignItems: "flex-start",
-                  gap: "10px",
-                  background: aiTestResult.success ? "rgba(16, 185, 129, 0.14)" : "rgba(239, 68, 68, 0.14)",
-                  border: `1px solid ${aiTestResult.success ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.35)"}`,
-                  fontSize: "12.5px",
-                  color: aiTestResult.success ? "#6ee7b7" : "#fca5a5",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "8px",
                 }}
               >
-                {aiTestResult.success ? <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: "2px" }} /> : <AlertCircle size={16} style={{ flexShrink: 0, marginTop: "2px" }} />}
-                <div>
-                  <div style={{ fontWeight: 600 }}>{aiTestResult.success ? "AI Verified" : "Verification Notice"}</div>
-                  <div style={{ marginTop: "2px", opacity: 0.9 }}>{aiTestResult.message}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <Play size={14} color="#ef4444" fill="#ef4444" />
+                  <span style={{ fontSize: "11.5px", color: "#e2e8f0" }}>
+                    Want to add your own API key? Watch here how:
+                  </span>
                 </div>
+                <a
+                  href={YOUTUBE_TUTORIAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    color: "#f87171",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    textDecoration: "underline",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <span>Watch Video Guide</span>
+                  <ExternalLink size={11} />
+                </a>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Personal Google AI Studio Key Configuration */}
+        {aiConfig.provider === "gemini" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
+            <div
+              style={{
+                background: "rgba(0, 0, 0, 0.25)",
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                borderRadius: "14px",
+                padding: "14px 16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                <label style={{ fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", display: "flex", alignItems: "center", gap: "6px" }}>
+                  <Key size={14} color="#2dd4bf" />
+                  <span>Your Personal Google Gemini API Key</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRevertToSystemSettings}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "#2dd4bf",
+                    fontSize: "11.5px",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
+                  <RefreshCw size={12} />
+                  Back to System Settings
+                </button>
+              </div>
+
+              <div style={{ position: "relative" }}>
+                <input
+                  type={showKey ? "text" : "password"}
+                  value={aiConfig.apiKey}
+                  maxLength={200}
+                  onChange={(e) => {
+                    setAiConfig({ ...aiConfig, apiKey: e.target.value });
+                    setAiTestResult(null);
+                  }}
+                  placeholder="Paste your Google AI Studio key (AIzaSy... or AQ....)"
+                  style={{
+                    width: "100%",
+                    padding: "10px 40px 10px 14px",
+                    background: "rgba(0, 0, 0, 0.4)",
+                    border: "1px solid rgba(255, 255, 255, 0.16)",
+                    borderRadius: "12px",
+                    color: "#ffffff",
+                    fontSize: "13px",
+                    fontFamily: "inherit",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey(!showKey)}
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "transparent",
+                    border: "none",
+                    color: "#94a3b8",
+                    cursor: "pointer",
+                    padding: "4px",
+                  }}
+                  title={showKey ? "Hide key" : "Show key"}
+                >
+                  {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              {aiConfig.apiKey.trim().length > 0 && !keyValidation.isValid && (
+                <div style={{ fontSize: "11.5px", color: "#fca5a5", display: "flex", alignItems: "center", gap: "6px" }}>
+                  <AlertCircle size={13} />
+                  <span>{keyValidation.reason}</span>
+                </div>
+              )}
+
+              <div
+                style={{
+                  padding: "10px 14px",
+                  background: "rgba(239, 68, 68, 0.08)",
+                  border: "1px solid rgba(239, 68, 68, 0.25)",
+                  borderRadius: "10px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <Play size={14} color="#ef4444" fill="#ef4444" />
+                  <span style={{ fontSize: "11.5px", color: "#e2e8f0" }}>
+                    Want to add your own API key? Watch here how:
+                  </span>
+                </div>
+                <a
+                  href={YOUTUBE_TUTORIAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    color: "#f87171",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    textDecoration: "underline",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <span>Watch Video Guide</span>
+                  <ExternalLink size={11} />
+                </a>
+              </div>
+
+              <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.45 }}>
+                🔒 Your Google AI Studio key is sent securely in encrypted request headers and saved to your signed-in profile.
+              </p>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#cbd5e1", marginBottom: "6px" }}>
+                Gemini Model
+              </label>
+              <select
+                value={GEMINI_CUSTOM_MODELS.includes(aiConfig.model as any) ? aiConfig.model : GEMINI_DEFAULT_MODEL}
+                onChange={(e) => {
+                  setAiConfig({ ...aiConfig, model: e.target.value });
+                  setAiTestResult(null);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "9px 14px",
+                  background: "#161c18",
+                  border: "1px solid rgba(255, 255, 255, 0.16)",
+                  borderRadius: "12px",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                  fontFamily: "inherit",
+                  outline: "none",
+                  cursor: "pointer",
+                }}
+              >
+                {GEMINI_CUSTOM_MODELS.map((modelId) => (
+                  <option key={modelId} value={modelId}>
+                    {GEMINI_MODEL_LABELS[modelId]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        {/* AI Test Status */}
+        {aiTestResult && (
+          <div
+            style={{
+              padding: "10px 14px",
+              borderRadius: "10px",
+              marginBottom: "16px",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px",
+              background: aiTestResult.success ? "rgba(16, 185, 129, 0.14)" : "rgba(239, 68, 68, 0.14)",
+              border: `1px solid ${aiTestResult.success ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.35)"}`,
+              fontSize: "12.5px",
+              color: aiTestResult.success ? "#6ee7b7" : "#fca5a5",
+            }}
+          >
+            {aiTestResult.success ? (
+              <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+            ) : (
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
             )}
+            <div>
+              <div style={{ fontWeight: 600 }}>{aiTestResult.success ? "AI Verified" : "Verification Notice"}</div>
+              <div style={{ marginTop: "2px", opacity: 0.9 }}>{aiTestResult.message}</div>
+            </div>
+          </div>
+        )}
 
         {/* Diagnostic History & Ping Latency Log */}
         <div
@@ -772,14 +739,16 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           >
             <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, color: "#e2e8f0" }}>
               <Activity size={14} color="#2dd4bf" />
-              <span>Connection Diagnostics & Latency History</span>
+              <span>Connection Diagnostics &amp; Latency History</span>
             </div>
             {diagnosticHistory.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
                   setDiagnosticHistory([]);
-                  try { sessionStorage.removeItem("campuscue_diag_history"); } catch {}
+                  try {
+                    sessionStorage.removeItem("campuscue_diag_history");
+                  } catch {}
                 }}
                 style={{
                   background: "none",
@@ -797,7 +766,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
 
           {diagnosticHistory.length === 0 ? (
             <div style={{ fontSize: "11.5px", color: "rgba(255, 255, 255, 0.35)", fontStyle: "italic" }}>
-              Click "Test AI Model Connection" below to benchmark live reasoning latency.
+              Click &quot;Test AI Connection&quot; below to benchmark live connection latency.
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -865,7 +834,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           }}
         >
           <ShieldCheck size={16} color="#2dd4bf" style={{ flexShrink: 0 }} />
-          <span>All credentials remain encrypted and masked. No plain text secrets are ever exposed.</span>
+          <span>System credentials remain protected server-side. No plaintext keys are ever exposed in the browser.</span>
         </div>
 
         {/* Modal Actions */}
@@ -878,12 +847,11 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
                 onClick={handleAiTest}
                 disabled={
                   isAiTesting ||
-                  (aiConfig.provider === "openai" && !aiConfig.apiKey.trim()) ||
-                  (aiConfig.provider === "gemini" && isCustomKeyMode && !aiConfig.apiKey.trim())
+                  (aiConfig.provider === "gemini" && !keyValidation.isValid)
                 }
                 style={{ padding: "8px 16px", fontSize: "13px" }}
               >
-                {isAiTesting ? "Testing AI..." : "Test AI Model Connection"}
+                {isAiTesting ? "Testing AI..." : "Test AI Connection"}
               </button>
             )}
           </div>
@@ -892,18 +860,35 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
             <button
               type="button"
               className="chip"
-              onClick={handleResetAi}
+              onClick={handleResetToDefault}
               style={{ padding: "8px 16px", fontSize: "13px" }}
             >
-              Reset to Built-in
+              Reset to System Settings
             </button>
             <button
               type="button"
-              className="btn-primary"
-              onClick={handleSaveAll}
-              style={{ padding: "8px 20px", fontSize: "13.5px" }}
+              className="chip"
+              onClick={onClose}
+              style={{ padding: "8px 16px", fontSize: "13px" }}
             >
-              Save Configuration
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={aiConfig.provider === "gemini" && !keyValidation.isValid}
+              style={{
+                background: aiConfig.provider === "gemini" && !keyValidation.isValid ? "#334155" : "#2dd4bf",
+                color: aiConfig.provider === "gemini" && !keyValidation.isValid ? "#94a3b8" : "#000000",
+                border: "none",
+                borderRadius: "999px",
+                padding: "8px 22px",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: aiConfig.provider === "gemini" && !keyValidation.isValid ? "not-allowed" : "pointer",
+              }}
+            >
+              Save &amp; Sync Settings
             </button>
           </div>
         </div>

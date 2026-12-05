@@ -874,7 +874,7 @@ export async function syncCustomAiConfigToProfile(config: {
  * Loads custom AI config from Supabase user_metadata if available.
  */
 export function loadUserCustomAiConfigFromMetadata(user: User): {
-  provider: "builtin" | "gemini" | "openai";
+  provider: "system" | "gemini" | "builtin";
   apiKey: string;
   model: string;
   enableMemory: boolean;
@@ -882,10 +882,32 @@ export function loadUserCustomAiConfigFromMetadata(user: User): {
   try {
     const customConfig = user.user_metadata?.custom_ai_config;
     if (customConfig && typeof customConfig === "object" && (customConfig.apiKey || customConfig.provider)) {
+      const rawProv = customConfig.provider;
+      const rawKey = typeof customConfig.apiKey === "string" ? customConfig.apiKey.trim() : "";
+      if (
+        rawProv === "openai" ||
+        rawProv === "system" ||
+        (rawProv === "gemini" && (!rawKey || rawKey === "backend-proxy" || rawKey.startsWith("pt_live_")))
+      ) {
+        return {
+          provider: "system",
+          apiKey: "",
+          model: "glm-5.3-flash",
+          enableMemory: customConfig.enableMemory !== false,
+        };
+      }
+      if (rawProv === "builtin") {
+        return {
+          provider: "builtin",
+          apiKey: "",
+          model: "built-in-neural",
+          enableMemory: customConfig.enableMemory !== false,
+        };
+      }
       return {
-        provider: customConfig.provider || "gemini",
-        apiKey: customConfig.apiKey || "",
-        model: customConfig.model || "gemini-flash-lite-latest",
+        provider: "gemini",
+        apiKey: rawKey,
+        model: customConfig.model || "gemini-3.5-flash-lite",
         enableMemory: customConfig.enableMemory !== false,
       };
     }
