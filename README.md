@@ -10,9 +10,9 @@ CanteenCue connects students with live canteen menus, balancing real-time cravin
 [![Release](https://img.shields.io/badge/Release-v1.0-success.svg)](https://github.com/adarsh0044321/canteencue-iter)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20React%2019%20%7C%20TypeScript-brightgreen.svg)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF.svg)](https://vitejs.dev)
-[![AI Engine](https://img.shields.io/badge/AI%20Engine-Gemini%20Flash%20%7C%20Deterministic%20Fallback-blue.svg)](https://ai.google.dev)
+[![AI Engine](https://img.shields.io/badge/AI%20Engine-Adaption%20AI%20%7C%20Personal%20Gemini%20%7C%20Offline-blue.svg)](https://docs.adaptionlabs.ai)
 [![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)](https://supabase.com)
-[![Tests](https://img.shields.io/badge/Tests-36%2F36%20Passing-success.svg)](https://vitest.dev)
+[![Tests](https://img.shields.io/badge/Tests-92%2F92%20Passing-success.svg)](https://vitest.dev)
 [![Linter](https://img.shields.io/badge/Oxlint-0%20Warnings%20%7C%200%20Errors-brightgreen.svg)](https://oxc.rs)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -58,7 +58,7 @@ Real screenshots captured directly from the live CanteenCue ITER platform:
 | AI Model Configuration & Diagnostics | 7-Day Auto-Pruned Chat History Drawer |
 | :---: | :---: |
 | <img src="docs/screenshots/06_ai_model_settings.png" width="460" alt="AI Settings Modal" /> | <img src="docs/screenshots/07_chat_history_7days.png" width="460" alt="7-Day History Drawer" /> |
-| *Google Gemini, OpenAI & deterministic offline fallback selector* | *Searchable decisions with privacy-first 7-day lifecycle* |
+| *System Settings default, personal Gemini key & offline engine selector* | *Searchable decisions with privacy-first 7-day lifecycle* |
 
 ---
 
@@ -74,9 +74,9 @@ flowchart TD
     end
 
     subgraph Router["⚡ Hybrid Routing Gateway"]
-        S2 --> R1{"Gemini API Configured<br/>& Quota Available?"}
-        R1 -- "Yes (Cloud AI)" --> G1["Google Gemini Flash 2.0<br/>(Grounding with 279 Canteen Dishes)"]
-        R1 -- "Rate Limited / Offline" --> D1["Campus Deterministic Decision Engine"]
+        S2 --> R1{"Live AI Active<br/>(Adaption System AI / Gemini BYOK)?"}
+        R1 -- "Yes (Cloud AI Proxy)" --> G1["Adaption AI / Gemini 3.5 Flash-Lite<br/>(Grounding with Campus Menu Catalog)"]
+        R1 -- "Offline / Fallback" --> D1["Campus Deterministic Decision Engine"]
         G1 -- "Stream Response / JSON" --> V1{"Passes Strict Menu Grounding?"}
         V1 -- "Valid Menu Item" --> U1["Render Recommendation Card"]
         V1 -- "Hallucinated Item / Error" --> D1
@@ -191,9 +191,9 @@ flowchart LR
 | **Build & Dev Tooling** | Vite 8.3, Rolldown bundler | Lightning-fast HMR and optimized production asset minification |
 | **Styling & Design** | Glassmorphic CSS Token System | Banquet visual aesthetic, high-contrast typography, mobile responsive |
 | **Database & Auth** | Supabase (PostgreSQL 15, Auth, RLS) | Cloud session persistence, OAuth authentication, user management |
-| **AI Models** | Google Gemini Flash API, OpenAI GPT | Conversational reasoning, intent extraction, meal plan synthesis |
+| **AI Models** | Adaption AI (System Proxy), Personal Google Gemini 3.5 Flash-Lite / 3.8 Flash | Conversational reasoning, intent extraction, meal plan synthesis |
 | **Local Persistence** | LocalStorage, IndexedDB, SessionStorage | Tab-isolated session memory, 7-day chat retention policy |
-| **Code Quality** | Oxlint (Oxc), Vitest 5.0 | Sub-100ms linting and 36 automated unit & scenario test suites |
+| **Code Quality** | Oxlint (Oxc), Vitest 5.0 | Sub-100ms linting and 92 automated unit, security & scenario test cases |
 
 ---
 
@@ -233,7 +233,7 @@ canteencue-iter/
 │   │   ├── preferenceParser.ts  # NLP preference & intent extractor
 │   │   └── recommender.ts       # Candidate scoring, ranking & combo pairing
 │   ├── services/
-│   │   ├── aiService.ts         # Google Gemini & OpenAI API integration
+│   │   ├── aiService.ts         # System AI & custom Gemini key integration
 │   │   ├── authService.ts       # Supabase auth, user registry & guest mode
 │   │   ├── chatDatabase.ts      # 7-Day chat history lifecycle manager
 │   │   ├── hybridRouter.ts      # Cloud AI vs offline engine dispatch logic
@@ -274,13 +274,13 @@ Copy the sample environment file. The application is designed to operate complet
 ```bash
 cp .env.example .env
 ```
-*(Optionally provide your own `VITE_GEMINI_API_KEY` or Supabase project keys in `.env`)*
+*(Configure server-side `ADAPTION_API_KEYS` in `.env` for local proxy testing, and configure them as encrypted secrets in Cloudflare Pages Dashboard for production — never prefix system AI keys with `VITE_`)*
 
 ### 3. Launch Development Server
 ```bash
 npm run dev
 ```
-Navigate to [http://localhost:5173](http://localhost:5173) in your browser.
+Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 4. Build for Production
 ```bash

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import path from "path";
 import { sanitizeErrorMessage } from "../services/aiService";
@@ -25,19 +25,28 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     mockLocalStorage.clear();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("1. Sensitive Credential & Error Message Redaction", () => {
     it("redacts Google Gemini API keys from error messages", () => {
-      const leakedKeyError = "API call failed with status 400: API key not valid. Please pass a valid API key: AIzaSyD9ExampleLeak1234567890abcdef";
+      const leakedKeyError = "API call failed with status 400: API key not valid: AIzaSyD9ExampleLeak1234567890abcdef";
       const sanitized = sanitizeErrorMessage(leakedKeyError);
       expect(sanitized).not.toContain("AIzaSyD9ExampleLeak1234567890abcdef");
       expect(sanitized).toContain("[REDACTED_API_KEY]");
     });
 
-    it("redacts OpenAI secret keys and Bearer tokens from error messages", () => {
+    it("redacts Adaption AI keys (pt_live_...), OpenAI keys, and Bearer tokens", () => {
+      const adaptErr = "Upstream failed using Authorization: Bearer pt_live_example9999888877776666555544443333";
+      const san1 = sanitizeErrorMessage(adaptErr);
+      expect(san1).not.toContain("pt_live_example9999888877776666555544443333");
+      expect(san1).toContain("Bearer [REDACTED]");
+
       const openAiError = "Authorization error: Bearer sk-proj-1234567890abcdefghijklmnopqrstuvwxyz is expired";
-      const sanitized = sanitizeErrorMessage(openAiError);
-      expect(sanitized).not.toContain("sk-proj-1234567890abcdefghijklmnopqrstuvwxyz");
-      expect(sanitized).toContain("Bearer [REDACTED]");
+      const san2 = sanitizeErrorMessage(openAiError);
+      expect(san2).not.toContain("sk-proj-1234567890abcdefghijklmnopqrstuvwxyz");
+      expect(san2).toContain("Bearer [REDACTED]");
     });
 
     it("redacts query parameter API keys and raw endpoint URLs", () => {
@@ -84,13 +93,11 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
 
   describe("3. IDOR & Unauthenticated Cloud Session Protection", () => {
     it("prevents unauthenticated callers from dumping cloud chat histories", async () => {
-      // Mock unauthenticated client
       const sessions = await fetchAllCloudSessions();
       expect(sessions).toEqual([]);
     });
 
     it("blocks unauthenticated callers from issuing cloud session deletes", async () => {
-      // Should cleanly return without exception or unauthorized delete
       await expect(deleteCloudChatSession("target-session-id")).resolves.not.toThrow();
     });
   });
@@ -132,13 +139,13 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
 
   describe("5. Input Length Bounding & ReDoS Resistance", () => {
     it("safely truncates massive inputs in preference parser without freezing or crashing", () => {
-      const massiveInput = "dosa ".repeat(5000); // 25,000 characters
+      const massiveInput = "dosa ".repeat(5000);
       const startTime = Date.now();
       const parsed = parseUserQuery(massiveInput, INITIAL_PREFERENCE_STATE);
       const elapsed = Date.now() - startTime;
 
       expect(parsed).toBeDefined();
-      expect(elapsed).toBeLessThan(500); // Must complete in under 500ms
+      expect(elapsed).toBeLessThan(500);
     });
 
     it("safely evaluates repetitive queries in isFoodRelatedQuery without ReDoS", () => {
@@ -152,7 +159,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     });
 
     it("rejects oversized emails (> 254 chars) and passwords (> 128 chars) in auth", async () => {
-      const oversizedEmail = "a".repeat(250) + "@soa.ac.in"; // 260 chars
+      const oversizedEmail = "a".repeat(250) + "@soa.ac.in";
       const regRes = await registerWithEmailAndPassword(oversizedEmail, "ValidPass123!");
       expect(regRes.success).toBe(false);
       expect(regRes.message).toContain("exceeds maximum permitted length");
@@ -165,7 +172,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
   });
 
   describe("6. Production Security Headers & Secrets Absence", () => {
-    it("verifies public/_headers declares essential HTTP security protections", () => {
+    it("verifies public/_headers declares strict HTTP security protections & locks connect-src", () => {
       const headersPath = path.resolve(process.cwd(), "public/_headers");
       expect(fs.existsSync(headersPath)).toBe(true);
 
@@ -177,9 +184,13 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(content).toContain("Content-Security-Policy");
       expect(content).toContain("script-src 'self'");
       expect(content).not.toContain("script-src 'self' 'unsafe-inline'");
+      expect(content).not.toContain("https://api.openai.com");
+      expect(content).not.toContain("https://generativelanguage.googleapis.com");
       expect(content).toContain("Cross-Origin-Opener-Policy: same-origin-allow-popups");
       expect(content).toContain("Cross-Origin-Resource-Policy");
       expect(content).toContain("Permissions-Policy");
+      expect(content).toContain("/adaption*");
+      expect(content).toContain("/gemini*");
     });
 
     it("verifies .gitignore strictly ignores .env and private certificate files", () => {
@@ -196,10 +207,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       const htmlPath = path.resolve(process.cwd(), "index.html");
       const content = fs.readFileSync(htmlPath, "utf-8");
 
-      // Verify no invalid sizes="any" on favicon.ico
       expect(content).not.toMatch(/href="\/favicon\.ico"[^>]*sizes="any"/);
-
-      // Verify presence of standard square icon declarations
       expect(content).toContain('href="/favicon-48x48.png"');
       expect(content).toContain('href="/favicon-96x96.png"');
       expect(content).toContain('href="/favicon-192x192.png"');
@@ -208,21 +216,17 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(content).toContain('rel="shortcut icon"');
     });
 
-    it("ensures public/favicon.svg is a square SVG with official branding, not Vite template residual", () => {
+    it("ensures public/favicon.svg is a square SVG with official branding", () => {
       const svgPath = path.resolve(process.cwd(), "public/favicon.svg");
       expect(fs.existsSync(svgPath)).toBe(true);
-
       const content = fs.readFileSync(svgPath, "utf-8");
-      // Must not contain default Vite purple color
       expect(content).not.toContain("#863bff");
-      // Must be square (viewBox 0 0 192 192 or width=height)
       expect(content).toContain('viewBox="0 0 192 192"');
     });
 
     it("verifies WebSite structured data defines the brand CanteenCue ITER and canonical URL", () => {
       const htmlPath = path.resolve(process.cwd(), "index.html");
       const content = fs.readFileSync(htmlPath, "utf-8");
-
       expect(content).toContain('"@type": "WebSite"');
       expect(content).toContain('"name": "CanteenCue ITER"');
       expect(content).toContain('"url": "https://canteencue-iter.pages.dev/"');
@@ -246,56 +250,193 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     });
   });
 
-  describe("9. Cloudflare Pages Gemini Serverless Proxy", () => {
-    it("verifies functions/gemini.js exists and exports onRequestPost and onRequestOptions", () => {
-      const funcPath = path.resolve(process.cwd(), "functions/gemini.js");
-      expect(fs.existsSync(funcPath)).toBe(true);
+  describe("9. Adaption AI System Proxy & Gemini Custom-Key Proxy Behavior", () => {
+    it("rejects unauthorized cross-origin calls, invalid HTTP methods, and oversized payloads on /adaption", async () => {
+      // @ts-ignore JS edge module runtime import
+      const adaptionMod = await import("../../functions/adaption.js");
 
-      const content = fs.readFileSync(funcPath, "utf-8");
-      expect(content).toContain("export async function onRequestPost");
-      expect(content).toContain("export async function onRequestOptions");
-      expect(content).toContain("env.GEMINI_API_KEY");
-      expect(content).toContain("env.GEMINI_API_KEYS");
-      expect(content).toContain("Access-Control-Allow-Origin");
-      expect(content).toContain("gemini-2.5-flash");
-      expect(content).toContain("generativelanguage.googleapis.com");
-      expect(content).toContain("candidateKeys");
-      expect(content).toContain("isQuotaOrRateLimit");
-      expect(content).toContain("AbortSignal.timeout");
-      expect(content).toContain("51200");
+      // Cross-origin attacker origin blocked
+      const evilReq = new Request("https://canteencue-iter.pages.dev/adaption", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://evil-attacker.com",
+          "User-Agent": "Mozilla/5.0",
+        },
+        body: JSON.stringify({ prompt: "hi" }),
+      });
+      const evilRes = await adaptionMod.onRequestPost({ request: evilReq, env: { ADAPTION_API_KEYS: "pt_live_1111222233334444" } });
+      expect(evilRes.status).toBe(403);
+
+      // GET method blocked with 405
+      const getReq = new Request("https://canteencue-iter.pages.dev/adaption", { method: "GET" });
+      const getRes = await adaptionMod.onRequestGet({ request: getReq });
+      expect(getRes.status).toBe(405);
+      expect(getRes.headers.get("Allow")).toBe("POST, OPTIONS");
+
+      // Chunked/oversized payload without content-length blocked with 413
+      const hugePayload = JSON.stringify({ prompt: "A".repeat(60000) });
+      const bigReq = new Request("https://canteencue-iter.pages.dev/adaption", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+        },
+        body: hugePayload,
+      });
+      const bigRes = await adaptionMod.onRequestPost({ request: bigReq, env: { ADAPTION_API_KEYS: "pt_live_1111222233334444" } });
+      expect(bigRes.status).toBe(413);
     });
 
-    it("verifies frontend aiService routes Gemini calls to the /gemini backend proxy", () => {
-      const servicePath = path.resolve(process.cwd(), "src/services/aiService.ts");
-      const content = fs.readFileSync(servicePath, "utf-8");
+    it("enforces model allowlist, token clamps, server-side key pool & 429 key failover on /adaption", async () => {
+      // @ts-ignore JS edge module runtime import
+      const adaptionMod = await import("../../functions/adaption.js");
 
-      expect(content).toContain('fetch("/gemini"');
-      // Ensure frontend doesn't directly hit generativelanguage in callGeminiApi or testAiConnection
-      expect(content).not.toMatch(/fetch\(`https:\/\/generativelanguage\.googleapis\.com/);
+      const capturedPayloads: any[] = [];
+      const capturedAuthHeaders: string[] = [];
+      let callNum = 0;
+
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (url: any, init: any) => {
+        expect(String(url)).toBe("https://api.prod.adaptionlabs.ai/api/v1/responses");
+        capturedAuthHeaders.push(init.headers.Authorization);
+        capturedPayloads.push(JSON.parse(init.body));
+        callNum++;
+        if (callNum === 1) {
+          return new Response(JSON.stringify({ error: { message: "Rate limit" } }), { status: 429 });
+        }
+        return new Response(
+          JSON.stringify({
+            status: "completed",
+            output: [
+              { type: "reasoning", content: [] },
+              { type: "message", role: "assistant", content: [{ type: "output_text", text: "{\"type\":\"clarification\",\"summaryText\":\"Ok\"}" }] },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      });
+
+      const req = new Request("https://canteencue-iter.pages.dev/adaption", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.42",
+          "x-gemini-api-key": "AIzaSyAttackerSuppliedShouldBeIgnored",
+        },
+        body: JSON.stringify({
+          model: "unauthorized-expensive-model",
+          instructions: "Be concise.",
+          input: [{ role: "user", content: "suggest spicy food" }],
+          max_output_tokens: 999999,
+        }),
+      });
+
+      const res = await adaptionMod.onRequestPost({
+        request: req,
+        env: { ADAPTION_API_KEYS: "pt_live_testkey_alpha_0001 ,\npt_live_testkey_beta_0002 ,\npt_live_testkey_gamma_0003" },
+      });
+
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json.provider).toBe("adaption");
+      expect(json.text).toContain("clarification");
+
+      // Verify Anti-DoW protections
+      expect(capturedPayloads[0].model).toBe("glm-5.3-flash");
+      expect(capturedPayloads[0].max_output_tokens).toBeLessThanOrEqual(1400);
+      expect(capturedAuthHeaders[0]).not.toContain("AIzaSyAttackerSuppliedShouldBeIgnored");
+      expect(capturedAuthHeaders[0]).not.toBe(capturedAuthHeaders[1]);
     });
 
-    it("verifies functions/gemini.js prioritizes custom student API keys and detects deleted/invalid keys", () => {
-      const funcPath = path.resolve(process.cwd(), "functions/gemini.js");
-      const content = fs.readFileSync(funcPath, "utf-8");
+    it("keeps UI terminology free of internal BYOK/Adaption labels and defaults System Settings to glm-5.3-flash", async () => {
+      // @ts-ignore JS edge module runtime import
+      const { parseApiKeyPool } = await import("../../functions/_shared/security.js");
 
-      expect(content).toContain("cleanedCustomKey");
-      expect(content).toContain("candidateKeys = [cleanedCustomKey");
-      expect(content).toContain("CUSTOM_KEY_INVALID");
-      expect(content).toContain("API_KEY_INVALID");
+      const formattedPool = parseApiKeyPool([
+        "pt_live_alpha_1111111111111111 ,\npt_live_beta_2222222222222222 ,\npt_live_gamma_3333333333333333 ,\npt_live_delta_4444444444444444 ,\npt_live_eps_5555555555555555",
+      ]);
+      expect(formattedPool).toHaveLength(5);
+
+      const modalPath = path.resolve(process.cwd(), "src/components/ApiConfigModal.tsx");
+      const modalContent = fs.readFileSync(modalPath, "utf-8");
+      expect(modalContent).toContain("System Settings");
+      expect(modalContent).toContain("Use Personal Gemini Key");
+      expect(modalContent).toContain("Want to add your own API key? Watch here how:");
+      expect(modalContent).not.toContain("BYOK");
+      expect(modalContent).not.toContain("Target Adaption");
+      expect(modalContent).not.toContain("Cloudflare Serverless Adaption Proxy");
     });
 
-    it("verifies functions/gemini.js implements origin-checked CORS and blocks unauthorized cross-origin requests", () => {
-      const funcPath = path.resolve(process.cwd(), "functions/gemini.js");
-      const content = fs.readFileSync(funcPath, "utf-8");
+    it("enforces user-only Google AI Studio key, blocks OpenAI/Adaption keys, and upgrades gemini-2.5-flash on /gemini", async () => {
+      // @ts-ignore JS edge module runtime import
+      const geminiMod = await import("../../functions/gemini.js");
 
-      expect(content).toContain("isOriginAllowed");
-      expect(content).toContain("canteencue-iter.pages.dev");
-      expect(content).toContain("buildCorsHeaders");
-      expect(content).toContain("Forbidden: Cross-origin request not authorized.");
-      expect(content).toContain("export async function onRequestGet");
-      expect(content).toContain("Method Not Allowed");
-      expect(content).toContain("415");
-      expect(content).toContain("MAX_RATE_ENTRIES");
+      // Missing key -> 401 (NO system Gemini fallback)
+      const noKeyReq = new Request("https://canteencue-iter.pages.dev/gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.77",
+        },
+        body: JSON.stringify({ prompt: "hello" }),
+      });
+      const noKeyRes = await geminiMod.onRequestPost({
+        request: noKeyReq,
+        env: { GEMINI_API_KEY: "should-never-be-used-for-system" },
+      });
+      expect(noKeyRes.status).toBe(401);
+
+      // Adaption pt_live_ key passed to /gemini -> rejected 400
+      const ptKeyReq = new Request("https://canteencue-iter.pages.dev/gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.78",
+          "x-gemini-api-key": "pt_live_11112222333344445555",
+        },
+        body: JSON.stringify({ prompt: "hello" }),
+      });
+      const ptKeyRes = await geminiMod.onRequestPost({ request: ptKeyReq, env: {} });
+      expect(ptKeyRes.status).toBe(400);
+
+      // Deprecated gemini-2.5-flash upgrades cleanly to gemini-3.5-flash-lite and drops temperature
+      let fetchedUrl = "";
+      let sentBody: any = null;
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (url: any, init: any) => {
+        fetchedUrl = String(url);
+        sentBody = JSON.parse(init.body);
+        return new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "{\"type\":\"clarification\"}" }] } }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      });
+
+      const validReq = new Request("https://canteencue-iter.pages.dev/gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.79",
+          "x-gemini-api-key": "AIzaSyValidTestGoogleKey1234567890",
+        },
+        body: JSON.stringify({
+          model: "gemini-2.5-flash",
+          contents: [{ role: "user", parts: [{ text: "hi" }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 500 },
+        }),
+      });
+      const validRes = await geminiMod.onRequestPost({ request: validReq, env: {} });
+      expect(validRes.status).toBe(200);
+      expect(fetchedUrl).toContain("gemini-3.5-flash-lite:generateContent");
+      expect(sentBody.generationConfig.temperature).toBeUndefined();
     });
   });
 
@@ -319,20 +460,24 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(fs.existsSync(envExamplePath)).toBe(true);
 
       const content = fs.readFileSync(envExamplePath, "utf-8");
-      expect(content).not.toContain("AQ.Ab");
       expect(content).not.toContain("AIzaSy");
-      expect(content).toContain("your_gemini_api_key_here");
+      expect(content).not.toMatch(/pt_live_[0-9a-f]{20,}/i);
+      expect(content).toContain("ADAPTION_API_KEYS=pt_live_your_key_1_here");
       expect(content).toContain("your-project.supabase.co");
       expect(content).toContain("your_supabase_anon_jwt_token_here");
     });
 
-    it("ensures public/_headers protects /gemini API from proxy caching and credential leaks", () => {
-      const headersPath = path.resolve(process.cwd(), "public/_headers");
-      const content = fs.readFileSync(headersPath, "utf-8");
+    it("ensures client source bundle never contains server key env names, pt_live_ tokens, or OpenAI provider", () => {
+      const aiSvcPath = path.resolve(process.cwd(), "src/services/aiService.ts");
+      const aiSvcContent = fs.readFileSync(aiSvcPath, "utf-8");
 
-      expect(content).toContain("/gemini*");
-      expect(content).toContain("Cache-Control: no-store, no-cache, must-revalidate");
-      expect(content).toContain("X-Permitted-Cross-Domain-Policies: none");
+      expect(aiSvcContent).not.toContain("VITE_GEMINI_API_KEY");
+      expect(aiSvcContent).not.toContain("VITE_ADAPTION");
+      expect(aiSvcContent).not.toContain("https://api.openai.com");
+      expect(aiSvcContent).not.toContain("https://generativelanguage.googleapis.com");
+      expect(aiSvcContent).not.toMatch(/pt_live_[0-9a-f]{20,}/i);
+      expect(aiSvcContent).toContain('fetch("/adaption"');
+      expect(aiSvcContent).toContain('fetch("/gemini"');
     });
 
     it("ensures application source code contains zero dangerouslySetInnerHTML calls", () => {

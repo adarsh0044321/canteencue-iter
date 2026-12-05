@@ -48,6 +48,56 @@ export function processUserDecision(
     };
   }
 
+  // 2.5 Handle Confirmation / Finalization ("its final now", "yeah ig its final now", "done", "sounds good")
+  if (parsed.intentType === "confirm_choice") {
+    if (lastPrimaryItem) {
+      const item = lastPrimaryItem.item;
+      const price = lastPrimaryItem.selectedPrice;
+      const prep = item.estimatedPreparationTime || 10;
+      return {
+        response: {
+          type: "recommendation",
+          primaryItem: lastPrimaryItem,
+          summaryText: `Got it — ${item.name} from ${item.shop} at ₹${price} is finalized. It usually takes ~${prep} mins to prepare. Enjoy your meal, and let me know if you want to switch or start a new decision.`,
+          whyFitsList:
+            lastPrimaryItem.matchedReasons && lastPrimaryItem.matchedReasons.length > 0
+              ? lastPrimaryItem.matchedReasons
+              : [
+                  `Confirmed selection: ${item.name} (₹${price})`,
+                  `Outlet: ${item.shop}`,
+                  `Estimated prep time: ~${prep} mins`,
+                ],
+          alternatives: [],
+          suggestedFollowUps: [
+            "Suggest a drink or pairing",
+            "Actually, switch to something else",
+            "Start a new decision",
+          ],
+          activePreferences: currentState,
+        },
+        nextState: currentState,
+      };
+    }
+
+    return {
+      response: {
+        type: "clarification",
+        summaryText:
+          "You haven't picked a dish yet. Tell me your budget, craving, or preferred canteen outlet and I'll help you choose one.",
+        whyFitsList: [],
+        alternatives: [],
+        suggestedFollowUps: [
+          "I have ₹100",
+          "Vegetarian food under ₹80",
+          "Something spicy and filling",
+          "Surprise me",
+        ],
+        activePreferences: currentState,
+      },
+      nextState: currentState,
+    };
+  }
+
   // 3. Handle Unrelated Queries (Polite redirection per Section 11 & Scenario L)
   if (parsed.intentType === "unrelated" || parsed.isUnrelated) {
     return {

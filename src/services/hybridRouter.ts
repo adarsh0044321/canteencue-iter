@@ -249,8 +249,12 @@ export function isOfflineEngineConfidentlyCatching(
     return true;
   }
 
-  // 1. If the offline engine gave "I didn't quite catch that...", it definitely did not catch it!
-  if (resp.type === "clarification" && resp.summaryText.includes("didn't quite catch that")) {
+  // 1. If the offline engine gave "I didn't quite catch that..." or needs prior selection, let live AI handle it
+  if (
+    resp.type === "clarification" &&
+    (resp.summaryText.includes("didn't quite catch that") ||
+      resp.summaryText.includes("haven't picked a dish yet"))
+  ) {
     return false;
   }
 
@@ -333,12 +337,26 @@ export async function routeUserDecision(
   // 3. Evaluate query with the offline deterministic model first (acts as 0-token rate limiter)
   const offlineResult = processUserDecision(cleanQuery, currentState, lastPrimaryItem);
 
-  // Check if an online AI model (Gemini or OpenAI) is configured
+  // Check if live online AI (System Adaption AI or personal Gemini API key) is configured
   const aiConfig = getStoredAiConfig();
-  const hasLiveAiKey = aiConfig.provider === "gemini" || (aiConfig.provider !== "builtin" && !!aiConfig.apiKey.trim());
+  const hasLiveAiKey =
+    aiConfig.provider === "system" ||
+    (aiConfig.provider === "gemini" && !!aiConfig.apiKey.trim());
 
-  // Check if offline model caught it with confidence
-  const isOfflineCatching = isOfflineEngineConfidentlyCatching(cleanQuery, offlineResult);
+  const hasPriorConversationalTurn = history.some(
+    (msg) =>
+      msg.sender === "user" &&
+      Boolean(msg.text?.trim()) &&
+      !isStandardTestStatement(msg.text || "")
+  );
+  const isResetQuery = /^(?:reset|start over|start a new decision|new decision)$/i.test(cleanQuery);
+
+  // Check if offline model caught it with confidence.
+  // Once a live session has entered open-ended conversation, keep subsequent non-reset
+  // turns on live AI so tone and multi-turn context stay consistent.
+  const isOfflineCatching =
+    isOfflineEngineConfidentlyCatching(cleanQuery, offlineResult) &&
+    (!hasLiveAiKey || !hasPriorConversationalTurn || isResetQuery);
 
   let result: { response: DecisionResponse; nextState: UserPreferenceState };
   let source: "deterministic_engine" | "live_llm" = "deterministic_engine";

@@ -43,6 +43,7 @@ interface SidebarNavigationProps {
   onSignOut: () => void;
   // AI State
   isAiApiActive?: boolean;
+  aiProvider?: "system" | "gemini" | "builtin";
   // Cute Avatar Mascot
   currentAvatarId: string;
   onOpenAvatarPicker: () => void;
@@ -93,6 +94,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onOpenLogin,
   onSignOut,
   isAiApiActive = false,
+  aiProvider = "system",
   currentAvatarId,
   onOpenAvatarPicker,
 }) => {
@@ -379,7 +381,11 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               <Bot size={16} className="sidebar-nav-icon" />
               <span className="sidebar-nav-label">AI Settings</span>
               <span className="sidebar-badge">
-                {isAiApiActive ? "Gemini" : "Built-in"}
+                {!isAiApiActive || aiProvider === "builtin"
+                  ? "Built-in"
+                  : aiProvider === "gemini"
+                  ? "Gemini"
+                  : "System"}
               </span>
             </button>
           ) : (
@@ -397,7 +403,11 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               <Bot size={18} />
               {hoveredTooltip === "ai-settings" && (
                 <div className="sidebar-rail-tooltip">
-                  {isAiApiActive ? "AI Settings (Gemini)" : "AI Settings (Built-in)"}
+                  {!isAiApiActive || aiProvider === "builtin"
+                    ? "AI Settings (Built-in)"
+                    : aiProvider === "gemini"
+                    ? "AI Settings (Gemini)"
+                    : "AI Settings (System)"}
                 </div>
               )}
             </button>

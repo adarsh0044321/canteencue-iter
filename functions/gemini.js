@@ -1,389 +1,321 @@
 /**
  * Cloudflare Pages Function: /gemini
- * Secure backend proxy for Google Generative Language (Gemini) API.
- * Keeps Google AI Studio API keys securely on the server side.
- * Supports multiple API keys (comma, semicolon, or newline-separated)
- * with automatic load distribution and seamless failover on rate-limits (429/quota).
+ * Dedicated Secure Proxy for Personal Google AI Studio (Gemini) API Keys ONLY.
+ *
+ * Security & Architecture Guarantees:
+ * 1. System requests NEVER route to Google Gemini (System AI uses /adaption + Adaption AI).
+ * 2. Requires a user-supplied Google AI Studio API key (AIza... or AQ....) via x-gemini-api-key header.
+ *    Never stores, logs, echoes, or reads server-side Google Gemini keys.
+ * 3. Uses modern active Gemini 3.x models (defaulting to gemini-3.5-flash-lite) and eliminates
+ *    deprecated gemini-2.5-flash fallback errors.
+ * 4. Enforces strict CORS allowlisting, chunk-safe 50KB limits, IP rate limits, and output token caps.
  */
 
-const ipRateMap = new Map();
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const MAX_REQUESTS_PER_WINDOW = 40;
-const MAX_RATE_ENTRIES = 5000;
+import {
+  buildCorsHeaders,
+  validateRequestOriginAndHeaders,
+  checkRateLimits,
+  readValidatedJsonBody,
+  sanitizeServerError,
+  createMethodNotAllowedResponse,
+  createOptionsResponse,
+} from "./_shared/security.js";
 
-function checkIpRateLimit(ip) {
-  if (!ip) return true;
-  const now = Date.now();
+const DEPRECATED_GEMINI_MODELS = new Set([
+  "gemini-2.5-flash",
+  "gemini-2.5-pro",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite",
+  "gemini-1.5-flash",
+  "gemini-1.5-pro",
+  "gemini-3.5-flash",
+]);
 
-  // Guard against unbounded memory growth under high traffic or scanning
-  if (ipRateMap.size > MAX_RATE_ENTRIES) {
-    for (const [key, record] of ipRateMap.entries()) {
-      if (now - record.start > RATE_LIMIT_WINDOW_MS) {
-        ipRateMap.delete(key);
-      }
-    }
-  }
-
-  const record = ipRateMap.get(ip);
-  if (!record || now - record.start > RATE_LIMIT_WINDOW_MS) {
-    ipRateMap.set(ip, { start: now, count: 1 });
-    return true;
-  }
-  record.count++;
-  return record.count <= MAX_REQUESTS_PER_WINDOW;
-}
-
-/**
- * Validates whether the incoming Origin header is authorized to access this API proxy.
- * Protects against cross-origin quota exhaustion from malicious third-party websites.
- */
-function isOriginAllowed(origin) {
-  if (!origin) return true; // Direct same-origin browser request or non-browser client without Origin header
-  try {
-    const url = new URL(origin);
-    const host = url.hostname.toLowerCase();
-    // Allow production Pages domain and branch preview subdomains
-    if (url.protocol === "https:" && (host === "canteencue-iter.pages.dev" || host.endsWith(".canteencue-iter.pages.dev"))) {
-      return true;
-    }
-    if (url.protocol === "https:" && host.endsWith(".pages.dev")) {
-      return true;
-    }
-    // Allow localhost and local loopback for development and testing
-    if ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1")) {
-      return true;
-    }
-  } catch {
+function isValidGoogleAiStudioKeyFormat(key) {
+  if (!key || typeof key !== "string" || key.length < 20 || key.length > 200 || /\s/.test(key)) {
     return false;
   }
-  return false;
+  return /^(?:AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{15,})$/.test(key);
 }
 
-function buildCorsHeaders(origin) {
-  const allowed = isOriginAllowed(origin);
-  const allowOrigin = allowed && origin ? origin : "https://canteencue-iter.pages.dev";
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-gemini-api-key",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin",
-    "Content-Type": "application/json",
-  };
-}
-
-export async function onRequestOptions(context) {
-  const origin = context?.request?.headers?.get("origin");
-  if (origin && !isOriginAllowed(origin)) {
-    return new Response(
-      JSON.stringify({ error: { message: "Forbidden: Origin not authorized." } }),
-      { status: 403, headers: { "Content-Type": "application/json" } }
-    );
-  }
-
-  return new Response(null, {
-    status: 204,
-    headers: buildCorsHeaders(origin),
-  });
-}
-
-export async function onRequestGet(context) {
-  const origin = context?.request?.headers?.get("origin");
-  const headers = buildCorsHeaders(origin);
-  headers["Allow"] = "POST, OPTIONS";
-  return new Response(
-    JSON.stringify({ error: { message: "Method Not Allowed. This endpoint only accepts POST requests." } }),
-    { status: 405, headers }
-  );
-}
-
-export const onRequestPut = onRequestGet;
-export const onRequestDelete = onRequestGet;
-export const onRequestPatch = onRequestGet;
+export const onRequestOptions = createOptionsResponse;
+export const onRequestGet = createMethodNotAllowedResponse;
+export const onRequestPut = createMethodNotAllowedResponse;
+export const onRequestDelete = createMethodNotAllowedResponse;
+export const onRequestPatch = createMethodNotAllowedResponse;
 
 export async function onRequestPost(context) {
-  const { request, env } = context;
-  const origin = request.headers.get("origin");
+  const { request } = context;
 
-  // Enforce CORS origin verification
-  if (origin && !isOriginAllowed(origin)) {
+  const accessCheck = validateRequestOriginAndHeaders(request);
+  const corsHeaders = buildCorsHeaders(request.headers.get("origin"));
+
+  if (!accessCheck.ok) {
     return new Response(
-      JSON.stringify({ error: { message: "Forbidden: Cross-origin request not authorized." } }),
-      { status: 403, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ error: { message: accessCheck.message } }),
+      { status: accessCheck.status, headers: { "Content-Type": "application/json" } }
     );
   }
 
-  const corsHeaders = buildCorsHeaders(origin);
-
-  // Validate Content-Type
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
     return new Response(
-      JSON.stringify({ error: { message: "Unsupported Media Type: Request Content-Type must be application/json." } }),
+      JSON.stringify({
+        error: { message: "Unsupported Media Type: Request Content-Type must be application/json." },
+      }),
       { status: 415, headers: corsHeaders }
     );
   }
 
-  // 1. Enforce payload size limit (Max 50 KB)
-  const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
-  if (contentLength > 51200) {
+  const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+  const rateCheck = checkRateLimits(clientIp, {
+    bucket: "gemini",
+    perMinute: 35,
+    perHour: 240,
+  });
+
+  if (!rateCheck.allowed) {
     return new Response(
-      JSON.stringify({ error: { message: "Payload Too Large: Maximum request size is 50KB." } }),
-      { status: 413, headers: corsHeaders }
+      JSON.stringify({ error: { message: rateCheck.reason } }),
+      {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          "Retry-After": String(rateCheck.retryAfterSec || 60),
+        },
+      }
     );
   }
 
-  // 2. Server-side Rate Limiting per IP
-  const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
-  if (!checkIpRateLimit(clientIp)) {
+  const bodyResult = await readValidatedJsonBody(request, 51200);
+  if (!bodyResult.ok) {
     return new Response(
-      JSON.stringify({
-        error: {
-          message: "Rate limit exceeded. Please wait a moment before sending more requests.",
-        },
-      }),
-      { status: 429, headers: corsHeaders }
+      JSON.stringify({ error: { message: bodyResult.message } }),
+      { status: bodyResult.status, headers: corsHeaders }
     );
   }
+
+  const body = bodyResult.body;
 
   try {
-    let body;
-    try {
-      body = await request.json();
-    } catch {
+    const rawCustomKey = request.headers.get("x-gemini-api-key") || "";
+    const cleanedCustomKey = rawCustomKey
+      .trim()
+      .replace(/^(?:key|api_key|gemini_api_key|google_api_key)\s*[:=]\s*/i, "")
+      .replace(/^["']|["']$/g, "")
+      .trim();
+
+    if (!cleanedCustomKey || cleanedCustomKey === "backend-proxy") {
       return new Response(
         JSON.stringify({
-          error: { message: "Invalid JSON request body." },
+          error: {
+            code: 401,
+            status: "CUSTOM_KEY_MISSING",
+            message:
+              "A personal Google AI Studio API key is required for Gemini mode. Enter your Gemini key in AI Settings, or switch to System AI (Adaption AI).",
+          },
+        }),
+        { status: 401, headers: corsHeaders }
+      );
+    }
+
+    if (cleanedCustomKey.startsWith("pt_live_") || cleanedCustomKey.startsWith("sk-")) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 400,
+            status: "INVALID_PROVIDER_KEY",
+            message:
+              "Only Google AI Studio API keys (starting with AIza... or AQ....) are accepted here. System AI automatically manages Adaption AI keys server-side.",
+          },
         }),
         { status: 400, headers: corsHeaders }
       );
     }
 
-    // Determine custom key passed by user in header or body
-    const rawCustomKey =
-      request.headers.get("x-gemini-api-key") ||
-      body.customApiKey ||
-      body.apiKey;
-
-    let cleanedCustomKey = null;
-    if (rawCustomKey && typeof rawCustomKey === "string") {
-      const c = rawCustomKey
-        .trim()
-        .replace(/^(?:key|api_key|gemini_api_key|google_api_key)\s*[:=]\s*/i, "")
-        .replace(/^["']|["']$/g, "")
-        .trim();
-      if (c && c !== "backend-proxy") {
-        cleanedCustomKey = c;
-      }
-    }
-
-    // Build the pool of available system API keys from Cloudflare environment
-    const rawSystemKeysString = [
-      env.GEMINI_API_KEY,
-      env.GEMINI_API_KEYS,
-      env.GOOGLE_API_KEY,
-      env.KEY,
-      env.KEYS,
-    ]
-      .filter(Boolean)
-      .join(",");
-
-    const systemKeyPool = Array.from(
-      new Set(
-        rawSystemKeysString
-          .split(/[,\n;]/)
-          .map((k) =>
-            k
-              .trim()
-              .replace(/^(?:key|api_key|gemini_api_key|google_api_key)\s*[:=]\s*/i, "")
-              .replace(/^["']|["']$/g, "")
-              .trim()
-          )
-          .filter(Boolean)
-      )
-    );
-
-    if (!cleanedCustomKey && systemKeyPool.length === 0) {
+    if (!isValidGoogleAiStudioKeyFormat(cleanedCustomKey)) {
       return new Response(
         JSON.stringify({
           error: {
+            code: 400,
+            status: "CUSTOM_KEY_INVALID",
             message:
-              "GEMINI_API_KEY environment variable is not configured in Cloudflare Pages dashboard. Please add it under Settings > Environment variables.",
+              "Invalid Google AI Studio key format. Please verify your key starts with AIza... or AQ.... in AI Settings.",
           },
         }),
-        { status: 500, headers: corsHeaders }
+        { status: 400, headers: corsHeaders }
       );
     }
 
-    // Key prioritization:
-    // When a user provides their personal custom key, ALWAYS attempt it FIRST so their queries count
-    // against their personal Google AI Studio project and quota.
-    // If no custom key is provided, distribute initial key selection randomly across system keys to balance load.
-    let candidateKeys = [];
-    if (cleanedCustomKey) {
-      candidateKeys = [cleanedCustomKey, ...systemKeyPool.filter((k) => k !== cleanedCustomKey)];
-    } else {
-      const startIndex = Math.floor(Math.random() * systemKeyPool.length);
-      candidateKeys = [
-        ...systemKeyPool.slice(startIndex),
-        ...systemKeyPool.slice(0, startIndex),
-      ];
-    }
-
-    // Default model to gemini-3.8-flash (with auto-fallback to gemini-2.5-flash, gemini-flash-latest and gemini-flash-lite-latest)
-    let requestedModel = (body.model || "gemini-3.8-flash").trim();
-    if (requestedModel === "gemini-2.0-flash" || requestedModel === "gemini-1.5-flash") {
-      requestedModel = "gemini-3.8-flash";
+    // Normalize retired/deprecated Gemini models straight to active gemini-3.5-flash-lite
+    let requestedModel = typeof body.model === "string" ? body.model.trim() : "gemini-3.5-flash-lite";
+    if (!requestedModel || DEPRECATED_GEMINI_MODELS.has(requestedModel)) {
+      requestedModel = "gemini-3.5-flash-lite";
     }
 
     const candidateModels = Array.from(
       new Set([
         requestedModel,
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
         "gemini-3.8-flash",
-        "gemini-2.5-flash",
-        "gemini-flash-latest",
+        "gemini-3.6-flash",
         "gemini-flash-lite-latest",
+        "gemini-flash-latest",
       ])
     );
 
-    // Construct the Google Generative Language API payload
-    let googlePayload;
-    if (body.contents) {
-      googlePayload = {
-        contents: body.contents,
+    // Build Google Generative Language payload
+    let baseGooglePayload;
+    if (Array.isArray(body.contents) && body.contents.length > 0) {
+      baseGooglePayload = {
+        contents: body.contents.slice(-10),
         ...(body.system_instruction && { system_instruction: body.system_instruction }),
-        ...(body.generationConfig && { generationConfig: body.generationConfig }),
+        ...(body.generationConfig && { generationConfig: { ...body.generationConfig } }),
         ...(body.safetySettings && { safetySettings: body.safetySettings }),
       };
-    } else if (body.prompt) {
-      googlePayload = {
+    } else if (typeof body.prompt === "string" && body.prompt.trim()) {
+      baseGooglePayload = {
         contents: [
           {
-            parts: [{ text: String(body.prompt) }],
+            parts: [{ text: body.prompt.trim().slice(0, 300) }],
           },
         ],
-        ...(body.generationConfig && { generationConfig: body.generationConfig }),
+        ...(body.generationConfig && { generationConfig: { ...body.generationConfig } }),
       };
     } else {
-      googlePayload = body;
-    }
-
-    // Output token safety clamp (Max 600 tokens)
-    if (googlePayload.generationConfig) {
-      googlePayload.generationConfig.maxOutputTokens = Math.min(
-        googlePayload.generationConfig.maxOutputTokens || 600,
-        600
+      return new Response(
+        JSON.stringify({ error: { message: "Invalid request payload: expected contents or prompt." } }),
+        { status: 400, headers: corsHeaders }
       );
-    } else {
-      googlePayload.generationConfig = { maxOutputTokens: 600 };
     }
 
-    let lastResponse = null;
-    let lastData = null;
-    const MAX_TOTAL_ATTEMPTS = 3;
-    let attemptCount = 0;
+    // Clamp maxOutputTokens strictly on server (anti-abuse)
+    const rawMaxTokens = Number(baseGooglePayload.generationConfig?.maxOutputTokens) || 900;
+    const clampedMaxTokens = Math.min(Math.max(Math.floor(rawMaxTokens), 16), 1200);
+    baseGooglePayload.generationConfig = {
+      ...(baseGooglePayload.generationConfig || {}),
+      maxOutputTokens: clampedMaxTokens,
+    };
 
-    for (const apiKey of candidateKeys) {
-      if (attemptCount >= MAX_TOTAL_ATTEMPTS) break;
+    let lastStatus = 502;
+    let lastErrorData = null;
+    const MAX_MODEL_ATTEMPTS = 4;
+    let attempts = 0;
 
-      for (const model of candidateModels) {
-        if (attemptCount >= MAX_TOTAL_ATTEMPTS) break;
-        attemptCount++;
+    for (const model of candidateModels) {
+      if (attempts >= MAX_MODEL_ATTEMPTS) break;
+      attempts++;
 
-        const googleEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          model
-        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      // Deep-clone payload per model and omit temperature/topP/topK on Gemini 3.x / Flash-Lite variants
+      const modelPayload = {
+        ...baseGooglePayload,
+        generationConfig: { ...baseGooglePayload.generationConfig },
+      };
+      if (model.includes("flash-lite") || model.startsWith("gemini-3")) {
+        delete modelPayload.generationConfig.temperature;
+        delete modelPayload.generationConfig.topP;
+        delete modelPayload.generationConfig.topK;
+      }
 
-        try {
-          const googleResponse = await fetch(googleEndpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(googlePayload),
-            signal: AbortSignal.timeout(9000),
+      const googleEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(cleanedCustomKey)}`;
+
+      try {
+        const googleResponse = await fetch(googleEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(modelPayload),
+          signal: AbortSignal.timeout(10000),
+        });
+
+        const responseData = await googleResponse.json().catch(() => ({}));
+        lastStatus = googleResponse.status;
+        lastErrorData = responseData;
+
+        if (googleResponse.ok) {
+          return new Response(JSON.stringify(responseData), {
+            status: 200,
+            headers: corsHeaders,
           });
+        }
 
-          const responseData = await googleResponse.json().catch(() => ({}));
-          lastResponse = googleResponse;
-          lastData = responseData;
+        const errStr = JSON.stringify(responseData).toLowerCase();
 
-          // If request succeeded (200), return immediately
-          if (googleResponse.ok) {
-            return new Response(JSON.stringify(responseData), {
-              status: 200,
-              headers: corsHeaders,
-            });
-          }
+        // Explicit detection for deleted/revoked/invalid personal Google AI Studio key
+        const isApiKeyInvalidError =
+          (googleResponse.status === 400 || googleResponse.status === 401 || googleResponse.status === 403) &&
+          (errStr.includes("api_key_invalid") ||
+            errStr.includes("api key not valid") ||
+            responseData?.error?.status === "PERMISSION_DENIED");
 
-          // If the student's personal key was deleted or invalidated in Google AI Studio,
-          // return an immediate explicit error so they know their key must be replaced
-          const isApiKeyInvalidError =
-            (googleResponse.status === 400 || googleResponse.status === 403) &&
-            (JSON.stringify(responseData).includes("API_KEY_INVALID") ||
-              JSON.stringify(responseData).toLowerCase().includes("api key not valid") ||
-              responseData?.error?.status === "PERMISSION_DENIED");
+        if (isApiKeyInvalidError) {
+          return new Response(
+            JSON.stringify({
+              error: {
+                code: 401,
+                status: "CUSTOM_KEY_INVALID",
+                message:
+                  "Your personal Google Gemini API key was deleted, revoked, or is invalid in Google AI Studio. Please generate a new key or switch back to System AI in AI Settings.",
+              },
+            }),
+            { status: 401, headers: corsHeaders }
+          );
+        }
 
-          if (isApiKeyInvalidError && apiKey === cleanedCustomKey) {
-            return new Response(
-              JSON.stringify({
-                error: {
-                  code: 401,
-                  status: "CUSTOM_KEY_INVALID",
-                  message:
-                    "Your personal Google Gemini API key was deleted, revoked, or is invalid in Google AI Studio. Please generate a new key or revert to the system key in AI Settings.",
-                },
-              }),
-              { status: 401, headers: corsHeaders }
-            );
-          }
+        // Handle model deprecation / availability / sampling unsupported -> fail over cleanly to next active model
+        const isModelUnavailableOrDeprecated =
+          googleResponse.status === 404 ||
+          googleResponse.status === 503 ||
+          (googleResponse.status === 400 &&
+            (errStr.includes("no longer available") ||
+              errStr.includes("deprecated") ||
+              errStr.includes("not found") ||
+              errStr.includes("not supported") ||
+              errStr.includes("temperature")));
 
-          // If rate-limited (429) or quota exceeded, try next key in the pool (e.g. fallback to system pool)
-          const isQuotaOrRateLimit =
-            googleResponse.status === 429 ||
-            responseData?.error?.code === 429 ||
-            responseData?.error?.status === "RESOURCE_EXHAUSTED" ||
-            JSON.stringify(responseData).toLowerCase().includes("quota") ||
-            JSON.stringify(responseData).toLowerCase().includes("rate limit");
-
-          if (isQuotaOrRateLimit && candidateKeys.length > 1) {
-            console.warn("Gemini key hit quota/rate-limit, failing over to next key in pool");
-            break; // Try next key in candidateKeys
-          }
-
-          // If model is retired (404) or temporarily congested (503), try next candidate model
-          if (googleResponse.status === 404 || googleResponse.status === 503) {
-            console.warn(`Model ${model} returned ${googleResponse.status}, failing over to next model`);
-            continue;
-          }
-
-          // If it's a 400 Bad Request in user prompt, stop
-          if (googleResponse.status === 400) {
-            break;
-          }
-        } catch (networkErr) {
-          lastData = { error: { message: networkErr.name === "TimeoutError" ? "Upstream AI service timed out." : networkErr.message } };
+        if (isModelUnavailableOrDeprecated) {
+          console.warn(`Gemini model ${model} returned ${googleResponse.status} (${responseData?.error?.message || "unavailable"}), failing over to next active model`);
           continue;
         }
+
+        // Rate limit or other client error on user's personal key
+        break;
+      } catch (networkErr) {
+        lastStatus = networkErr?.name === "TimeoutError" ? 504 : 502;
+        lastErrorData = {
+          error: {
+            message:
+              networkErr?.name === "TimeoutError"
+                ? "Upstream Gemini AI service timed out."
+                : sanitizeServerError(networkErr?.message || "Network error"),
+          },
+        };
+        continue;
       }
     }
 
-    // Return the last response received if all candidate keys were exhausted
+    const sanitizedMsg = sanitizeServerError(
+      lastErrorData?.error?.message || "Failed to connect to Google Gemini API with your custom key."
+    );
+
     return new Response(
-      JSON.stringify(
-        lastData || { error: { message: "All Gemini API keys in pool failed." } }
-      ),
-      {
-        status: lastResponse ? lastResponse.status : 502,
-        headers: corsHeaders,
-      }
+      JSON.stringify({
+        error: {
+          code: lastStatus,
+          status: lastErrorData?.error?.status || "GEMINI_ERROR",
+          message: sanitizedMsg,
+        },
+      }),
+      { status: lastStatus, headers: corsHeaders }
     );
   } catch {
     return new Response(
       JSON.stringify({
-        error: {
-          message: "An unexpected server error occurred in Gemini proxy.",
-        },
+        error: { message: "An unexpected server error occurred in Gemini custom-key proxy." },
       }),
       { status: 500, headers: corsHeaders }
     );

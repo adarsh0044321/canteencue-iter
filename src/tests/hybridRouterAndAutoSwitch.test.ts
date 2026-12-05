@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
 // Polyfill localStorage and window for node test runner
 const storageMap = new Map<string, string>();
@@ -21,6 +21,11 @@ import { INITIAL_PREFERENCE_STATE } from "../engine/conversationState";
 import * as aiService from "../services/aiService";
 
 describe("Hybrid Router & Auto-Switching to Online AI", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    mockLocalStorage.clear();
+  });
+
   describe("1. isFoodRelatedQuery (Non-food guard for rate limiting)", () => {
     it("recognizes food, canteen, and dining queries as food-related", () => {
       expect(isFoodRelatedQuery("damnnnn dosa isn't light")).toBe(true);
@@ -69,10 +74,7 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(result.response.type).toBe("redirect");
       expect(result.response.summaryText).toContain("I am CanteenCue");
       expect(result.response.summaryText).toContain("campus canteen food decision assistant");
-      // Verify processAiDecision was NEVER called!
       expect(processAiSpy).not.toHaveBeenCalled();
-
-      processAiSpy.mockRestore();
     });
   });
 
@@ -99,12 +101,11 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(isOfflineEngineConfidentlyCatching("okay maybe somethinh more lighter", offlineLighter)).toBe(false);
     });
 
-    it("auto-switches to configured online AI model when offline model isn't catching it", async () => {
-      // Mock an active online AI config
+    it("auto-switches to System AI (Adaption AI) with zero client API keys required", async () => {
       vi.spyOn(aiService, "getStoredAiConfig").mockReturnValue({
-        provider: "gemini",
-        apiKey: "test-valid-key",
-        model: "gemini-flash-lite-latest",
+        provider: "system",
+        apiKey: "",
+        model: aiService.ADAPTION_DEFAULT_MODEL,
         enableMemory: true,
       });
 
@@ -124,20 +125,16 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
 
       const result = await routeUserDecision("pizza", [], INITIAL_PREFERENCE_STATE);
 
-      // Successfully auto-switched to live LLM!
       expect(result.source).toBe("live_llm");
       expect(processAiSpy).toHaveBeenCalledWith("pizza", [], INITIAL_PREFERENCE_STATE, undefined);
       expect(result.response.summaryText).toContain("We don't serve pizza");
-
-      processAiSpy.mockRestore();
-      vi.restoreAllMocks();
     });
 
-    it("displays whatever Gemini replies even if Gemini says it doesn't understand", async () => {
+    it("displays live AI clarification response without forcing food items", async () => {
       vi.spyOn(aiService, "getStoredAiConfig").mockReturnValue({
-        provider: "gemini",
-        apiKey: "test-valid-key",
-        model: "gemini-flash-lite-latest",
+        provider: "system",
+        apiKey: "",
+        model: aiService.ADAPTION_DEFAULT_MODEL,
         enableMemory: true,
       });
 
@@ -161,8 +158,6 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(result.response.type).toBe("clarification");
       expect(result.response.summaryText).toContain("I don't quite understand");
       expect(result.response.primaryItem).toBeUndefined();
-
-      vi.restoreAllMocks();
     });
   });
 
@@ -202,64 +197,228 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
     });
   });
 
-  describe("5. Shared API Key Pool & Failover Rotation", () => {
-    it("manages pool of shared API keys with rotation and cooldown failover", () => {
-      aiService.addSystemGeminiPoolKeys(["test_key_1", "test_key_2", "test_key_3"]);
-      expect(aiService.SYSTEM_GEMINI_KEYS_POOL).toContain("test_key_1");
-      expect(aiService.SYSTEM_GEMINI_KEYS_POOL).toContain("test_key_2");
+  describe("5. Custom Google Gemini Key Mode & Legacy Config Migration", () => {
+    it("validates only Google AI Studio keys and blocks OpenAI/Adaption/malformed keys", () => {
+      expect(aiService.validateGeminiCustomApiKey("AIzaSyValidCustomKeyExample1234567890").isValid).toBe(true);
+      expect(aiService.validateGeminiCustomApiKey("AQ.ExampleDummyGoogleAiKeyToken12345678").isValid).toBe(true);
 
-      const keyA = aiService.getRotatedSystemKey();
-      const keyB = aiService.getRotatedSystemKey();
-      expect(keyA).toBeDefined();
-      expect(keyB).toBeDefined();
+      const adaptCheck = aiService.validateGeminiCustomApiKey("pt_live_exampledummykey1234567890abcdef123456");
+      expect(adaptCheck.isValid).toBe(false);
+      expect(adaptCheck.reason).toContain("System Settings");
 
-      // Test cooling down rate-limited key
-      aiService.markSystemKeyCoolingDown("test_key_1");
-      const rotated = aiService.getRotatedSystemKey();
-      expect(rotated).not.toBe("test_key_1");
+      const openAiCheck = aiService.validateGeminiCustomApiKey("sk-proj-1234567890abcdefghijklmnopqrstuvwxyz");
+      expect(openAiCheck.isValid).toBe(false);
+      expect(openAiCheck.reason).toContain("OpenAI");
     });
 
-    it("routes conversational queries directly to online AI without trial barriers", async () => {
-      vi.spyOn(aiService, "getStoredAiConfig").mockReturnValue({
-        provider: "gemini",
-        apiKey: aiService.SYSTEM_GEMINI_KEY,
-        model: "gemini-flash-lite-latest",
-        enableMemory: true,
-      });
-
-      const result = await routeUserDecision(
-        "damnnnn dosa isn't light", // triggers online reasoning
-        [],
-        INITIAL_PREFERENCE_STATE
+    it("migrates legacy OpenAI and empty-key Gemini configs cleanly to System Adaption AI without trials", () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "openai", apiKey: "sk-old-key", model: "gpt-4o", enableMemory: true })
       );
+      const migratedOpenAi = aiService.getStoredAiConfig();
+      expect(migratedOpenAi.provider).toBe("system");
+      expect(migratedOpenAi.apiKey).toBe("");
+      expect(migratedOpenAi.model).toBe("glm-5.3-flash");
 
-      // Verify it does not hit any trial block
-      expect(result.response.summaryText).not.toContain("3-day free AI trial has ended");
-      expect(result.response.summaryText).not.toContain("Trial Period Concluded");
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "gemini", apiKey: "", model: "gemini-2.5-flash", enableMemory: true })
+      );
+      const migratedEmptyGemini = aiService.getStoredAiConfig();
+      expect(migratedEmptyGemini.provider).toBe("system");
+      expect(migratedEmptyGemini.apiKey).toBe("");
+      expect(migratedEmptyGemini.model).toBe("glm-5.3-flash");
 
-      vi.restoreAllMocks();
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({
+          provider: "gemini",
+          apiKey: "AIzaSyCustomUserKeyExample1234567890",
+          model: "gemini-2.5-flash",
+          enableMemory: true,
+        })
+      );
+      const upgradedGemini = aiService.getStoredAiConfig();
+      expect(upgradedGemini.provider).toBe("gemini");
+      expect(upgradedGemini.model).toBe("gemini-3.5-flash-lite");
     });
 
-    it("supports switching to custom key and routes without restrictions", async () => {
-      vi.spyOn(aiService, "getStoredAiConfig").mockReturnValue({
-        provider: "gemini",
-        apiKey: "AIzaSyCustomKey999",
-        model: "gemini-flash-lite-latest",
-        enableMemory: true,
-      });
+    it("parses raw JSON, thinking tags, truncated JSON, and natural prose without error", () => {
+      const fenced = "<think>reasoning step</think>\n```json\n{\"type\":\"recommendation\",\"primaryItemName\":\"Paneer Roll\",\"summaryText\":\"Try Paneer Roll\"}\n```";
+      const parsed = aiService.parseLlmJsonSafely(fenced);
+      expect(parsed.type).toBe("recommendation");
+      expect(parsed.primaryItemName).toBe("Paneer Roll");
 
-      expect(aiService.isSystemGeminiKey("AIzaSyCustomKey999")).toBe(false);
+      const truncated = "{\"type\":\"recommendation\",\"primaryItemName\":\"Italiano Maggi\",\"summaryText\":\"Go for Italiano Maggi under ₹90!\"";
+      const recoveredTruncated = aiService.parseLlmJsonSafely(truncated);
+      expect(recoveredTruncated.type).toBe("recommendation");
+      expect(recoveredTruncated.primaryItemName).toBe("Italiano Maggi");
+      expect(recoveredTruncated.summaryText).toContain("Italiano Maggi");
 
-      const result = await routeUserDecision(
-        "tell me a quick breakfast",
-        [],
-        INITIAL_PREFERENCE_STATE
+      const plainProse = "I recommend grabbing a Paneer Roll from Anna's Restaurant since it takes only ~10 minutes!";
+      const recoveredProse = aiService.parseLlmJsonSafely(plainProse);
+      expect(recoveredProse.type).toBe("recommendation");
+      expect(recoveredProse.primaryItemName).toBe("Paneer Roll");
+
+      const dirtyText = "[Recommended: Chilly Veg Manchurian at ₹100] Got it — no more dry stuff! [MARK_UNAVAILABLE]";
+      expect(aiService.cleanUserFacingSummaryText(dirtyText)).toBe("Got it — no more dry stuff!");
+    });
+
+    it("hides technical proxy/JSON errors from end users under System Settings via silent offline degradation", async () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
       );
 
-      expect(result.response).toBeDefined();
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(JSON.stringify({ error: { message: "Upstream malformed output" } }), { status: 502 })
+      );
+
+      const res = await aiService.processAiDecision("what should i eat today bestie", [], INITIAL_PREFERENCE_STATE);
+      expect(res.response.apiErrorDetails).toBeUndefined();
+      expect(res.response.summaryText).not.toContain("Live AI Service Notice");
+      expect(res.response.summaryText).not.toContain("JSON");
+      expect(res.response.summaryText).not.toContain("502");
+    });
+
+    it("seamlessly fails over to System Adaption AI (/adaption) when personal Gemini key is invalid", async () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({
+          provider: "gemini",
+          apiKey: "AIzaSyDeletedUserKey123456789012345",
+          model: "gemini-3.5-flash-lite",
+          enableMemory: true,
+        })
+      );
+
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any) => {
+        const url = String(input);
+        if (url === "/gemini") {
+          return new Response(
+            JSON.stringify({
+              error: {
+                code: 401,
+                status: "CUSTOM_KEY_INVALID",
+                message: "Your personal Google Gemini API key was deleted or revoked.",
+              },
+            }),
+            { status: 401, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url === "/adaption") {
+          return new Response(
+            JSON.stringify({
+              text: JSON.stringify({
+                type: "recommendation",
+                primaryItemName: "Italiano Maggi",
+                selectedPortion: "standard",
+                summaryText: "Italiano Maggi is a warm, quick Italian-inspired Maggi pick!",
+                whyFitsList: ["Warm comfort snack"],
+                combination: null,
+                alternatives: [],
+                suggestedFollowUps: ["Something spicy"],
+                updatedState: { budget: null, dietary: null, cravings: ["cheesy"], availableTime: null, exclusions: [] },
+              }),
+              model: "glm-5.3-flash",
+              provider: "adaption",
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        return new Response("Not Found", { status: 404 });
+      });
+
+      const result = await aiService.processAiDecision("pizza", [], INITIAL_PREFERENCE_STATE);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      expect(result.response.primaryItem?.item.name).toBe("Italiano Maggi");
+      expect(result.response.whyFitsList.some((w) => w.includes("System Settings"))).toBe(true);
       expect(result.response.summaryText).not.toContain("trial");
+    });
 
-      vi.restoreAllMocks();
+    it("enforces consistent English tone rules in instructions within the 14k limit and keeps live sessions on live_llm", async () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
+      );
+
+      let capturedBody: { instructions?: string } | null = null;
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input: any, init?: RequestInit) => {
+        capturedBody = JSON.parse(String(init?.body || "{}"));
+        return new Response(
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "recommendation",
+              primaryItemName: "Paneer Roll",
+              selectedPortion: "standard",
+              summaryText: "I recommend Paneer Roll from Anna's Restaurant & Catering at ₹69 for a fresh, light bite.",
+              whyFitsList: ["Vegetarian", "Within ₹80 budget"],
+              combination: null,
+              alternatives: [],
+              suggestedFollowUps: ["Something cheaper"],
+              updatedState: { budget: 80, dietary: "vegetarian", cravings: ["light"], availableTime: null, exclusions: [] },
+            }),
+            model: "glm-5.3-flash",
+            provider: "adaption",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      });
+
+      // Empty history preserves 0-token offline fast-path
+      const freshRoute = await routeUserDecision("Vegetarian food under ₹80", [], INITIAL_PREFERENCE_STATE);
+      expect(freshRoute.source).toBe("deterministic_engine");
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      // Multi-turn session with prior conversational turn stays on live_llm for consistent tone
+      const sessionHistory = [
+        {
+          id: "u1",
+          sender: "user" as const,
+          timestamp: 1,
+          text: "omg aree u serios not that heavy something light i meant",
+        },
+        {
+          id: "a1",
+          sender: "assistant" as const,
+          timestamp: 2,
+          text: "Got it, let's switch to something light.",
+        },
+      ];
+
+      const continuedRoute = await routeUserDecision("Vegetarian food under ₹80", sessionHistory, INITIAL_PREFERENCE_STATE);
+      expect(continuedRoute.source).toBe("live_llm");
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(continuedRoute.response.primaryItem?.item.name).toBe("Paneer Roll");
+      expect(capturedBody?.instructions).toContain("TONE & VOICE");
+      expect(capturedBody?.instructions).toContain("CONFIRMATIONS");
+      expect(capturedBody?.instructions?.length || 0).toBeLessThan(14000);
+    });
+
+    it("locks confirmation phrases on the prior recommended dish when offline or failing over", async () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "builtin", apiKey: "", model: "builtin", enableMemory: true })
+      );
+
+      const spicyTurn = await routeUserDecision("₹100, vegetarian, spicy", [], INITIAL_PREFERENCE_STATE);
+      const rollTurn = await routeUserDecision("Can I get Paneer Roll?", [], spicyTurn.nextState, spicyTurn.response.primaryItem);
+      expect(rollTurn.response.primaryItem?.item.name).toBe("Paneer Roll");
+
+      const confirmRoute = await routeUserDecision(
+        "yeah ig its final now",
+        [
+          { id: "u1", sender: "user", timestamp: 1, text: "Can I get Paneer Roll?" },
+          { id: "a1", sender: "assistant", timestamp: 2, text: "How about Paneer Roll?" },
+        ],
+        rollTurn.nextState,
+        rollTurn.response.primaryItem
+      );
+
+      expect(confirmRoute.response.primaryItem?.item.name).toBe("Paneer Roll");
+      expect(confirmRoute.response.alternatives).toEqual([]);
+      expect(confirmRoute.response.combination).toBeUndefined();
     });
   });
 });
