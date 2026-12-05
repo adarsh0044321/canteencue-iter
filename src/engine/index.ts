@@ -113,7 +113,7 @@ export function processUserDecision(
     };
   }
 
-  // 3.4 Handle Off-Menu Food Queries (e.g. "pizza", "burger", "pasta")
+  // 3.4 Handle Off-Menu Food Queries (e.g. "shawarma", "tacos", "sushi")
   if (parsed.intentType === "off_menu_item") {
     const dish = parsed.specificItemQuery || "That dish";
     const allItems = getMenuItems();
@@ -152,7 +152,7 @@ export function processUserDecision(
           ],
         },
         alternatives: alts,
-        summaryText: `${dish} isn't served at the campus canteens (our 6 outlets specialize in fresh rolls, noodles, South Indian dosas, thalis, biryani, Maggi, and fruit juices). Instead, I recommend ${maggiItem.name} from ${maggiItem.shop} for a delicious comfort meal!`,
+        summaryText: `${dish} isn't served at the campus canteens (our 10 outlets specialize in pizza, burgers, wraps, waffles, momos, pasta, rolls, noodles, South Indian dosas, thalis, biryani, Maggi, juices, and ice creams). Instead, I recommend ${maggiItem.name} from ${maggiItem.shop} for a delicious comfort meal!`,
         whyFitsList: [
           `${dish} is not served at campus canteens`,
           `Recommended campus alternative: ${maggiItem.name}`,
@@ -160,7 +160,7 @@ export function processUserDecision(
         ],
         suggestedFollowUps: [
           `Tell me more about ${maggiItem.name}`,
-          "Show me MAGGIE POINT menu",
+          "Show me URBAN FLAVOURS menu",
           "Vegetarian food under ₹80",
           "What rolls do you have?",
         ],
@@ -194,7 +194,7 @@ export function processUserDecision(
         whyFitsList: [
           "Cloud AI: Google Gemini Flash (Multi-turn conversational memory)",
           "Deterministic Fallback: CanteenCue Campus Decision Engine (Zero downtime)",
-          "Catalog: 6 campus canteen outlets with 279 in-stock dishes",
+          "Catalog: 10 campus canteen outlets with 800+ dishes",
         ],
         alternatives: [],
         suggestedFollowUps: [

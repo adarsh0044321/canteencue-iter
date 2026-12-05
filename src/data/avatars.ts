@@ -27,6 +27,28 @@ export function getRandomAvatarId(): string {
 }
 
 const STORAGE_KEY = "canteencue_user_avatar_id";
+const MANUAL_OVERRIDE_KEY = "canteencue_avatar_manual_override";
+
+export function hasManualAvatarOverride(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(MANUAL_OVERRIDE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function setManualAvatarOverride(active: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (active) {
+      localStorage.setItem(MANUAL_OVERRIDE_KEY, "true");
+    } else {
+      localStorage.removeItem(MANUAL_OVERRIDE_KEY);
+    }
+    window.dispatchEvent(new Event("avatar-changed"));
+  } catch {}
+}
 
 export function getStoredAvatarId(): string {
   if (typeof window === "undefined") return "boba-cat";

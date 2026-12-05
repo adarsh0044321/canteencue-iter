@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   registerWithEmailAndPassword,
   signInWithPassword,
+  resendVerificationEmail,
   sendPasswordResetOtp,
   signInWithGoogle,
   setGuestMode,
@@ -60,15 +61,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       onClick: () => void;
     };
   } | null>(() => {
-    if (typeof window !== "undefined" && window.location.hash) {
-      const hash = window.location.hash;
-      if (hash.includes("error_description=")) {
-        const params = new URLSearchParams(hash.replace(/^#/, ""));
-        const desc = params.get("error_description") || "Google Sign-In failed.";
+    if (typeof window !== "undefined") {
+      const rawParams =
+        (window.location.hash && window.location.hash.includes("error_description=")
+          ? window.location.hash.replace(/^#/, "")
+          : "") ||
+        (window.location.search && window.location.search.includes("error_description=")
+          ? window.location.search.replace(/^\?/, "")
+          : "");
+      if (rawParams) {
+        const params = new URLSearchParams(rawParams);
+        const desc = params.get("error_description") || "Verification or sign-in failed.";
         window.history.replaceState(null, "", window.location.pathname);
         return {
           type: "error",
-          text: `Google OAuth note: ${decodeURIComponent(desc.replace(/\+/g, " "))}. You can sign in directly with your SOA email & password.`,
+          text: `Authentication notice: ${decodeURIComponent(desc.replace(/\+/g, " "))}. You can sign in directly with your @gmail.com email & password or request a new link.`,
         };
       }
     }
@@ -85,7 +92,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     e.preventDefault();
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
-      setStatusMessage({ type: "error", text: "Please enter both your college email and password." });
+      setStatusMessage({ type: "error", text: "Please enter both your Gmail address and password." });
       return;
     }
 
@@ -93,7 +100,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     if (!emailValidation.isValid) {
       setStatusMessage({
         type: "error",
-        text: emailValidation.reason || "Please enter a valid personal or university email address.",
+        text: emailValidation.reason || "Only valid @gmail.com email addresses are accepted.",
       });
       return;
     }
@@ -116,6 +123,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setTimeout(() => {
         onAuthSuccess(trimmedEmail);
       }, 400);
+    } else if (result.requiresEmailVerification) {
+      setStatusMessage({
+        type: "error",
+        text: result.message,
+        action: {
+          label: "Resend Verification Link",
+          onClick: async () => {
+            setIsLoading(true);
+            const resendRes = await resendVerificationEmail(trimmedEmail);
+            setIsLoading(false);
+            setStatusMessage({
+              type: resendRes.success ? "info" : "error",
+              text: resendRes.message,
+            });
+          },
+        },
+      });
     } else {
       if (result.isAccountNotFound) {
         const namePart = trimmedEmail.split("@")[0].replace(/[._\d-]+/g, " ").trim();
@@ -123,7 +147,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         setStatusMessage({
           type: "error",
-          text: `No account found for "${trimmedEmail}". New to CampusCue?`,
+          text: `No account found for "${trimmedEmail}". New to CanteenCue?`,
           action: {
             label: "Create an Account / Sign Up",
             onClick: () => {
@@ -134,7 +158,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               }
               setStatusMessage({
                 type: "info",
-                text: "Switched to Sign Up. We've preserved your email and password—click Create Account to finish!",
+                text: "Switched to Sign Up. We've preserved your Gmail and password—click Create Account to finish!",
               });
             },
           },
@@ -148,9 +172,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   // 2. Sign Up / Register (Mode: "signup")
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = fullName.trim().replace(/\s+/g, " ");
+    if (trimmedName.length < 2) {
+      setStatusMessage({ type: "error", text: "Please enter your full name (at least 2 characters)." });
+      return;
+    }
+
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setStatusMessage({ type: "error", text: "Please enter your college email address (e.g. jaisingh@soa.ac.in)." });
+      setStatusMessage({ type: "error", text: "Please enter your Gmail address (e.g. yourname@gmail.com)." });
       return;
     }
 
@@ -158,7 +188,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     if (!emailValidation.isValid) {
       setStatusMessage({
         type: "error",
-        text: emailValidation.reason || "Please enter a valid personal or university email address.",
+        text: emailValidation.reason || "Only valid @gmail.com email addresses are accepted.",
       });
       return;
     }
@@ -176,7 +206,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsLoading(true);
     setStatusMessage(null);
 
-    const result = await registerWithEmailAndPassword(trimmedEmail, password);
+    const result = await registerWithEmailAndPassword(trimmedEmail, password, trimmedName);
     setIsLoading(false);
 
     if (result.alreadyExists) {
@@ -189,7 +219,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             setAuthMode("signin");
             setStatusMessage({
               type: "info",
-              text: "Switched to Sign In. Your email and password are preserved—click Login to continue!",
+              text: "Switched to Sign In. Your Gmail and password are preserved—click Login to continue!",
             });
           },
         },
@@ -197,9 +227,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    if (result.requiresEmailVerification) {
+      if (rememberMe) {
+        saveAccountProfile(trimmedEmail, trimmedName);
+        setSavedAccount(getStoredSavedAccount());
+      }
+      setAuthMode("signin");
+      setStatusMessage({
+        type: "info",
+        text: result.message,
+      });
+      return;
+    }
+
     if (result.success) {
       if (rememberMe) {
-        saveAccountProfile(trimmedEmail, fullName.trim() || undefined);
+        saveAccountProfile(trimmedEmail, trimmedName);
         setSavedAccount(getStoredSavedAccount());
       }
       setStatusMessage({ type: "success", text: result.message });
@@ -227,7 +270,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsLoading(false);
 
     if (result.success) {
-      saveAccountProfile(savedAccount.email, savedAccount.name, savedAccount.avatarId);
+      saveAccountProfile(savedAccount.email, savedAccount.name, savedAccount.avatarId, savedAccount.avatarUrl);
       setStatusMessage({ type: "success", text: result.message });
       setTimeout(() => {
         onAuthSuccess(savedAccount.email);
@@ -249,7 +292,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setStatusMessage({
         type: "error",
         text: result.isProviderDisabled
-          ? "Google OAuth provider is not yet activated in your Supabase Auth Dashboard (Authentication → Providers → Google). You can sign in or register with your college email & password."
+          ? "Google OAuth provider is not yet activated in your Supabase Auth Dashboard (Authentication → Providers → Google). You can sign in or register with your @gmail.com address & password."
           : result.message,
       });
     }
@@ -259,7 +302,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const handleForgotPassword = async () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setStatusMessage({ type: "error", text: "Please enter your college email address above to reset password." });
+      setStatusMessage({ type: "error", text: "Please enter your @gmail.com address above to reset password." });
       return;
     }
 
@@ -493,12 +536,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <form onSubmit={handleSignIn}>
                   {/* Email */}
                   <div className="login-input-group">
-                    <label className="login-label">Email</label>
+                    <label className="login-label">Gmail Address</label>
                     <div className="login-input-wrap">
                       <input
                         type="email"
                         className="login-input"
-                        placeholder="student@soa.ac.in or your email"
+                        placeholder="yourname@gmail.com"
                         value={email}
                         maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
@@ -620,28 +663,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <form onSubmit={handleSignUp}>
                   {/* Full Name */}
                   <div className="login-input-group">
-                    <label className="login-label">Full Name</label>
+                    <label className="login-label">Full Name *</label>
                     <div className="login-input-wrap">
                       <input
                         type="text"
                         className="login-input"
                         placeholder="e.g. Jai Singh"
                         value={fullName}
+                        minLength={2}
                         maxLength={60}
                         onChange={(e) => setFullName(e.target.value)}
+                        required
                         disabled={isLoading}
                       />
                     </div>
                   </div>
 
-                  {/* College Email */}
+                  {/* Gmail Email */}
                   <div className="login-input-group">
-                    <label className="login-label">College Email</label>
+                    <label className="login-label">Gmail Address</label>
                     <div className="login-input-wrap">
                       <input
                         type="email"
                         className="login-input"
-                        placeholder="student@soa.ac.in"
+                        placeholder="yourname@gmail.com"
                         value={email}
                         maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
@@ -652,7 +697,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     {email.trim().length > 0 && (() => {
                       const cat = getEmailCategory(email);
                       if (cat.type === "empty") return null;
-                      const isPositive = cat.type === "soa" || cat.type === "university" || cat.type === "standard";
+                      const isPositive = cat.type === "standard";
                       return (
                         <div
                           style={{
@@ -769,6 +814,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <div className="login-welcome-avatar">
                     <AvatarGraphic
                       avatarId={savedAccount.avatarId || "samosa-monkey"}
+                      imageUrl={savedAccount.avatarUrl || null}
                       size={76}
                     />
                   </div>

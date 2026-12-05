@@ -1,12 +1,37 @@
-import React from "react";
+import React, { useState } from "react";
 import { CUTE_AVATARS } from "../data/avatars";
 
 export const AvatarGraphic: React.FC<{
   avatarId: string;
+  imageUrl?: string | null;
   size?: number;
   className?: string;
-}> = ({ avatarId, size = 36, className = "" }) => {
+}> = ({ avatarId, imageUrl = null, size = 36, className = "" }) => {
   const meta = CUTE_AVATARS.find((a) => a.id === avatarId) || CUTE_AVATARS[0];
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const imgFailed = Boolean(imageUrl && failedImageUrl === imageUrl);
+
+  if (imageUrl && !imgFailed) {
+    return (
+      <img
+        src={imageUrl}
+        alt={meta.name}
+        width={size}
+        height={size}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedImageUrl(imageUrl)}
+        className={className}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: "50%",
+          objectFit: "cover",
+          display: "block",
+          flexShrink: 0,
+        }}
+      />
+    );
+  }
 
   return (
     <svg

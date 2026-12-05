@@ -10,7 +10,13 @@ import { ApiConfigModal } from "./components/ApiConfigModal";
 import { LoginPage } from "./components/LoginPage";
 import { SidebarNavigation } from "./components/SidebarNavigation";
 import { AvatarModal } from "./components/AvatarModal";
-import { getStoredAvatarId, setStoredAvatarId } from "./data/avatars";
+import { SupportModal } from "./components/SupportModal";
+import {
+  getStoredAvatarId,
+  setStoredAvatarId,
+  hasManualAvatarOverride,
+  setManualAvatarOverride,
+} from "./data/avatars";
 import { ChatMessage, UserPreferenceState, RecommendationCandidate } from "./data/types";
 import { INITIAL_PREFERENCE_STATE } from "./engine/conversationState";
 import { getStoredAiConfig, saveAiConfig, AiConfig } from "./services/aiService";
@@ -28,14 +34,29 @@ import {
   isGuestModeActive,
   setGuestMode,
   loadUserCustomAiConfigFromMetadata,
+  getGoogleProfilePhotoUrl,
+  saveAccountProfile,
 } from "./services/authService";
+
+function createUniqueId(prefix: string): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `${prefix}_${crypto.randomUUID()}`;
+    }
+  } catch {}
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
 
 // Helper to check if a Supabase session or guest state exists synchronously before initial async fetch
 function hasLikelyStoredSession(): boolean {
   try {
     if (typeof window === "undefined") return false;
-    // Check if returning from Google OAuth redirect with access_token in URL fragment
-    if (window.location && window.location.hash && window.location.hash.includes("access_token")) {
+    // Check if returning from Google OAuth or PKCE email verification redirect
+    if (
+      window.location &&
+      ((window.location.hash && window.location.hash.includes("access_token")) ||
+        (window.location.search && window.location.search.includes("code=")))
+    ) {
       return true;
     }
     if (!window.localStorage) return false;
@@ -59,10 +80,11 @@ export const App: React.FC = () => {
 
   // Mascot Avatar State (Randomized on first visit, switchable anytime)
   const [currentAvatarId, setCurrentAvatarId] = useState<string>(() => getStoredAvatarId());
+  const [hasAvatarOverride, setHasAvatarOverride] = useState<boolean>(() => hasManualAvatarOverride());
 
   // Unified Mutually Exclusive Modal State (Closes previous modal when new one opens)
   const [activeModal, setActiveModal] = useState<
-    "none" | "menu" | "quick_options" | "api_config" | "avatar" | "login"
+    "none" | "menu" | "quick_options" | "api_config" | "avatar" | "login" | "support"
   >("none");
 
   const isMenuModalOpen = activeModal === "menu";
@@ -70,6 +92,7 @@ export const App: React.FC = () => {
   const isApiConfigOpen = activeModal === "api_config";
   const isAvatarModalOpen = activeModal === "avatar";
   const isLoginModalOpen = activeModal === "login";
+  const isSupportModalOpen = activeModal === "support";
 
   const closeAllModals = useCallback(() => {
     setActiveModal("none");
@@ -95,6 +118,10 @@ export const App: React.FC = () => {
     setActiveModal("login");
   }, []);
 
+  const openSupportModal = useCallback(() => {
+    setActiveModal("support");
+  }, []);
+
   // Close modals on Escape key
   useEffect(() => {
     if (activeModal === "none") return;
@@ -118,7 +145,7 @@ export const App: React.FC = () => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
 
   // Active Session State
-  const [sessionId, setSessionId] = useState<string>(() => "session_" + Date.now());
+  const [sessionId, setSessionId] = useState<string>(() => createUniqueId("session"));
   const [sessionTitle, setSessionTitle] = useState<string>("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [preferenceState, setPreferenceState] = useState<UserPreferenceState>(INITIAL_PREFERENCE_STATE);
@@ -146,6 +173,15 @@ export const App: React.FC = () => {
       if (customConfig) {
         saveAiConfig(customConfig);
         setAiConfig(customConfig);
+      }
+      const photoUrl = getGoogleProfilePhotoUrl(loggedInUser);
+      if (photoUrl && loggedInUser.email) {
+        saveAccountProfile(
+          loggedInUser.email,
+          loggedInUser.user_metadata?.full_name || loggedInUser.user_metadata?.name,
+          undefined,
+          photoUrl
+        );
       }
       try {
         localStorage.removeItem("canteencue_trial_started_at");
@@ -206,7 +242,7 @@ export const App: React.FC = () => {
   const handleNewChat = useCallback(() => {
     closeAllModals();
     setIsMobileSidebarOpen(false);
-    const newId = "session_" + Date.now();
+    const newId = createUniqueId("session");
     setSessionId(newId);
     setSessionTitle("");
     setMessages([]);
@@ -293,6 +329,7 @@ export const App: React.FC = () => {
   const handleSignOut = async () => {
     await signOutUser();
     setCurrentUser(null);
+    setHasAvatarOverride(false);
     setIsGuest(false);
     setGuestMode(false);
     try {
@@ -354,7 +391,7 @@ export const App: React.FC = () => {
 
     // Add user message
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: createUniqueId("user"),
       sender: "user",
       timestamp: Date.now(),
       text: userText,
@@ -362,7 +399,9 @@ export const App: React.FC = () => {
 
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
-    syncChatMessageToSupabase(sessionId, userMsg, currentUser?.email, activeTitle).catch(() => {});
+    if (!isGuest && currentUser?.id) {
+      syncChatMessageToSupabase(sessionId, userMsg, currentUser.email, activeTitle).catch(() => {});
+    }
     persistSession(sessionId, activeTitle, nextHistory, preferenceState);
 
     setIsLoading(true);
@@ -388,7 +427,7 @@ export const App: React.FC = () => {
       }
 
       const assistantMsg: ChatMessage = {
-        id: `asst-${Date.now()}`,
+        id: createUniqueId("asst"),
         sender: "assistant",
         timestamp: Date.now(),
         decision: result.response,
@@ -396,7 +435,9 @@ export const App: React.FC = () => {
 
       const finalHistory = [...nextHistory, assistantMsg];
       setMessages(finalHistory);
-      syncChatMessageToSupabase(sessionId, assistantMsg, currentUser?.email, activeTitle).catch(() => {});
+      if (!isGuest && currentUser?.id) {
+        syncChatMessageToSupabase(sessionId, assistantMsg, currentUser.email, activeTitle).catch(() => {});
+      }
       persistSession(sessionId, activeTitle, finalHistory, result.nextState);
     } catch (err) {
       console.error("Decision engine error:", err);
@@ -407,8 +448,13 @@ export const App: React.FC = () => {
 
   const handleSelectAvatar = useCallback((id: string) => {
     setStoredAvatarId(id);
+    setManualAvatarOverride(true);
+    setHasAvatarOverride(true);
     setCurrentAvatarId(id);
   }, []);
+
+  const googleProfilePhotoUrl = !isGuest ? getGoogleProfilePhotoUrl(currentUser) : null;
+  const activeAvatarImageUrl = !hasAvatarOverride ? googleProfilePhotoUrl : null;
 
   const handleToggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -522,9 +568,16 @@ export const App: React.FC = () => {
         onOpenMenuModal={openMenuModal}
         onOpenApiConfigModal={openApiConfig}
         onOpenQuickOptions={openQuickOptions}
+        onOpenSupportModal={openSupportModal}
         currentSessionId={sessionId}
         onSelectSession={handleSelectSession}
         userEmail={currentUser?.email || null}
+        userFullName={
+          currentUser?.user_metadata?.full_name ||
+          currentUser?.user_metadata?.name ||
+          currentUser?.user_metadata?.display_name ||
+          null
+        }
         userId={currentUser?.id || null}
         isGuest={isGuest}
         onOpenLogin={openLogin}
@@ -532,6 +585,7 @@ export const App: React.FC = () => {
         isAiApiActive={isAiApiActive}
         aiProvider={aiConfig.provider}
         currentAvatarId={currentAvatarId}
+        avatarImageUrl={activeAvatarImageUrl}
         onOpenAvatarPicker={openAvatarPicker}
       />
 
@@ -539,6 +593,7 @@ export const App: React.FC = () => {
       <Header
         onToggleSidebar={handleToggleSidebar}
         onReset={handleNewChat}
+        onOpenSupportModal={openSupportModal}
         isChatActive={isChatActive}
       />
 
@@ -566,8 +621,23 @@ export const App: React.FC = () => {
         isOpen={isAvatarModalOpen}
         onClose={closeAllModals}
         currentAvatarId={currentAvatarId}
+        avatarImageUrl={activeAvatarImageUrl}
         onSelectAvatar={handleSelectAvatar}
       />
+
+      {/* Support & Contact Modal */}
+      {isSupportModalOpen && (
+        <SupportModal
+          isOpen={isSupportModalOpen}
+          onClose={closeAllModals}
+          defaultName={
+            currentUser?.user_metadata?.full_name ||
+            currentUser?.user_metadata?.name ||
+            (currentUser?.email ? currentUser.email.split("@")[0] : "")
+          }
+          defaultEmail={currentUser?.email || ""}
+        />
+      )}
 
       {/* In-App Login Modal (When user clicks Sign In from Header/Drawer) */}
       {isLoginModalOpen && (

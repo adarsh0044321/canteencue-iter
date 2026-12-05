@@ -120,19 +120,21 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     "bhook", "bhuk", "khana", "nashta", "pet", "tummy", "stomach",
     "canteen", "cafe", "cafeteria", "mess", "food court", "counter", "shop", "stall",
     "anna", "annas", "anna's", "mughlai", "halka", "phulka", "halka phulka",
-    "maggie point", "maggi point", "4th floor", "fourth floor", "iter juice", "juice centre", "juice center",
-    "pizza", "pizzas", "burger", "burgers", "roll", "rolls", "wrap", "wraps", "frankie",
-    "noodle", "noodles", "maggi", "maggie", "pasta", "pastas", "macaroni", "sandwich", "sandwiches",
-    "dosa", "dosas", "idli", "idlis", "vada", "vadas", "uttapam", "sambar", "chutney",
+    "urban flavours", "urban flavors", "sai khana", "sai khana khazana", "khana khazana",
+    "tapas", "store-1", "store 1", "kwality", "magnum", "cornetto", "cassatta", "kulfi", "rasmalai",
+    "maggie point", "maggi point", "4th floor", "fourth floor", "1st floor", "first floor", "iter juice", "juice centre", "juice center",
+    "pizza", "pizzas", "burger", "burgers", "roll", "rolls", "wrap", "wraps", "frankie", "bao", "corn dog", "waffle", "waffles",
+    "noodle", "noodles", "maggi", "maggie", "pasta", "pastas", "macaroni", "pazzta", "sandwich", "sandwiches",
+    "dosa", "dosas", "idli", "idlis", "vada", "vadas", "vada pav", "pav bhaji", "uttapam", "sambar", "chutney",
     "poori", "puri", "chole", "chola", "chhole", "chhola", "bhature", "bhatura", "kulcha", "paratha", "parathas", "roti", "rotis", "chapati", "naan",
     "biryani", "biryany", "biriani", "pulao", "rice", "fried rice", "schezwan", "khichdi", "curd rice",
-    "thali", "curry", "gravy", "dal", "dal makhani", "paneer", "chicken", "egg", "eggs", "anda",
+    "thali", "curry", "gravy", "dal", "dal makhani", "butter masala", "paneer", "chicken", "egg", "eggs", "anda",
     "mutton", "fish", "prawn", "prawns", "kebab", "tikka", "manchurian", "chilly", "chilli",
-    "momos", "momo", "samosa", "samosas", "chaat", "pakora", "pakoda", "cutlet", "fries", "french fries",
+    "momos", "momo", "samosa", "samosas", "chaat", "pakora", "pakoda", "cutlet", "fries", "french fries", "sweet corn",
     "shawarma", "tacos", "salad", "salads", "soup", "soups",
-    "drink", "drinks", "beverage", "beverages", "coffee", "coffe", "tea", "chai",
+    "drink", "drinks", "beverage", "beverages", "coffee", "coffe", "tea", "chai", "mojito", "mocktail",
     "frappe", "cappuccino", "latte", "espresso", "cold coffee", "shake", "shakes", "milkshake",
-    "juice", "juices", "smoothie", "smoothies", "lassi", "buttermilk", "chaas",
+    "juice", "juices", "smoothie", "smoothie bowl", "smoothies", "lassi", "buttermilk", "chaas",
     "soda", "sprite", "coke", "thums up", "pepsi", "fanta", "limca", "maaza", "water", "water bottle",
     "sweet", "dessert", "desserts", "ice cream", "icecream", "cake", "pastry", "brownie",
     "veg", "vegetarian", "non-veg", "nonveg", "non vegetarian", "vegan", "eggetarian",
@@ -258,8 +260,8 @@ export function isOfflineEngineConfidentlyCatching(
     return false;
   }
 
-  // 2. Off-menu item requests (e.g. pizza, burger, pasta, shawarma, momos)
-  const isOffMenu = /\b(pizza|pizzas?|burger|burgers?|pasta|pastas?|shawarma|shawarmas?|momos?|sandwich|french\s+fries|tacos|ice\s*cream)\b/i.test(text);
+  // 2. Truly off-menu item requests (e.g. shawarma, tacos, quesadilla, sushi)
+  const isOffMenu = /\b(shawarma|shawarmas?|tacos?|quesadilla|burrito|sushi|croissant)\b/i.test(text);
   if (isOffMenu) {
     return false;
   }
@@ -315,10 +317,10 @@ export async function routeUserDecision(
     const nonFoodResponse: DecisionResponse = {
       type: "redirect",
       summaryText:
-        "I am CanteenCue, your campus canteen food decision assistant. I can only help you with food recommendations, menus, cravings, dietary preferences, and budgets at the 6 campus canteens.",
+        "I am CanteenCue, your campus canteen food decision assistant. I can only help you with food recommendations, menus, cravings, dietary preferences, and budgets across all 10 campus outlets.",
       whyFitsList: [
         "Specialized Campus Focus: Dedicated strictly to campus food decisions and outlet recommendations",
-        "Campus Outlets: Anna's Restaurant, Mughlai Affair's, HALKA PHULKA, MAGGIE POINT, 4TH FLOOR, Iter Juice Centre",
+        "10 Campus Outlets: URBAN FLAVOURS, HALKA PHULKA, Maggie Point (1st Floor), Mughlai Affair's, 1st Floor Store-1, Iter Juice Centre, SAI KHANA KHAZANA, Anna's Restaurant & Catering, MAGGIE POINT, Tapas (4th Floor)",
       ],
       alternatives: [],
       suggestedFollowUps: [

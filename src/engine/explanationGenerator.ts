@@ -138,9 +138,11 @@ export function generateExplanation(
   if (otherShopAlt) {
     suggestedFollowUps.push(`Anything from ${otherShopAlt.item.shop}?`);
   } else if (item.shop === "Anna's Restaurant & Catering") {
-    suggestedFollowUps.push("Anything from Mughlai Affair’s?");
+    suggestedFollowUps.push("Anything from URBAN FLAVOURS?");
   } else if (item.shop === "HALKA PHULKA") {
     suggestedFollowUps.push("Anything from MAGGIE POINT?");
+  } else if (item.shop === "URBAN FLAVOURS") {
+    suggestedFollowUps.push("Anything from Tapas (4th Floor)?");
   } else {
     suggestedFollowUps.push("Anything from Anna’s?");
   }

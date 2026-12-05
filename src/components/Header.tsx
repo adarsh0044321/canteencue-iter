@@ -1,15 +1,17 @@
 import React from "react";
-import { Menu, RotateCcw } from "lucide-react";
+import { Menu, RotateCcw, LifeBuoy } from "lucide-react";
 
 interface HeaderProps {
   onToggleSidebar: () => void;
   onReset: () => void;
+  onOpenSupportModal: () => void;
   isChatActive: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onToggleSidebar,
   onReset,
+  onOpenSupportModal,
 }) => {
   return (
     <header className="site-header-wrapper" role="banner">
@@ -41,8 +43,19 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
         </div>
 
-        {/* Top Right: New Decision Button (Distinguishable Dark Black, Highly Readable) */}
+        {/* Top Right: Support + New Decision */}
         <div className="site-header-right">
+          <button
+            type="button"
+            className="btn-header-support"
+            onClick={onOpenSupportModal}
+            title="Support & Contact"
+            aria-label="Open Support & Contact"
+          >
+            <LifeBuoy size={14} />
+            <span>Support</span>
+          </button>
+
           <button
             type="button"
             className="btn-header-new-decision"

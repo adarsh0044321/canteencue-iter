@@ -197,9 +197,54 @@ export const DISH_ALIASES: Record<string, string> = {
   "mango shake": "Mango Shake",
   "banana shake": "Banana Shake",
   "chocolate shake": "Chocolate Shake",
-  "kitkat shake": "Spl Kitkat",
+  "special oreo shake": "Special Oreo Shake",
   "lassi": "Spl Lassi",
   "sweet lassi": "Spl Lassi",
+
+  // Pizza, Burgers, Wraps, Pasta, Momos, Fries, Waffles & Ice Creams
+  "pizza": "Paneer Pizza",
+  "paneer pizza": "Paneer Pizza",
+  "mushroom pizza": "Mushroom Pizza",
+  "chicken pizza": "Chicken Pizza",
+  "bbq chicken pizza": "BBQ Chicken Pizza",
+  "burger": "Alootikki Burger",
+  "veg burger": "Alootikki Burger",
+  "aloo tikki burger": "Alootikki Burger",
+  "crispy paneer burger": "Crispy Paneer Burger",
+  "chicken burger": "Crispy Chicken Burger",
+  "crispy chicken burger": "Crispy Chicken Burger",
+  "bbq chicken burger": "BBQ Chicken Burger",
+  "white sauce pasta": "White Sauce Pasta",
+  "red sauce pasta": "Veg Pasta Red Sauce",
+  "pasta": "White Sauce Pasta",
+  "momos": "Steamed Veg Momo (6 Pcs)",
+  "momo": "Steamed Veg Momo (6 Pcs)",
+  "veg momo": "Steamed Veg Momo (6 Pcs)",
+  "veg momos": "Steamed Veg Momo (6 Pcs)",
+  "paneer momo": "Steamed Paneer Momo (6 Pcs)",
+  "chicken momo": "Steamed Chicken Momo (6 Pcs)",
+  "chicken momos": "Steamed Chicken Momo (6 Pcs)",
+  "kurkure momo": "Kurkure Momo (6 Pcs)",
+  "french fries": "Classic Salted French Fries",
+  "fries": "Classic Salted French Fries",
+  "peri peri fries": "Peri Peri French Fries",
+  "sandwich": "Bombay Grilled Sandwich",
+  "grilled sandwich": "Bombay Grilled Sandwich",
+  "paneer wrap": "Korean Paneer Wrap",
+  "chicken wrap": "Korean Chicken Wrap",
+  "waffle": "Kitkat / Oreo Waffle",
+  "nutella waffle": "Nutella / Brownie Waffle",
+  "lotus biscoff waffle": "Lotus Biscoff Waffle",
+  "ice cream": "Magnum Chocolate Truffle",
+  "magnum ice cream": "Magnum Chocolate Truffle",
+  "magnum": "Magnum Chocolate Truffle",
+  "magnum almond": "Magnum Almond",
+  "magnum brownie": "Magnum Brownie",
+  "cornetto": "Cornetto Double Chocolate",
+  "cassatta": "Cassatta Cake (1000 ml)",
+  "rasmalai": "Rasmalai",
+  "stuffed paratha": "Stuffed Paratha",
+  "chicken biryani": "Chicken Biryani",
 };
 
 /**
@@ -230,9 +275,9 @@ export function cleanItemSearchTerm(query: string): string {
       .trim();
   }
 
-  // Strip trailing outlet mentions (e.g. "from iter juice", "from anna's", "at halka phulka")
+  // Strip trailing outlet mentions (e.g. "from iter juice", "from anna's", "at urban flavours", "at tapas")
   text = text
-    .replace(/\s+(?:from|at)\s+(?:the\s+)?(?:iter\s+juice(?:\s+centre|\s+center)?|juice\s+(?:centre|center|corner|shop)|anna'?s?(?:\s+restaurant)?|mughlai(?:\s+affair'?s?)?|maggie\s+point|maggi\s+point|4th\s+floor|halka\s+phulka).*$/i, "")
+    .replace(/\s+(?:from|at)\s+(?:the\s+)?(?:iter\s+juice(?:\s+centre|\s+center)?|juice\s+(?:centre|center|corner|shop)|anna'?s?(?:\s+restaurant)?|mughlai(?:\s+affair'?s?)?|urban\s+flavou?rs?|sai\s+khana(?:\s+khazana)?|tapas(?:\s+\(?4th\s+floor\)?)?|1st\s+floor\s+store[- ]?1|maggie?\s+point(?:\s+\(?1st\s+floor\)?)?|4th\s+floor|halka\s+phulka).*$/i, "")
     .trim();
 
   return text;
@@ -241,7 +286,7 @@ export function cleanItemSearchTerm(query: string): string {
 /**
  * Direct lookup for specific items from live menu catalog
  */
-export function findMatchingMenuItem(cleanQuery: string): MenuItem | undefined {
+export function findMatchingMenuItem(cleanQuery: string, preferredShop?: ShopName): MenuItem | undefined {
   // If the query contains explicit budget constraints (e.g. "under 50", "budget 100"),
   // let the deterministic constraint filter and ranker handle it with precision
   if (
@@ -274,10 +319,17 @@ export function findMatchingMenuItem(cleanQuery: string): MenuItem | undefined {
     return undefined;
   }
 
+  const searchPool = preferredShop
+    ? [
+        ...ALL_MENU_ITEMS.filter((it) => it.shop === preferredShop),
+        ...ALL_MENU_ITEMS.filter((it) => it.shop !== preferredShop),
+      ]
+    : ALL_MENU_ITEMS;
+
   // 1. Direct Alias & Synonym Dictionary Lookup
   if (DISH_ALIASES[stripped]) {
     const aliasTarget = DISH_ALIASES[stripped].toLowerCase();
-    const found = ALL_MENU_ITEMS.find((it) => it.name.toLowerCase() === aliasTarget);
+    const found = searchPool.find((it) => it.name.toLowerCase() === aliasTarget);
     if (found) return found;
   }
 
@@ -285,24 +337,24 @@ export function findMatchingMenuItem(cleanQuery: string): MenuItem | undefined {
   const strippedWithoutDescriptor = stripped.replace(/\s+(?:plate|dish|item|combo|order)$/i, "");
   if (DISH_ALIASES[strippedWithoutDescriptor]) {
     const aliasTarget = DISH_ALIASES[strippedWithoutDescriptor].toLowerCase();
-    const found = ALL_MENU_ITEMS.find((it) => it.name.toLowerCase() === aliasTarget);
+    const found = searchPool.find((it) => it.name.toLowerCase() === aliasTarget);
     if (found) return found;
   }
 
   // 2. Exact name match
-  const exact = ALL_MENU_ITEMS.find((it) => it.name.toLowerCase() === stripped);
+  const exact = searchPool.find((it) => it.name.toLowerCase() === stripped);
   if (exact) return exact;
 
   // 3. Match without parenthetical annotations, e.g. "Café Frappe (Cold Coffee)" vs "Café Frappe"
   const strippedParen = stripped.replace(/\s*\([^)]*\)/g, "").trim();
-  const withoutParen = ALL_MENU_ITEMS.find((it) => {
+  const withoutParen = searchPool.find((it) => {
     const itemNameClean = it.name.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase();
     return itemNameClean === stripped || (strippedParen.length > 2 && itemNameClean === strippedParen);
   });
   if (withoutParen) return withoutParen;
 
   // 4. Exact query equals or matches full item name
-  const sorted = [...ALL_MENU_ITEMS].sort((a, b) => b.name.length - a.name.length);
+  const sorted = [...searchPool].sort((a, b) => b.name.length - a.name.length);
   const substringMatch = sorted.find((it) => {
     const name = it.name.toLowerCase();
     if (name.length < 4 && stripped !== name) return false;
@@ -317,7 +369,7 @@ export function findMatchingMenuItem(cleanQuery: string): MenuItem | undefined {
 
   // 5. Match by dish tags (e.g. tag "chhole_bhature")
   const tagNormalized = stripped.replace(/\s+/g, "_");
-  const tagMatch = ALL_MENU_ITEMS.find((it) =>
+  const tagMatch = searchPool.find((it) =>
     it.tags?.some((t) => t.toLowerCase() === tagNormalized || t.toLowerCase() === stripped)
   );
   if (tagMatch) return tagMatch;
@@ -599,7 +651,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   }
 
   // Check for "Anything from the other shop?"
-  // Rotates cleanly through all 6 campus canteens instead of locking to just Anna's & Mughlai
+  // Rotates cleanly through all 10 campus outlets
   if (
     text.includes("other shop") ||
     text.includes("another shop") ||
@@ -610,9 +662,13 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
       "Anna's Restaurant & Catering",
       "Mughlai Affair's",
       "HALKA PHULKA",
-      "MAGGIE POINT",
-      "4TH FLOOR",
+      "Tapas (4th Floor)",
       "Iter Juice Centre",
+      "URBAN FLAVOURS",
+      "SAI KHANA KHAZANA",
+      "1st Floor Store-1",
+      "Maggie Point (1st Floor)",
+      "MAGGIE POINT",
     ];
     const currentIdx = currentState.preferredShop ? ALL_SHOPS.indexOf(currentState.preferredShop) : 0;
     const nextShop: ShopName = ALL_SHOPS[(currentIdx + 1) % ALL_SHOPS.length];
@@ -622,7 +678,17 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
-  if (text.includes("mughlai affair") || text.includes("mughlai")) {
+  if (text.includes("urban flavour") || text.includes("urban flavor")) {
+    extracted.preferredShop = "URBAN FLAVOURS";
+  } else if (text.includes("sai khana") || text.includes("khana khazana")) {
+    extracted.preferredShop = "SAI KHANA KHAZANA";
+  } else if (text.includes("store-1") || text.includes("store 1") || text.includes("kwality")) {
+    extracted.preferredShop = "1st Floor Store-1";
+  } else if ((text.includes("maggie") || text.includes("maggi")) && (text.includes("1st floor") || text.includes("first floor"))) {
+    extracted.preferredShop = "Maggie Point (1st Floor)";
+  } else if (text.includes("tapas") || text.includes("4th floor") || text.includes("fourth floor")) {
+    extracted.preferredShop = "Tapas (4th Floor)";
+  } else if (text.includes("mughlai affair") || text.includes("mughlai")) {
     extracted.preferredShop = "Mughlai Affair's";
   } else if (text.includes("anna's") || text.includes("annas") || text.includes("anna")) {
     extracted.preferredShop = "Anna's Restaurant & Catering";
@@ -630,8 +696,6 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     extracted.preferredShop = "HALKA PHULKA";
   } else if (text.includes("maggie point") || text.includes("maggi point") || text.includes("maggie") || text.includes("maggi")) {
     extracted.preferredShop = "MAGGIE POINT";
-  } else if (text.includes("4th floor") || text.includes("fourth floor")) {
-    extracted.preferredShop = "4TH FLOOR";
   } else if (
     text.includes("iter juice") ||
     text.includes("juice centre") ||
@@ -781,16 +845,51 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   }
 
   // Extract Food Type
-  if (text.includes("noodle") && !text.includes("not noodle") && !text.includes("no noodle")) {
+  if (text.includes("noodle") && !hasNegatedTerm(text, "noodles?")) {
     extracted.preferredFoodType = "noodles";
-  } else if (text.includes("rice") && !text.includes("not rice") && !text.includes("no rice")) {
+  } else if (text.includes("pizza") && !hasNegatedTerm(text, "pizzas?")) {
+    extracted.preferredFoodType = "pizza";
+  } else if (text.includes("burger") && !hasNegatedTerm(text, "burgers?")) {
+    extracted.preferredFoodType = "burger";
+  } else if ((text.includes("pasta") || text.includes("macaroni") || text.includes("pazzta")) && !hasNegatedTerm(text, "pastas?|macaroni|pazzta")) {
+    extracted.preferredFoodType = "pasta";
+  } else if (text.includes("momo") && !hasNegatedTerm(text, "momos?")) {
+    extracted.preferredFoodType = "momo";
+  } else if (text.includes("sandwich") && !hasNegatedTerm(text, "sandwich(?:es)?")) {
+    extracted.preferredFoodType = "sandwich";
+  } else if ((text.includes("french fries") || /\bfries\b/i.test(text)) && !hasNegatedTerm(text, "(?:french\\s+)?fries")) {
+    extracted.preferredFoodType = "fries";
+  } else if (text.includes("waffle") && !hasNegatedTerm(text, "waffles?")) {
+    extracted.preferredFoodType = "dessert";
+  } else if (
+    (/\b(?:ice\s*cream|magnum|cornetto|cassatta|kulfi)\b/i.test(text)) &&
+    !hasNegatedTerm(text, "ice\\s*cream|magnum|cornetto")
+  ) {
+    extracted.preferredFoodType = "ice_cream";
+  } else if (/\bwraps?\b|\bbao\b/i.test(text) && !hasNegatedTerm(text, "wraps?|bao")) {
+    extracted.preferredFoodType = "wrap";
+  } else if (text.includes("corn dog") && !hasNegatedTerm(text, "corn\\s*dogs?")) {
+    extracted.preferredFoodType = "corn_dog";
+  } else if (/\bsoups?\b/i.test(text) && !hasNegatedTerm(text, "soups?")) {
+    extracted.preferredFoodType = "soup";
+  } else if (/\bsalads?\b/i.test(text) && !hasNegatedTerm(text, "salads?")) {
+    extracted.preferredFoodType = "salad";
+  } else if (text.includes("vada pav") && !hasNegatedTerm(text, "vada\\s+pav")) {
+    extracted.preferredFoodType = "vada_pav";
+  } else if (text.includes("pav bhaji") && !hasNegatedTerm(text, "pav\\s+bhaji")) {
+    extracted.preferredFoodType = "pav_bhaji";
+  } else if (text.includes("dosa") && !hasNegatedTerm(text, "dosas?")) {
+    extracted.preferredFoodType = "dosa";
+  } else if (text.includes("paratha") && !hasNegatedTerm(text, "parathas?")) {
+    extracted.preferredFoodType = "paratha";
+  } else if (text.includes("rice") && !hasNegatedTerm(text, "rice")) {
     extracted.preferredFoodType = "rice";
-  } else if (text.includes("roll") && !text.includes("not roll") && !text.includes("no roll")) {
+  } else if (text.includes("roll") && !hasNegatedTerm(text, "rolls?")) {
     extracted.preferredFoodType = "roll";
   } else if (text.includes("thali")) {
     extracted.preferredFoodType = "thali";
   } else if (text.includes("biryani") || text.includes("biriyani")) {
-    extracted.preferredFoodType = "rice";
+    extracted.preferredFoodType = "biryani";
   } else if (
     text.includes("coffee") ||
     text.includes("tea") ||
@@ -799,6 +898,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     text.includes("juice") ||
     text.includes("shake") ||
     text.includes("lassi") ||
+    text.includes("mojito") ||
     text.includes("sprite") ||
     text.includes("limca") ||
     text.includes("thums up") ||
@@ -987,23 +1087,25 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   }
 
   // Check Failure Case 2: Specific request for item that exceeds budget (e.g. Chicken Thali or Special Mix Non-Veg Fried Rice under ₹100)
-  // Strictly grounded on official campus catalog items (Chicken Thali ₹149 or Special Mix Non-Veg Rice ₹150)
+  // Strictly grounded on official campus catalog items (Chicken Thali ₹110+, Chicken Biriyani ₹120+, Special Mix Non-Veg Fried Rice ₹130)
   if (
-    (text.includes("chicken thali") || text.includes("chicken rice") || text.includes("mix non-veg") || text.includes("chicken biryani")) &&
-    !hasNegatedTerm(text, "chicken\\s+thali|chicken\\s+rice|chicken\\s+biryani") &&
+    (text.includes("chicken thali") || text.includes("chicken rice") || text.includes("mix non-veg") || text.includes("chicken biryani") || text.includes("chicken biriyani")) &&
+    !hasNegatedTerm(text, "chicken\\s+thali|chicken\\s+rice|chicken\\s+biriyani|chicken\\s+biryani") &&
     (extracted.budget || currentState.budget || 0) <= 100
   ) {
     return {
       intentType: "over_budget_item",
       extractedPreferences: extracted,
       targetOverBudgetItem: text.includes("chicken thali")
-        ? { name: "Chicken Thali", price: 149 }
-        : { name: "Special Mix Non-Veg Fried Rice", price: 150 },
+        ? { name: "Chicken Thali", price: 110 }
+        : text.includes("biryani") || text.includes("biriyani")
+        ? { name: "Chicken Biriyani", price: 120 }
+        : { name: "Special Mix Non-Veg Fried Rice", price: 130 },
     };
   }
 
   // Check Specific Item Match from the live menu catalog (e.g. "Can I get Pineapple?", "What about Café Frappe?", "Veg Roll", "Ask assistant")
-  const matchedItem = findMatchingMenuItem(text);
+  const matchedItem = findMatchingMenuItem(text, extracted.preferredShop || undefined);
   if (matchedItem) {
     if (matchedItem.availability === false || matchedItem.name.toLowerCase().includes("chicken tikka")) {
       return {
@@ -1025,17 +1127,12 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
-  // Check for common off-menu student food requests (e.g. "pizza", "burger", "pasta", "shawarma", "momos", "sandwich")
+  // Check for truly off-menu food requests (e.g. "shawarma", "tacos", "sushi", "croissant")
   const offMenuPatterns = [
-    { name: "Pizza", pattern: /\b(pizzas?|pizaa|piza)\b/i },
-    { name: "Burger", pattern: /\b(burgers?|burgir)\b/i },
-    { name: "Pasta", pattern: /\b(pastas?|macaroni|spaghetti)\b/i },
     { name: "Shawarma", pattern: /\b(shawarmas?|shwarma)\b/i },
-    { name: "Momos", pattern: /\b(momos?|momo|dimsum)\b/i },
-    { name: "Sandwich", pattern: /\b(sandwich|sandwiches|sandwhich)\b/i },
-    { name: "French Fries", pattern: /\b(french\s+fries|fries|potato\s+wedges)\b/i },
     { name: "Tacos", pattern: /\b(tacos?|quesadilla|burrito)\b/i },
-    { name: "Ice Cream", pattern: /\b(ice\s*cream|sundae|gelato)\b/i },
+    { name: "Sushi", pattern: /\b(sushi|sashimi|ramen)\b/i },
+    { name: "Croissant", pattern: /\b(croissants?|bagel)\b/i },
   ];
 
   const matchedOffMenu = offMenuPatterns.find((p) => p.pattern.test(text));

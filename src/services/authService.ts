@@ -18,6 +18,7 @@
 
 import { getSupabaseClient } from "./supabaseClient";
 import { User, Session } from "@supabase/supabase-js";
+import { setManualAvatarOverride } from "../data/avatars";
 
 export interface AuthState {
   user: User | null;
@@ -48,97 +49,63 @@ export function setGuestMode(active: boolean): void {
   }
 }
 
-/**
- * Disposable, throwaway, and common fake email domains that should never be accepted
- */
-const DISPOSABLE_OR_FAKE_DOMAINS = new Set([
-  "10minutemail.com",
-  "123.com",
-  "aaa.com",
-  "asdf.com",
-  "crazymailing.com",
-  "dispostable.com",
-  "dropmail.me",
-  "dummy.com",
-  "example.com",
-  "example.net",
-  "example.org",
-  "fake.com",
-  "fakemail.net",
-  "foo.com",
-  "generator.email",
-  "getairmail.com",
-  "guerrillamail.com",
-  "inboxkitten.com",
-  "invalid.com",
-  "mailinator.com",
-  "mock.com",
-  "mohmal.com",
-  "mytemp.email",
-  "none.com",
-  "qwerty.com",
-  "sample.com",
-  "sharklasers.com",
-  "temp-mail.org",
-  "tempmail.com",
-  "test.com",
-  "throwawaymail.com",
-  "trashmail.com",
-  "xyz.com",
-  "yopmail.com",
-]);
-
-/**
- * Recognized reputable public mail providers
- */
-const RECOGNIZED_LEGIT_PROVIDERS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "msn.com",
-  "yahoo.com",
-  "yahoo.co.in",
-  "ymail.com",
-  "icloud.com",
-  "me.com",
-  "mac.com",
-  "proton.me",
-  "protonmail.com",
-  "zoho.com",
-  "zohomail.in",
-  "aol.com",
-]);
-
-/**
- * Recognized standard top level domains
- */
-const VALID_TLDS = new Set([
-  "in", "com", "edu", "org", "net", "ac", "gov", "io", "co", "ai", "app", "dev",
-  "tech", "me", "info", "biz", "us", "uk", "ca", "au", "eu", "de", "fr", "nl", "sg"
-]);
-
 export interface EmailValidationResult {
   isValid: boolean;
   reason?: string;
 }
 
 /**
- * Deep validation of student / personal email address:
- * - RFC 5322 regex conformance
- * - Blocks disposable, temporary, and fake test domains
- * - Enforces minimum 2-char local part and non-junk usernames
- * - Validates TLD presence and recognizes SOA university / institutional domains
+ * Extracts a validated HTTPS Google profile picture URL when signed in via Google OAuth.
+ * Returns null for email-password accounts or Google accounts without a profile picture.
+ */
+export function getGoogleProfilePhotoUrl(user: User | null | undefined): string | null {
+  if (!user) return null;
+
+  const provider = user.app_metadata?.provider;
+  const isGoogleUser =
+    provider === "google" ||
+    (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ||
+    (Array.isArray(user.identities) && user.identities.some((id) => id.provider === "google"));
+
+  if (!isGoogleUser) return null;
+
+  const googleIdentity = Array.isArray(user.identities)
+    ? user.identities.find((id) => id.provider === "google")
+    : undefined;
+
+  const rawUrl =
+    user.user_metadata?.avatar_url ||
+    user.user_metadata?.picture ||
+    googleIdentity?.identity_data?.avatar_url ||
+    googleIdentity?.identity_data?.picture;
+
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed.startsWith("https://")) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validates that an email address is a strictly well-formed @gmail.com address.
+ * Blocks disposable domains, typos, arbitrary domains, and obvious fake usernames.
  */
 export function validateRealEmail(email: string): EmailValidationResult {
   if (!email || typeof email !== "string") {
-    return { isValid: false, reason: "Please enter an email address." };
+    return { isValid: false, reason: "Please enter your Gmail address." };
   }
 
   const trimmed = email.trim().toLowerCase();
-  if (trimmed.length < 6) {
-    return { isValid: false, reason: "Email address is too short (minimum 6 characters)." };
+  if (trimmed.length < 13) {
+    return {
+      isValid: false,
+      reason: "Please enter a valid @gmail.com address (e.g. yourname@gmail.com).",
+    };
   }
   if (trimmed.length > 254) {
     return { isValid: false, reason: "Email address is too long." };
@@ -151,58 +118,40 @@ export function validateRealEmail(email: string): EmailValidationResult {
 
   const [local, domain] = parts;
 
-  // 1. Local-part validation
-  if (local.length < 2) {
-    return { isValid: false, reason: "The email username before '@' must be at least 2 characters." };
+  // Enforce @gmail.com only
+  if (domain !== "gmail.com") {
+    return {
+      isValid: false,
+      reason: "Only valid @gmail.com email addresses are accepted (e.g. yourname@gmail.com).",
+    };
+  }
+
+  // Gmail username validation (alphanumeric, dots, optional +alias; no leading/trailing/consecutive dots)
+  if (local.length < 3) {
+    return { isValid: false, reason: "The Gmail username before '@' must be at least 3 characters." };
   }
   if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) {
-    return { isValid: false, reason: "The email username cannot start, end, or contain consecutive dots." };
+    return { isValid: false, reason: "The Gmail username cannot start, end, or contain consecutive dots." };
   }
 
-  const localRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/;
-  if (!localRegex.test(local)) {
-    return { isValid: false, reason: "The email username contains invalid characters." };
+  const gmailLocalRegex = /^[a-z0-9](?:[a-z0-9.]*[a-z0-9])?(?:\+[a-z0-9._-]+)?$/i;
+  if (!gmailLocalRegex.test(local)) {
+    return {
+      isValid: false,
+      reason: "Gmail usernames can only contain letters (a-z), numbers (0-9), periods (.), and optional +tags.",
+    };
   }
 
-  // Reject obvious junk local parts (unless running in automated test mode)
-  if (!isTestEnvironment() && /^(asdf|qwerty|1111|aaaa|test|dummy|fake|sample)$/i.test(local)) {
-    return { isValid: false, reason: "Please use a real, personal or institutional email address." };
-  }
-
-  // 2. Domain validation
-  if (domain.length < 4 || !domain.includes(".")) {
-    return { isValid: false, reason: "Please provide a valid email domain (e.g. name@soa.ac.in or name@gmail.com)." };
-  }
-  if (domain.startsWith(".") || domain.endsWith(".") || domain.startsWith("-") || domain.endsWith("-") || domain.includes("..")) {
-    return { isValid: false, reason: "The email domain format is invalid." };
-  }
-
-  if (DISPOSABLE_OR_FAKE_DOMAINS.has(domain)) {
-    return { isValid: false, reason: "Temporary, disposable, or test email domains are not accepted. Please use a university or personal email." };
-  }
-
-  const domainParts = domain.split(".");
-  const tld = domainParts[domainParts.length - 1];
-  const sld = domainParts.length >= 3 ? domainParts[domainParts.length - 2] + "." + tld : "";
-
-  // University check
-  const isUniversityDomain = domain.endsWith("soa.ac.in") || domain.endsWith(".ac.in") || domain.endsWith(".edu.in") || domain.endsWith(".edu");
-  const isLegitProvider = RECOGNIZED_LEGIT_PROVIDERS.has(domain);
-  const isValidTLD = VALID_TLDS.has(tld) || (sld && (sld === "ac.in" || sld === "edu.in" || sld === "co.in" || sld === "org.in" || sld === "net.in" || sld === "co.uk" || sld === "ac.uk"));
-
-  if (!isUniversityDomain && !isLegitProvider && !isValidTLD) {
-    return { isValid: false, reason: "Unrecognized email domain. Please use your university email (@soa.ac.in) or a recognized provider." };
-  }
-
-  const mainDomainName = domainParts[0];
-  if (mainDomainName.length < 2) {
-    return { isValid: false, reason: "The email domain name is too short to be valid." };
-  }
-
-  // Full RFC 5322 regex check
-  const fullRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
-  if (!fullRegex.test(trimmed)) {
-    return { isValid: false, reason: "The email address contains invalid characters or formatting." };
+  // Strip optional +tag and dots to check against obvious dummy local parts
+  const baseUsername = local.split("+")[0].replace(/\./g, "");
+  if (
+    !isTestEnvironment() &&
+    (baseUsername.length < 3 ||
+      /^(asdf|qwerty|1111+|1234+|123456+|aaaa+|test+|dummy|fake|sample|nobody|noreply|null|admin)$/i.test(
+        baseUsername
+      ))
+  ) {
+    return { isValid: false, reason: "Please use your real personal @gmail.com address." };
   }
 
   return { isValid: true };
@@ -219,39 +168,29 @@ export function isValidEmailFormat(email: string): boolean {
  * Categorize email domain in real time for UI badges and input feedback
  */
 export function getEmailCategory(email: string): {
-  type: "soa" | "university" | "standard" | "disposable" | "invalid" | "empty";
+  type: "standard" | "invalid" | "empty";
   label: string;
 } {
   const trimmed = email.trim().toLowerCase();
   if (!trimmed) return { type: "empty", label: "" };
-  if (!trimmed.includes("@")) return { type: "invalid", label: "Needs @" };
+  if (!trimmed.includes("@")) return { type: "invalid", label: "Needs @gmail.com" };
 
   const parts = trimmed.split("@");
-  if (parts.length !== 2 || !parts[1].includes(".")) {
-    return { type: "invalid", label: "Incomplete domain" };
+  if (parts.length !== 2 || !parts[1]) {
+    return { type: "invalid", label: "Enter @gmail.com" };
   }
   const [, domain] = parts;
 
-  if (DISPOSABLE_OR_FAKE_DOMAINS.has(domain)) {
-    return { type: "disposable", label: "Disposable domain" };
-  }
-  if (domain.endsWith("soa.ac.in")) {
-    return { type: "soa", label: "✓ SOA University ID" };
-  }
-  if (domain.endsWith(".ac.in") || domain.endsWith(".edu.in") || domain.endsWith(".edu")) {
-    return { type: "university", label: "✓ Campus ID" };
-  }
-  if (RECOGNIZED_LEGIT_PROVIDERS.has(domain)) {
-    return { type: "standard", label: "✓ Personal Email" };
+  if (domain !== "gmail.com") {
+    return { type: "invalid", label: "Only @gmail.com is accepted" };
   }
 
-  const domainParts = domain.split(".");
-  const tld = domainParts[domainParts.length - 1];
-  if (VALID_TLDS.has(tld)) {
-    return { type: "standard", label: "✓ Valid Domain" };
+  const check = validateRealEmail(trimmed);
+  if (!check.isValid) {
+    return { type: "invalid", label: "Invalid Gmail username" };
   }
 
-  return { type: "invalid", label: "Unrecognized domain" };
+  return { type: "standard", label: "✓ Valid Gmail" };
 }
 
 /**
@@ -345,6 +284,7 @@ export interface SignInResult {
   message: string;
   user?: User;
   isAccountNotFound?: boolean;
+  requiresEmailVerification?: boolean;
 }
 
 const REGISTERED_EMAILS_KEY = "canteencue_registered_emails";
@@ -491,6 +431,14 @@ export async function signInWithPassword(
         };
       }
 
+      if (error.message.toLowerCase().includes("email not confirmed")) {
+        return {
+          success: false,
+          requiresEmailVerification: true,
+          message: "Please confirm your @gmail.com address using the verification link sent to your inbox before signing in.",
+        };
+      }
+
       return {
         success: false,
         isAccountNotFound: false,
@@ -519,15 +467,17 @@ export interface RegistrationResult {
   message: string;
   user?: User;
   alreadyExists?: boolean;
+  requiresEmailVerification?: boolean;
 }
 
 /**
- * Register a student account with their college email and permanent password.
- * Direct registration without email confirmation or OTP bloat.
+ * Register an account using a verified @gmail.com address and permanent password.
+ * Automatically honors Supabase email confirmation when enabled on the backend.
  */
 export async function registerWithEmailAndPassword(
   email: string,
-  password: string
+  password: string,
+  fullName?: string
 ): Promise<RegistrationResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -543,15 +493,6 @@ export async function registerWithEmailAndPassword(
     return { success: false, message: "Password exceeds maximum permitted length (128 characters)." };
   }
 
-  const validation = validateRealEmail(trimmedEmail);
-
-  if (!validation.isValid) {
-    return {
-      success: false,
-      message: validation.reason || "Please enter a valid college email address (e.g. jaisingh@soa.ac.in).",
-    };
-  }
-
   if (!password || password.length < 8) {
     return {
       success: false,
@@ -559,8 +500,20 @@ export async function registerWithEmailAndPassword(
     };
   }
 
+  const cleanFullName = (fullName || "").trim().replace(/\s+/g, " ").slice(0, 60);
+
   // Simulated test environment registration (for vitest/mocking)
-  if (isTestEnvironment() && (trimmedEmail.startsWith("test_") || trimmedEmail.includes("test_student"))) {
+  if (
+    isTestEnvironment() &&
+    trimmedEmail.endsWith("@gmail.com") &&
+    (trimmedEmail.startsWith("test_") || trimmedEmail.includes("test_student"))
+  ) {
+    if (cleanFullName.length < 2) {
+      return {
+        success: false,
+        message: "Please enter your full name (at least 2 characters).",
+      };
+    }
     recordRegisteredEmail(trimmedEmail);
     return {
       success: true,
@@ -568,10 +521,35 @@ export async function registerWithEmailAndPassword(
     };
   }
 
+  const validation = validateRealEmail(trimmedEmail);
+
+  if (!validation.isValid) {
+    return {
+      success: false,
+      message: validation.reason || "Only valid @gmail.com email addresses are accepted (e.g. yourname@gmail.com).",
+    };
+  }
+
+  if (cleanFullName.length < 2) {
+    return {
+      success: false,
+      message: "Please enter your full name (at least 2 characters).",
+    };
+  }
+
   try {
+    const redirectUrl = typeof window !== "undefined" ? window.location.origin : undefined;
     const { data, error } = await client.auth.signUp({
       email: trimmedEmail,
       password,
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: {
+          full_name: cleanFullName,
+          name: cleanFullName,
+          display_name: cleanFullName,
+        },
+      },
     });
 
     if (error) {
@@ -598,17 +576,64 @@ export async function registerWithEmailAndPassword(
     }
 
     recordRegisteredEmail(trimmedEmail);
+
+    // If Supabase "Confirm email" is enabled, data.session is null until the user clicks the link
+    if (data.user && !data.session) {
+      return {
+        success: true,
+        requiresEmailVerification: true,
+        user: data.user,
+        message: "Verification link sent to your Gmail inbox. Please verify your email before signing in.",
+      };
+    }
+
     setGuestMode(false);
     return {
       success: true,
       user: data.user || undefined,
-      message: "Account created successfully! Welcome to CampusCue.",
+      message: "Account created successfully! Welcome to CanteenCue.",
     };
   } catch (err: any) {
     return {
       success: false,
       message: err.message || "Registration failed. Please try again.",
     };
+  }
+}
+
+/**
+ * Resend confirmation email if Supabase email confirmation is enabled
+ */
+export async function resendVerificationEmail(
+  email: string
+): Promise<{ success: boolean; message: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { success: false, message: "Database is not connected." };
+  }
+
+  const trimmedEmail = email.trim().toLowerCase();
+  const validation = validateRealEmail(trimmedEmail);
+  if (!validation.isValid) {
+    return { success: false, message: validation.reason || "Invalid @gmail.com address." };
+  }
+
+  try {
+    const redirectUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: trimmedEmail,
+      options: redirectUrl ? { emailRedirectTo: redirectUrl } : undefined,
+    });
+    if (error) {
+      return { success: false, message: error.message };
+    }
+    return {
+      success: true,
+      message: `Verification link re-sent to ${trimmedEmail}. Please check your Gmail inbox or spam folder.`,
+    };
+  } catch (err: any) {
+    return { success: false, message: err.message || "Could not resend verification link." };
   }
 }
 
@@ -686,6 +711,7 @@ export async function sendPasswordResetOtp(
 export async function signOutUser(): Promise<void> {
   const client = getSupabaseClient();
   setGuestMode(false);
+  setManualAvatarOverride(false);
   if (client) {
     try {
       await client.auth.signOut();
@@ -748,6 +774,7 @@ export interface SavedAccountProfile {
   email: string;
   name: string;
   avatarId?: string;
+  avatarUrl?: string;
   savedAt: number;
 }
 
@@ -767,6 +794,9 @@ export function getStoredSavedAccount(): SavedAccountProfile | null {
           email: parsed.email.trim(),
           name: parsed.name || parsed.email.split("@")[0],
           avatarId: parsed.avatarId,
+          avatarUrl: typeof parsed.avatarUrl === "string" && parsed.avatarUrl.startsWith("https://")
+            ? parsed.avatarUrl
+            : undefined,
           savedAt: parsed.savedAt || Date.now(),
         };
       }
@@ -803,7 +833,12 @@ export function getStoredSavedAccount(): SavedAccountProfile | null {
   return null;
 }
 
-export function saveAccountProfile(email: string, name?: string, avatarId?: string): void {
+export function saveAccountProfile(
+  email: string,
+  name?: string,
+  avatarId?: string,
+  avatarUrl?: string | null
+): void {
   if (typeof window === "undefined") return;
   try {
     const cleanEmail = email.trim();
@@ -816,6 +851,7 @@ export function saveAccountProfile(email: string, name?: string, avatarId?: stri
       email: cleanEmail,
       name: capitalizedName,
       avatarId: chosenAvatar,
+      ...(typeof avatarUrl === "string" && avatarUrl.startsWith("https://") ? { avatarUrl } : {}),
       savedAt: Date.now(),
     };
 
