@@ -105,7 +105,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               Campus Menu Catalog
             </h2>
             <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--muted)" }}>
-              10 Live Outlets • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
+              9 Live Outlets • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
             </p>
           </div>
           <button
@@ -177,39 +177,24 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               "All",
               "URBAN FLAVOURS",
               "HALKA PHULKA",
-              "Maggie Point (1st Floor)",
+              "Maggie Point",
               "Mughlai Affair's",
-              "1st Floor Store-1",
-              "Iter Juice Centre",
+              "Store-1",
+              "ITER JUICE CENTRE",
               "SAI KHANA KHAZANA",
               "Anna's Restaurant & Catering",
-              "MAGGIE POINT",
-              "Tapas (4th Floor)",
-            ] as const).map((shop) => {
-              const tabLabels: Record<string, string> = {
-                "URBAN FLAVOURS": "Urban Flavours",
-                "HALKA PHULKA": "Halka Phulka",
-                "Maggie Point (1st Floor)": "Maggie Point (1F)",
-                "Mughlai Affair's": "Mughlai",
-                "1st Floor Store-1": "1st Floor Store-1",
-                "Iter Juice Centre": "Juice Centre",
-                "SAI KHANA KHAZANA": "Sai Khana Khazana",
-                "Anna's Restaurant & Catering": "Anna's",
-                "MAGGIE POINT": "Maggie Point",
-                "Tapas (4th Floor)": "Tapas (4th Floor)",
-              };
-              return (
-                <button
-                  key={shop}
-                  type="button"
-                  className={`chip ${selectedShop === shop ? "chip--active" : ""}`}
-                  onClick={() => setSelectedShop(shop)}
-                  style={{ fontSize: "12px", padding: "6px 12px" }}
-                >
-                  {tabLabels[shop] ?? shop}
-                </button>
-              );
-            })}
+              "Foods and Fun",
+            ] as const).map((shop) => (
+              <button
+                key={shop}
+                type="button"
+                className={`chip ${selectedShop === shop ? "chip--active" : ""}`}
+                onClick={() => setSelectedShop(shop)}
+                style={{ fontSize: "12px", padding: "6px 12px" }}
+              >
+                {shop}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -423,7 +408,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
                         type="button"
                         className="menu-item-ask-btn"
                         onClick={() => {
-                          onSelectItem(`Can I get ${item.name}?`);
+                          onSelectItem(`Can I get ${item.name} from ${item.shop}?`);
                           onClose();
                         }}
                         style={{ marginTop: "6px" }}

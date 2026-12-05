@@ -362,7 +362,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             >
               <BookOpen size={16} className="sidebar-nav-icon" />
               <span className="sidebar-nav-label">Canteen Menu</span>
-              <span className="sidebar-badge">10 Outlets</span>
+              <span className="sidebar-badge">9 Outlets</span>
             </button>
           ) : (
             <button
@@ -378,7 +378,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             >
               <BookOpen size={18} />
               {hoveredTooltip === "menu" && (
-                <div className="sidebar-rail-tooltip">Canteen Menu (10 Outlets)</div>
+                <div className="sidebar-rail-tooltip">Canteen Menu (9 Outlets)</div>
               )}
             </button>
           )}
@@ -618,7 +618,9 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                   className="sidebar-user-email"
                   title={userEmail || "Guest Student"}
                 >
-                  <span className="sidebar-mascot-pill">{currentAvatarMeta.name}</span>
+                  {!avatarImageUrl && (
+                    <span className="sidebar-mascot-pill">{currentAvatarMeta.name}</span>
+                  )}
                   <span className="sidebar-email-text">{userEmail || "Guest Mode"}</span>
                 </div>
               </div>
@@ -673,7 +675,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 <span className="sidebar-online-indicator" />
                 {hoveredTooltip === "profile" && (
                   <div className="sidebar-rail-tooltip sidebar-profile-tooltip">
-                    <div className="tooltip-name">{currentAvatarMeta.name}</div>
+                    <div className="tooltip-name">{avatarImageUrl ? displayName : currentAvatarMeta.name}</div>
                     <div className="tooltip-email">
                       {displayName} • {userEmail || "Guest Student"}
                     </div>

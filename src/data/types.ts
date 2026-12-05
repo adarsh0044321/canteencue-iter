@@ -1,14 +1,13 @@
 export type ShopName =
   | "URBAN FLAVOURS"
   | "HALKA PHULKA"
-  | "Maggie Point (1st Floor)"
+  | "Maggie Point"
   | "Mughlai Affair's"
-  | "1st Floor Store-1"
-  | "Iter Juice Centre"
+  | "Store-1"
+  | "ITER JUICE CENTRE"
   | "SAI KHANA KHAZANA"
   | "Anna's Restaurant & Catering"
-  | "MAGGIE POINT"
-  | "Tapas (4th Floor)";
+  | "Foods and Fun";
 
 
 export type DietaryType = "vegetarian" | "non_vegetarian" | "contains_egg";
@@ -23,6 +22,7 @@ export interface PortionPrice {
 export interface MenuItem {
   id: string;
   shop: ShopName;
+  floor?: string;
   name: string;
   category: string;
   price: number;

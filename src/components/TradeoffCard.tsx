@@ -1,5 +1,6 @@
 import React from "react";
 import { AlternativeCandidate } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 import { AlertCircle, ArrowRight } from "lucide-react";
 
 interface TradeoffCardProps {
@@ -69,7 +70,7 @@ export const TradeoffCard: React.FC<TradeoffCardProps> = ({
         >
           <div style={{ fontSize: "13px", color: "#e2e8f0" }}>
             <span style={{ color: "#94a3b8", fontWeight: 600 }}>Closest option: </span>
-            <strong>{alternatives[0].item.name}</strong> ({alternatives[0].item.shop}) — ₹{alternatives[0].selectedPrice}
+            <strong>{alternatives[0].item.name}</strong> ({formatShopWithFloor(alternatives[0].item.shop, alternatives[0].item.floor)}) — ₹{alternatives[0].selectedPrice}
           </div>
           {onSelectAlternative && (
             <button

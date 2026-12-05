@@ -4,6 +4,7 @@ import {
   AlternativeCandidate,
   MealCombination,
 } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 
 export interface ExplanationOutput {
   summaryText: string;
@@ -114,15 +115,16 @@ export function generateExplanation(
     }
   }
 
-  // Shop tag
-  whyFitsList.push(`From ${item.shop}`);
+  // Shop tag (Full outlet name + floor for clear campus navigation)
+  const shopWithFloor = formatShopWithFloor(item.shop, item.floor);
+  whyFitsList.push(`From ${shopWithFloor}`);
 
   // Build natural summary text
   let summaryText = "";
   if (reasons.length > 0) {
-    summaryText = `I recommend ${item.name}${portionStr} from ${item.shop} at ₹${price}. It ${reasons.join(", ")}.`;
+    summaryText = `I recommend ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}. It ${reasons.join(", ")}.`;
   } else {
-    summaryText = `I recommend ${item.name}${portionStr} from ${item.shop} at ₹${price}. It's a fresh, reliable choice (~${item.estimatedPreparationTime || 15}m prep) that fits your current preferences.`;
+    summaryText = `I recommend ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}. It's a fresh, reliable choice (~${item.estimatedPreparationTime || 15}m prep) that fits your current preferences.`;
   }
 
   // Generate intelligent contextual follow-up chips
@@ -133,18 +135,18 @@ export function generateExplanation(
     suggestedFollowUps.push("Something cheaper");
   }
 
-  // Cross-shop check: Dynamically surface alternatives from other campus outlets
+  // Cross-shop check: Dynamically surface alternatives from other campus outlets (full store names)
   const otherShopAlt = alternatives.find((a) => a.item.shop !== item.shop);
   if (otherShopAlt) {
     suggestedFollowUps.push(`Anything from ${otherShopAlt.item.shop}?`);
   } else if (item.shop === "Anna's Restaurant & Catering") {
     suggestedFollowUps.push("Anything from URBAN FLAVOURS?");
   } else if (item.shop === "HALKA PHULKA") {
-    suggestedFollowUps.push("Anything from MAGGIE POINT?");
+    suggestedFollowUps.push("Anything from Foods and Fun?");
   } else if (item.shop === "URBAN FLAVOURS") {
-    suggestedFollowUps.push("Anything from Tapas (4th Floor)?");
+    suggestedFollowUps.push("Anything from Foods and Fun?");
   } else {
-    suggestedFollowUps.push("Anything from Anna’s?");
+    suggestedFollowUps.push("Anything from Anna's Restaurant & Catering?");
   }
 
   // Protein / Dietary switches

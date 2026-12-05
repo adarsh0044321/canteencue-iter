@@ -121,8 +121,8 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     "canteen", "cafe", "cafeteria", "mess", "food court", "counter", "shop", "stall",
     "anna", "annas", "anna's", "mughlai", "halka", "phulka", "halka phulka",
     "urban flavours", "urban flavors", "sai khana", "sai khana khazana", "khana khazana",
-    "tapas", "store-1", "store 1", "kwality", "magnum", "cornetto", "cassatta", "kulfi", "rasmalai",
-    "maggie point", "maggi point", "4th floor", "fourth floor", "1st floor", "first floor", "iter juice", "juice centre", "juice center",
+    "foods and fun", "foods & fun", "tapas", "store-1", "store 1", "kwality", "magnum", "cornetto", "cassatta", "kulfi", "rasmalai",
+    "maggie point", "maggi point", "ground floor", "2nd floor", "second floor", "3rd floor", "third floor", "4th floor", "fourth floor", "5th floor", "fifth floor", "1st floor", "first floor", "iter juice", "iter juice centre", "juice centre", "juice center",
     "pizza", "pizzas", "burger", "burgers", "roll", "rolls", "wrap", "wraps", "frankie", "bao", "corn dog", "waffle", "waffles",
     "noodle", "noodles", "maggi", "maggie", "pasta", "pastas", "macaroni", "pazzta", "sandwich", "sandwiches",
     "dosa", "dosas", "idli", "idlis", "vada", "vadas", "vada pav", "pav bhaji", "uttapam", "sambar", "chutney",
@@ -317,10 +317,10 @@ export async function routeUserDecision(
     const nonFoodResponse: DecisionResponse = {
       type: "redirect",
       summaryText:
-        "I am CanteenCue, your campus canteen food decision assistant. I can only help you with food recommendations, menus, cravings, dietary preferences, and budgets across all 10 campus outlets.",
+        "I am CanteenCue, your campus canteen food decision assistant. I can only help you with food recommendations, menus, cravings, dietary preferences, and budgets across all 9 campus outlets.",
       whyFitsList: [
         "Specialized Campus Focus: Dedicated strictly to campus food decisions and outlet recommendations",
-        "10 Campus Outlets: URBAN FLAVOURS, HALKA PHULKA, Maggie Point (1st Floor), Mughlai Affair's, 1st Floor Store-1, Iter Juice Centre, SAI KHANA KHAZANA, Anna's Restaurant & Catering, MAGGIE POINT, Tapas (4th Floor)",
+        "Campus Outlets: URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE, SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)",
       ],
       alternatives: [],
       suggestedFollowUps: [

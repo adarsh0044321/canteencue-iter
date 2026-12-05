@@ -6,7 +6,7 @@ import {
   MenuItem,
 } from "../data/types";
 import { EvaluatedPortionItem } from "./constraintFilter";
-import { getItemById } from "../data/menuService";
+import { getItemById, formatShopWithFloor } from "../data/menuService";
 
 export interface RankedResults {
   primary?: RecommendationCandidate;
@@ -212,7 +212,9 @@ export function rankCandidates(
     for (const bev of beverageCandidates) {
       if (primary.selectedPrice + bev.price <= budgetLimit) {
         const total = primary.selectedPrice + bev.price;
-        const sameShopTag = bev.shop === primary.item.shop ? `from ${bev.shop}` : `${primary.item.shop} & ${bev.shop}`;
+        const mainShopDisplay = formatShopWithFloor(primary.item.shop, primary.item.floor);
+        const bevShopDisplay = formatShopWithFloor(bev.shop, bev.floor);
+        const sameShopTag = bev.shop === primary.item.shop ? `from ${mainShopDisplay}` : `${mainShopDisplay} & ${bevShopDisplay}`;
         combination = {
           mainItem: primary.item,
           mainPortion: primary.selectedPortion,
@@ -238,7 +240,7 @@ export function rankCandidates(
       item: otherShopCand.item,
       selectedPortion: otherShopCand.selectedPortion,
       selectedPrice: otherShopCand.selectedPrice,
-      reason: `From ${otherShopCand.item.shop} at ₹${otherShopCand.selectedPrice} as a cross-canteen option.`,
+      reason: `From ${formatShopWithFloor(otherShopCand.item.shop, otherShopCand.item.floor)} at ₹${otherShopCand.selectedPrice} as a cross-canteen option.`,
       type: "other_shop",
     });
   }

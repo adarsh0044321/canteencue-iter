@@ -1,5 +1,6 @@
 import React from "react";
 import { AlternativeCandidate } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 import { ArrowUpRight } from "lucide-react";
 
 interface AlternativeCardProps {
@@ -37,7 +38,7 @@ export const AlternativeCard: React.FC<AlternativeCardProps> = ({
             {portionLabel} — ₹{selectedPrice}
           </h4>
           <p style={{ margin: "2px 0", fontSize: "12px", color: "var(--muted)" }}>
-            {item.shop}
+            {formatShopWithFloor(item.shop, item.floor)}
           </p>
         </div>
 

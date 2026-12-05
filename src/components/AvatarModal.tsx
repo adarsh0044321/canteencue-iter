@@ -1,7 +1,7 @@
 import React from "react";
 import { X, Dices, Check } from "lucide-react";
 import { AvatarGraphic } from "./AvatarGraphic";
-import { CUTE_AVATARS, getRandomAvatarId } from "../data/avatars";
+import { CUTE_AVATARS } from "../data/avatars";
 
 interface AvatarModalProps {
   isOpen: boolean;
@@ -21,11 +21,9 @@ export const AvatarModal: React.FC<AvatarModalProps> = ({
   if (!isOpen) return null;
 
   const handleRandomize = () => {
-    let next = getRandomAvatarId();
-    // Try to pick a different one if possible
-    if (next === currentAvatarId && CUTE_AVATARS.length > 1) {
-      next = getRandomAvatarId();
-    }
+    const pool = CUTE_AVATARS.filter((a) => a.id !== currentAvatarId);
+    const candidates = pool.length > 0 ? pool : CUTE_AVATARS;
+    const next = candidates[Math.floor(Math.random() * candidates.length)].id;
     onSelectAvatar(next);
   };
 
@@ -86,7 +84,7 @@ export const AvatarModal: React.FC<AvatarModalProps> = ({
         {/* Avatar Grid */}
         <div className="avatar-grid">
           {CUTE_AVATARS.map((avatar) => {
-            const isSelected = avatar.id === currentAvatarId;
+            const isSelected = !avatarImageUrl && avatar.id === currentAvatarId;
             return (
               <button
                 key={avatar.id}

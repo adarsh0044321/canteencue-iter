@@ -18,7 +18,12 @@
 
 import { getSupabaseClient } from "./supabaseClient";
 import { User, Session } from "@supabase/supabase-js";
-import { setManualAvatarOverride } from "../data/avatars";
+import {
+  setManualAvatarOverride,
+  getStoredAvatarId,
+  CUTE_AVATARS,
+  UserAvatarPreference,
+} from "../data/avatars";
 
 export interface AuthState {
   user: User | null;
@@ -845,7 +850,7 @@ export function saveAccountProfile(
     if (!cleanEmail) return;
     const cleanName = (name && name.trim()) || cleanEmail.split("@")[0];
     const capitalizedName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
-    const chosenAvatar = avatarId || localStorage.getItem("canteencue_user_avatar_id") || "samosa-monkey";
+    const chosenAvatar = avatarId || getStoredAvatarId();
 
     const profile: SavedAccountProfile = {
       email: cleanEmail,
@@ -945,6 +950,60 @@ export function loadUserCustomAiConfigFromMetadata(user: User): {
         apiKey: rawKey,
         model: customConfig.model || "gemini-3.5-flash-lite",
         enableMemory: customConfig.enableMemory !== false,
+      };
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Persists a user's chosen foodie mascot preference to Supabase user_metadata so it survives logout/login & devices.
+ */
+export async function syncAvatarPreferenceToProfile(
+  avatarId: string,
+  manualOverride: boolean
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+
+  try {
+    const {
+      data: { user },
+    } = await client.auth.getUser();
+    if (!user) return false;
+
+    await client.auth.updateUser({
+      data: {
+        preferred_avatar: {
+          avatarId,
+          manualOverride,
+        },
+      },
+    });
+    return true;
+  } catch (err) {
+    console.warn("Could not sync avatar preference to Supabase user profile:", err);
+    return false;
+  }
+}
+
+/**
+ * Reads saved mascot preference from Supabase user_metadata if the user explicitly customized it.
+ */
+export function loadUserAvatarPreferenceFromMetadata(
+  user: User | null | undefined
+): UserAvatarPreference | null {
+  try {
+    const pref = user?.user_metadata?.preferred_avatar;
+    if (
+      pref &&
+      typeof pref === "object" &&
+      typeof pref.avatarId === "string" &&
+      CUTE_AVATARS.some((a) => a.id === pref.avatarId)
+    ) {
+      return {
+        avatarId: pref.avatarId,
+        manualOverride: Boolean(pref.manualOverride),
       };
     }
   } catch {}

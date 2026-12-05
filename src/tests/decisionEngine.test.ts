@@ -290,9 +290,9 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     }
   });
 
-  // Scenario U — Iter Juice Centre queries and catalog integrity
-  it("Scenario U: Iter Juice Centre catalog has all 42 items and resolves outlet queries accurately", () => {
-    const juiceItems = ALL_MENU_ITEMS.filter((item) => item.shop === "Iter Juice Centre");
+  // Scenario U — ITER JUICE CENTRE queries and catalog integrity
+  it("Scenario U: ITER JUICE CENTRE catalog has all 42 items and resolves outlet queries accurately", () => {
+    const juiceItems = ALL_MENU_ITEMS.filter((item) => item.shop === "ITER JUICE CENTRE");
     expect(juiceItems.length).toBe(42);
     expect(juiceItems.every((item) => item.dietary === "vegetarian")).toBe(true);
 
@@ -300,7 +300,7 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     const query1 = processUserDecision("I want a mango shake from iter juice");
     expect(query1.response.type).toBe("recommendation");
     expect(query1.response.primaryItem).toBeDefined();
-    expect(query1.response.primaryItem!.item.shop).toBe("Iter Juice Centre");
+    expect(query1.response.primaryItem!.item.shop).toBe("ITER JUICE CENTRE");
     expect(query1.response.primaryItem!.item.name.toLowerCase()).toContain("mango shake");
     expect(query1.response.primaryItem!.selectedPrice).toBe(40);
 
@@ -308,7 +308,7 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     const query2 = processUserDecision("Cold coffee from juice center under 50");
     expect(query2.response.type).toBe("recommendation");
     expect(query2.response.primaryItem).toBeDefined();
-    expect(query2.response.primaryItem!.item.shop).toBe("Iter Juice Centre");
+    expect(query2.response.primaryItem!.item.shop).toBe("ITER JUICE CENTRE");
     expect(query2.response.primaryItem!.selectedPrice).toBeLessThanOrEqual(50);
     expect(query2.response.primaryItem!.item.name.toLowerCase()).toContain("cold coffee");
 
@@ -316,28 +316,30 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     const query3 = processUserDecision("special oreo shake from juice corner");
     expect(query3.response.type).toBe("recommendation");
     expect(query3.response.primaryItem).toBeDefined();
-    expect(query3.response.primaryItem!.item.shop).toBe("Iter Juice Centre");
+    expect(query3.response.primaryItem!.item.shop).toBe("ITER JUICE CENTRE");
     expect(query3.response.primaryItem!.item.name).toBe("Special Oreo Shake");
     expect(query3.response.primaryItem!.selectedPrice).toBe(60);
   });
 
   // Scenario V — Direct Item Selection & Alternative Inquiries (Ask Assistant & Ask About This)
-  it("Scenario V: Direct item queries and alternative inquiries resolve accurately to primary recommendation", () => {
+  it("Scenario V: Direct item queries and alternative inquiries resolve accurately with floor guidance", () => {
     // 1. Menu modal "Ask assistant" on Pineapple
-    const pineappleQuery = processUserDecision("Can I get Pineapple?");
+    const pineappleQuery = processUserDecision("Can I get Pineapple from ITER JUICE CENTRE?");
     expect(pineappleQuery.response.type).toBe("recommendation");
     expect(pineappleQuery.response.primaryItem).toBeDefined();
     expect(pineappleQuery.response.primaryItem!.item.name).toBe("Pineapple");
-    expect(pineappleQuery.response.primaryItem!.item.shop).toBe("Iter Juice Centre");
+    expect(pineappleQuery.response.primaryItem!.item.shop).toBe("ITER JUICE CENTRE");
     expect(pineappleQuery.response.primaryItem!.selectedPrice).toBe(35);
     expect(pineappleQuery.response.summaryText).toContain("Pineapple");
 
-    // 2. Alternative card "Ask about this" on Café Frappe (Cold Coffee)
+    // 2. Alternative card "Ask about this" on Café Frappe (Cold Coffee) at Foods and Fun (4th Floor)
     const altQuery = processUserDecision("What about Café Frappe (Cold Coffee)?");
     expect(altQuery.response.type).toBe("recommendation");
     expect(altQuery.response.primaryItem).toBeDefined();
     expect(altQuery.response.primaryItem!.item.name).toBe("Café Frappe (Cold Coffee)");
-    expect(altQuery.response.primaryItem!.item.shop).toBe("MAGGIE POINT");
+    expect(altQuery.response.primaryItem!.item.shop).toBe("Foods and Fun");
+    expect(altQuery.response.primaryItem!.item.floor).toBe("4th Floor");
+    expect(altQuery.response.summaryText).toContain("Foods and Fun (4th Floor)");
     expect(altQuery.response.primaryItem!.selectedPrice).toBe(80);
 
     // 3. Alternative card "Tell me more about" on Coffee (both SAI KHANA KHAZANA and Anna's serve Coffee at ₹20)
@@ -347,7 +349,7 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     expect(coffeeQuery.response.primaryItem!.item.name).toBe("Coffee");
     expect(["SAI KHANA KHAZANA", "Anna's Restaurant & Catering"]).toContain(coffeeQuery.response.primaryItem!.item.shop);
 
-    const annasCoffeeQuery = processUserDecision("Tell me more about Coffee from Anna's");
+    const annasCoffeeQuery = processUserDecision("Tell me more about Coffee from Anna's Restaurant & Catering");
     expect(annasCoffeeQuery.response.type).toBe("recommendation");
     expect(annasCoffeeQuery.response.primaryItem!.item.name).toBe("Coffee");
     expect(annasCoffeeQuery.response.primaryItem!.item.shop).toBe("Anna's Restaurant & Catering");
@@ -365,6 +367,7 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     expect(turn2.response.primaryItem).toBeDefined();
     expect(turn2.response.primaryItem!.item.name).toBe("Chhole Bhature");
     expect(turn2.response.primaryItem!.item.shop).toBe("HALKA PHULKA");
+    expect(turn2.response.summaryText).toContain("HALKA PHULKA (Ground Floor)");
     expect(turn2.response.primaryItem!.selectedPrice).toBe(70);
     expect(turn2.nextState.preferredShop).toBe("HALKA PHULKA");
 
@@ -389,19 +392,19 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     expect(vadaPavQuery.response.primaryItem!.item.name).toBe("Classic Vada Pav");
   });
 
-  // Scenario X — Multi-Outlet Rotation Across All 10 Campus Outlets
+  // Scenario X — Multi-Outlet Rotation Across All 9 Campus Outlets
   it("Scenario X: Rotates through campus shops without locking only to Anna's & Mughlai", () => {
     // Start at HALKA PHULKA
     const turn1 = processUserDecision("chole bhature");
     expect(turn1.nextState.preferredShop).toBe("HALKA PHULKA");
 
-    // Ask for other shop -> should move to Tapas (4th Floor)
+    // Ask for other shop -> should move to Foods and Fun
     const turn2 = processUserDecision("anything from another shop", turn1.nextState, turn1.response.primaryItem);
-    expect(turn2.nextState.preferredShop).toBe("Tapas (4th Floor)");
+    expect(turn2.nextState.preferredShop).toBe("Foods and Fun");
 
-    // Ask again -> should move to Iter Juice Centre
+    // Ask again -> should move to ITER JUICE CENTRE
     const turn3 = processUserDecision("other shop", turn2.nextState, turn2.response.primaryItem);
-    expect(turn3.nextState.preferredShop).toBe("Iter Juice Centre");
+    expect(turn3.nextState.preferredShop).toBe("ITER JUICE CENTRE");
 
     // Ask again -> should move to URBAN FLAVOURS
     const turn4 = processUserDecision("another shop", turn3.nextState, turn3.response.primaryItem);
@@ -450,46 +453,55 @@ describe("CanteenCue Decision Engine — TCS Problem Statement Tests", () => {
     expect(unknownTurn.response.summaryText).toContain("didn't quite catch that");
   });
 
-  // Scenario AA — Full 10-Outlet Coverage & New Campus Dish Categories
-  it("Scenario AA: Covers all 10 campus outlets and new dishes (pizza, burger, momo, ice cream, stuffed paratha ₹35)", () => {
+  // Scenario AA — Full 9-Outlet Coverage, Accurate Floor Mapping & New Categories
+  it("Scenario AA: Covers all 9 campus outlets, exact floors in chat, and new dishes (pizza, burger, momo, ice cream, stuffed paratha ₹35)", () => {
     const shops = new Set(ALL_MENU_ITEMS.map((i) => i.shop));
-    expect(shops.size).toBe(10);
+    expect(shops.size).toBe(9);
     expect(ALL_MENU_ITEMS.length).toBeGreaterThanOrEqual(830);
     expect(shops.has("URBAN FLAVOURS")).toBe(true);
     expect(shops.has("HALKA PHULKA")).toBe(true);
-    expect(shops.has("Maggie Point (1st Floor)")).toBe(true);
+    expect(shops.has("Maggie Point")).toBe(true);
     expect(shops.has("Mughlai Affair's")).toBe(true);
-    expect(shops.has("1st Floor Store-1")).toBe(true);
-    expect(shops.has("Iter Juice Centre")).toBe(true);
+    expect(shops.has("Store-1")).toBe(true);
+    expect(shops.has("ITER JUICE CENTRE")).toBe(true);
     expect(shops.has("SAI KHANA KHAZANA")).toBe(true);
     expect(shops.has("Anna's Restaurant & Catering")).toBe(true);
-    expect(shops.has("MAGGIE POINT")).toBe(true);
-    expect(shops.has("Tapas (4th Floor)")).toBe(true);
+    expect(shops.has("Foods and Fun")).toBe(true);
 
     const stuffedParatha = processUserDecision("Can I get Stuffed Paratha?");
     expect(stuffedParatha.response.type).toBe("recommendation");
     expect(stuffedParatha.response.primaryItem?.item.name).toBe("Stuffed Paratha");
     expect(stuffedParatha.response.primaryItem?.selectedPrice).toBe(35);
+    expect(stuffedParatha.response.primaryItem?.item.floor).toBe("5th Floor");
+    expect(stuffedParatha.response.summaryText).toContain("Anna's Restaurant & Catering (5th Floor)");
+
+    const dosaTurn = processUserDecision("Can I get Masala Dosa from Anna's Restaurant & Catering?");
+    expect(dosaTurn.response.primaryItem?.item.floor).toBe("3rd Floor");
+    expect(dosaTurn.response.summaryText).toContain("Anna's Restaurant & Catering (3rd Floor)");
 
     const pizzaTurn = processUserDecision("I want paneer pizza");
     expect(pizzaTurn.response.type).toBe("recommendation");
     expect(pizzaTurn.response.primaryItem?.item.name).toBe("Paneer Pizza");
     expect(pizzaTurn.response.primaryItem?.item.shop).toBe("URBAN FLAVOURS");
+    expect(pizzaTurn.response.summaryText).toContain("URBAN FLAVOURS (Ground Floor)");
 
     const burgerTurn = processUserDecision("crispy chicken burger");
     expect(burgerTurn.response.type).toBe("recommendation");
     expect(burgerTurn.response.primaryItem?.item.name).toBe("Crispy Chicken Burger");
     expect(burgerTurn.response.primaryItem?.selectedPrice).toBe(80);
+    expect(burgerTurn.response.summaryText).toContain("Ground Floor");
 
     const magnumTurn = processUserDecision("I want magnum ice cream");
     expect(magnumTurn.response.type).toBe("recommendation");
-    expect(magnumTurn.response.primaryItem?.item.shop).toBe("1st Floor Store-1");
+    expect(magnumTurn.response.primaryItem?.item.shop).toBe("Store-1");
     expect(magnumTurn.response.primaryItem?.item.name).toBe("Magnum Chocolate Truffle");
+    expect(magnumTurn.response.summaryText).toContain("Store-1 (Ground Floor)");
 
-    const tapasTurn = processUserDecision("something veg under 100 from tapas");
-    expect(tapasTurn.response.type).toBe("recommendation");
-    expect(tapasTurn.response.primaryItem?.item.shop).toBe("Tapas (4th Floor)");
-    expect(tapasTurn.response.primaryItem?.selectedPrice).toBeLessThanOrEqual(100);
+    const foodsAndFunTurn = processUserDecision("something veg under 100 from foods and fun");
+    expect(foodsAndFunTurn.response.type).toBe("recommendation");
+    expect(foodsAndFunTurn.response.primaryItem?.item.shop).toBe("Foods and Fun");
+    expect(foodsAndFunTurn.response.summaryText).toContain("Foods and Fun (4th Floor)");
+    expect(foodsAndFunTurn.response.primaryItem?.selectedPrice).toBeLessThanOrEqual(100);
   });
 });
 

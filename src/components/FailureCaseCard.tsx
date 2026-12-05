@@ -1,5 +1,6 @@
 import React from "react";
 import { FailureCaseDetails, AlternativeCandidate } from "../data/types";
+import { formatShopWithFloor } from "../data/menuService";
 import { AlertTriangle, ArrowRight, Check } from "lucide-react";
 
 interface FailureCaseCardProps {
@@ -66,7 +67,7 @@ export const FailureCaseCard: React.FC<FailureCaseCardProps> = ({
             {alternative.item.name}
           </h4>
           <div style={{ fontSize: "12px", color: "#94a3b8" }}>
-            {alternative.item.shop} • {alternative.item.dietary === "vegetarian" ? "Vegetarian" : "Non-Veg"}
+            {formatShopWithFloor(alternative.item.shop, alternative.item.floor)} • {alternative.item.dietary === "vegetarian" ? "Vegetarian" : "Non-Veg"}
           </div>
         </div>
         <div style={{ textAlign: "right" }}>

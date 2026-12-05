@@ -28,6 +28,52 @@ export function getRandomAvatarId(): string {
 
 const STORAGE_KEY = "canteencue_user_avatar_id";
 const MANUAL_OVERRIDE_KEY = "canteencue_avatar_manual_override";
+const PER_USER_AVATAR_PREFS_KEY = "canteencue_user_avatar_prefs";
+
+export interface UserAvatarPreference {
+  avatarId: string;
+  manualOverride: boolean;
+}
+
+export function normalizeAvatarAccountKey(accountIdOrEmail: string | null | undefined): string {
+  const clean = (accountIdOrEmail || "").trim().toLowerCase();
+  return clean || "guest";
+}
+
+export function getUserAvatarPreference(
+  accountIdOrEmail: string | null | undefined
+): UserAvatarPreference | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const key = normalizeAvatarAccountKey(accountIdOrEmail);
+    const raw = localStorage.getItem(PER_USER_AVATAR_PREFS_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, UserAvatarPreference>;
+    const pref = map?.[key];
+    if (pref && typeof pref.avatarId === "string" && CUTE_AVATARS.some((a) => a.id === pref.avatarId)) {
+      return {
+        avatarId: pref.avatarId,
+        manualOverride: Boolean(pref.manualOverride),
+      };
+    }
+  } catch {}
+  return null;
+}
+
+export function saveUserAvatarPreference(
+  accountIdOrEmail: string | null | undefined,
+  avatarId: string,
+  manualOverride: boolean
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = normalizeAvatarAccountKey(accountIdOrEmail);
+    const raw = localStorage.getItem(PER_USER_AVATAR_PREFS_KEY);
+    const map: Record<string, UserAvatarPreference> = raw ? JSON.parse(raw) : {};
+    map[key] = { avatarId, manualOverride };
+    localStorage.setItem(PER_USER_AVATAR_PREFS_KEY, JSON.stringify(map));
+  } catch {}
+}
 
 export function hasManualAvatarOverride(): boolean {
   if (typeof window === "undefined") return false;
