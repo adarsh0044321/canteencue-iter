@@ -1,5 +1,12 @@
 import menuData from "./menu.json";
-import { MenuItem, PortionType } from "./types";
+import { createMenuCatalogIndex } from "./menuIndex";
+import {
+  CatalogQueryOptions,
+  CatalogSummaryStats,
+  MenuItem,
+  PortionType,
+  ShopName,
+} from "./types";
 
 export const ALL_MENU_ITEMS: MenuItem[] = menuData as MenuItem[];
 
@@ -15,6 +22,11 @@ export const SHOP_FLOORS: Record<string, string> = {
   "Foods and Fun": "4th Floor",
 };
 
+export const MENU_CATALOG_INDEX = createMenuCatalogIndex(
+  ALL_MENU_ITEMS,
+  SHOP_FLOORS
+);
+
 /**
  * Formats full campus outlet name together with its floor for chat replies and cards.
  * Keeps menu tabs clean while helping students locate outlets quickly in chat.
@@ -28,8 +40,29 @@ export function getMenuItems(): MenuItem[] {
   return ALL_MENU_ITEMS;
 }
 
+/** O(1) indexed menu lookup by unique dish ID. */
 export function getItemById(id: string): MenuItem | undefined {
-  return ALL_MENU_ITEMS.find((item) => item.id === id);
+  return MENU_CATALOG_INDEX.getById(id);
+}
+
+/** O(1) outlet-partitioned catalog lookup. */
+export function getItemsByShop(shop: ShopName): readonly MenuItem[] {
+  return MENU_CATALOG_INDEX.getByShop(shop);
+}
+
+/** O(log N) binary-search catalog lookup for dishes at or below a budget cap. */
+export function getItemsWithinBudget(maxPrice: number): MenuItem[] {
+  return MENU_CATALOG_INDEX.getItemsWithinBudget(maxPrice);
+}
+
+/** Indexed multi-criteria catalog query combining partitions, budget slice, and token search. */
+export function searchMenuCatalog(options: CatalogQueryOptions): MenuItem[] {
+  return MENU_CATALOG_INDEX.query(options);
+}
+
+/** Aggregated catalog metrics across all outlets and dietary categories. */
+export function getCatalogSummary(): CatalogSummaryStats {
+  return MENU_CATALOG_INDEX.getSummaryStats();
 }
 
 export function getItemPriceForPortion(item: MenuItem, portion?: PortionType): number {

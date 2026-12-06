@@ -223,7 +223,8 @@ canteencue-iter/
 │   │   ├── SidebarNavigation.tsx # Collapsible desktop rail & mobile drawer
 │   │   └── SmartComboCard.tsx   # Multi-item meal combination card
 │   ├── data/
-│   │   ├── menu.json            # Verified catalog dataset (279 dishes)
+│   │   ├── menu.json            # Verified catalog dataset
+│   │   ├── menuIndex.ts         # Multi-index catalog data structure (O(1) ID/shop maps, binary-search budget, inverted token index)
 │   │   ├── menuService.ts       # In-memory catalog querying & portion pricing
 │   │   └── types.ts             # Strict TypeScript domain interfaces
 │   ├── engine/                  # Deterministic Campus Decision Engine
@@ -239,8 +240,9 @@ canteencue-iter/
 │   │   ├── hybridRouter.ts      # Cloud AI vs offline engine dispatch logic
 │   │   └── supabaseClient.ts    # Supabase PostgreSQL client configuration
 │   ├── tests/                   # Vitest automated test suites
-│   │   ├── authAndSession.test.ts # 11 Auth, registry, & storage test cases
-│   │   └── decisionEngine.test.ts # 25 TCS scenario & problem statement tests
+│   │   ├── authAndSession.test.ts # Auth, registry, & storage test cases
+│   │   ├── decisionEngine.test.ts # TCS scenario & problem statement tests
+│   │   └── menuCatalogIndex.test.ts # Indexed catalog data structure tests
 │   ├── App.tsx                  # Root component & modal state orchestrator
 │   ├── index.css                # Global design tokens, layout & animations
 │   └── main.tsx                 # Application entry point
@@ -340,7 +342,7 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete ter
 
 ---
 
-## 👨‍💻 Author
+## 👥 Core Project Team & Contributors
 
-**Adarsh Kumar Singh**  
-*Built with passion as an independent software project focused on applying agentic AI, modern web engineering, and deterministic decision engines to solve real-world student dining problems across the ITER campus.*
+* **Adarsh Kumar Singh** ([@adarsh0044321](https://github.com/adarsh0044321)) - Project Lead, Full-Stack Architecture, Hybrid AI Routing, Security Hardening & Deterministic Campus Decision Engine.
+* **Ashirvad Kumar Singh** ([@viru015](https://github.com/viru015)) - Core Contributor: Data Structure Engineering, Multi-Index Menu Catalog (`MenuCatalogIndex` with O(1) Partition Maps, O(log N) Binary-Search Budget Slicing, Inverted Token Search & Outlet Aggregation Models).
