@@ -494,6 +494,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     /^(hi|hello|hey|greetings|good morning|good afternoon|good evening|howdy)[\s!.,?\\/]*$/i.test(text) ||
     /^(hi|hello|hey)[\s,]+(how are you|how are u|how r u|what'?s up|whats up|how is it going|there)[\s!.,?\\/]*$/i.test(text) ||
     /^(how are you|how are u|how r u|how is it going|what'?s up|whats up)[\s!.,?\\/]*$/i.test(text) ||
+    /^my\s+name\s+is\s+[a-z]/i.test(cleanGreetingText) ||
     cleanGreetingText === "hello there" ||
     cleanGreetingText === "hi there" ||
     cleanGreetingText === "hey there" ||

@@ -165,6 +165,32 @@ export function rankCandidates(
       }
     }
 
+    // 9. Campus staple preference + deterministic variety tie-breaker (prevents index-0 item lock-in)
+    const POPULAR_CAMPUS_STAPLES = new Set([
+      "chhole bhature",
+      "masala dosa",
+      "veg thali",
+      "chicken biryani",
+      "paneer roll",
+      "chicken roll",
+      "veg noodles",
+      "paneer fried rice",
+      "masala maggi",
+      "plain pav bhaji",
+      "butter pav bhaji",
+      "peri peri french fries",
+      "paneer butter masala",
+      "chicken butter masala",
+      "veg burger",
+      "oreo chocolate",
+    ]);
+    if (POPULAR_CAMPUS_STAPLES.has(cand.item.name.toLowerCase())) {
+      score += 6;
+    }
+    if ((cand.item.estimatedPreparationTime || 15) <= 10) {
+      score += 3;
+    }
+
     return {
       item: cand.item,
       selectedPortion: cand.portion,
@@ -174,8 +200,23 @@ export function rankCandidates(
     };
   });
 
-  // Sort descending by score
-  scored.sort((a, b) => b.score - a.score);
+  // Deterministic tie-breaker hashed by query + constraints + item id so broad queries surface varied top dishes
+  const tieSeedBase = `${(state.rawQuery || "").trim().toLowerCase()}|${state.budget ?? ""}|${state.availableTime ?? ""}|${state.dietary ?? ""}`;
+  const hashTieBreaker = (itemId: string): number => {
+    const str = `${tieSeedBase}|${itemId}`;
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+
+  // Sort descending by score, breaking exact ties deterministically across varied dishes
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return hashTieBreaker(b.item.id) - hashTieBreaker(a.item.id);
+  });
 
   const primary = scored[0];
   const secondBestCandidate = scored.length > 1 ? scored[1] : undefined;
