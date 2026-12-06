@@ -1,6 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { ALL_MENU_ITEMS, formatShopWithFloor } from "../data/menuService";
-import { ShopName } from "../data/types";
+import {
+  ALL_MENU_ITEMS,
+  formatShopWithFloor,
+  getCatalogSummary,
+  searchMenuCatalog,
+} from "../data/menuService";
+import { DietaryType, ShopName } from "../data/types";
 import { X, Sparkles, ArrowUpDown, Clock, Search, Star, Filter } from "lucide-react";
 
 interface MenuModalProps {
@@ -23,35 +28,23 @@ export const MenuModal: React.FC<MenuModalProps> = ({
   const [maxPriceFilter, setMaxPriceFilter] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("default");
 
+  const catalogSummary = useMemo(() => getCatalogSummary(), []);
+
   const filteredItems = useMemo(() => {
-    let items = ALL_MENU_ITEMS.filter((item) => {
-      // 1. Shop filter
-      if (selectedShop !== "All" && item.shop !== selectedShop) {
-        return false;
-      }
+    const mappedDiet: DietaryType | "all" =
+      dietFilter === "veg"
+        ? "vegetarian"
+        : dietFilter === "nonveg"
+          ? "non_vegetarian"
+          : dietFilter === "egg"
+            ? "contains_egg"
+            : "all";
 
-      // 2. Search query filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesName = item.name.toLowerCase().includes(query);
-        const matchesCat = item.category.toLowerCase().includes(query);
-        const matchesShop = item.shop.toLowerCase().includes(query);
-        const matchesTags = (item.tags || []).some((t) => t.toLowerCase().includes(query));
-        const matchesIngredients = (item.ingredients || []).some((i) => i.toLowerCase().includes(query));
-        if (!matchesName && !matchesCat && !matchesShop && !matchesTags && !matchesIngredients) {
-          return false;
-        }
-      }
-
-      // 3. Dietary filter
-      if (dietFilter === "veg" && item.dietary !== "vegetarian") return false;
-      if (dietFilter === "nonveg" && item.dietary !== "non_vegetarian") return false;
-      if (dietFilter === "egg" && item.dietary !== "contains_egg") return false;
-
-      // 4. Max Price filter
-      if (maxPriceFilter !== null && item.price > maxPriceFilter) return false;
-
-      return true;
+    const items = searchMenuCatalog({
+      shop: selectedShop,
+      dietary: mappedDiet,
+      maxPrice: maxPriceFilter,
+      searchQuery,
     });
 
     // Apply Sorting
@@ -105,7 +98,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               Campus Menu Catalog
             </h2>
             <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--muted)" }}>
-              9 Live Outlets • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
+              {catalogSummary.outlets.length} Live Outlets • {catalogSummary.categoriesCount} Categories • {filteredItems.length} of {ALL_MENU_ITEMS.length} dishes showing
             </p>
           </div>
           <button

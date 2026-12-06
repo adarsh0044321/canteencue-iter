@@ -115,3 +115,29 @@ export interface ChatMessage {
   text?: string;
   decision?: DecisionResponse;
 }
+
+export interface OutletSummaryStat {
+  shop: ShopName;
+  floor: string;
+  totalItems: number;
+  availableItems: number;
+  minPrice: number;
+  maxPrice: number;
+  averagePrice: number;
+}
+
+export interface CatalogSummaryStats {
+  totalItems: number;
+  availableItems: number;
+  categoriesCount: number;
+  dietaryCounts: Record<DietaryType, number>;
+  outlets: OutletSummaryStat[];
+}
+
+export interface CatalogQueryOptions {
+  shop?: ShopName | "All";
+  dietary?: DietaryType | "all";
+  maxPrice?: number | null;
+  searchQuery?: string;
+  onlyAvailable?: boolean;
+}
