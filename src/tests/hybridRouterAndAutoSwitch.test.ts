@@ -57,6 +57,27 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(isFoodRelatedQuery("nahh something else would be better")).toBe(true);
       expect(isFoodRelatedQuery("give me something else")).toBe(true);
       expect(isFoodRelatedQuery("what else do you have")).toBe(true);
+      // Quick-order starter chips, time-only, intros, and memory queries
+      expect(isFoodRelatedQuery("I have ₹50")).toBe(true);
+      expect(isFoodRelatedQuery("I have ₹100")).toBe(true);
+      expect(isFoodRelatedQuery("I have ₹150")).toBe(true);
+      expect(isFoodRelatedQuery("I have 15 minutes")).toBe(true);
+      expect(isFoodRelatedQuery("something quick in 5 minutes")).toBe(true);
+      expect(isFoodRelatedQuery("my name is jai singh")).toBe(true);
+      expect(isFoodRelatedQuery("do u remember what u recommended me last time I liked it")).toBe(true);
+    });
+
+    it("avoids locking every broad budget/time query onto Korean Paneer Wrap", () => {
+      const r100 = processUserDecision("I have ₹100", INITIAL_PREFERENCE_STATE);
+      const r150 = processUserDecision("I have ₹150", INITIAL_PREFERENCE_STATE);
+      const r15m = processUserDecision("I have 15 minutes", INITIAL_PREFERENCE_STATE);
+      const picks = [
+        r100.response.primaryItem?.item.name,
+        r150.response.primaryItem?.item.name,
+        r15m.response.primaryItem?.item.name,
+      ];
+      expect(picks.every(Boolean)).toBe(true);
+      expect(picks.every((n) => n === "Korean Paneer Wrap")).toBe(false);
     });
   });
 

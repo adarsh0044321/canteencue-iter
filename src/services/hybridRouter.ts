@@ -73,6 +73,10 @@ export function isStandardTestStatement(query: string): boolean {
     "party like",
     "rainy",
     "celebrate",
+    "my name is",
+    "remember",
+    "recommended",
+    "forgot the name",
   ];
 
   if (complexCues.some((cue) => text.includes(cue))) {
@@ -140,10 +144,22 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     "veg", "vegetarian", "non-veg", "nonveg", "non vegetarian", "vegan", "eggetarian",
     "spicy", "sweet", "light", "lighter", "heavy", "filling", "crispy", "crunchy",
     "cheesy", "creamy", "hot", "cold", "healthy", "diet", "clean food", "junk food",
-    "budget", "rupee", "rupees", "rs", "inr", "bucks", "paise", "cheap", "cheaper", "expensive", "cost", "price",
+    "budget", "rupee", "rupees", "rs", "inr", "bucks", "paise", "rupi", "kaemasu", "cheap", "cheaper", "expensive", "cost", "price",
+    "minute", "minutes", "min", "mins", "hr", "hour", "hours", "quick", "fast",
+    "recommend", "recommended", "recommendation", "remember", "liked", "favorite", "favourite",
     "under", "max", "below", "within",
     "amul", "cadbury", "kitkat", "oreo", "bournvita", "horlicks",
   ];
+
+  const hasBudgetOrTimePhrase =
+    !hasNonFoodPattern &&
+    (text.includes("₹") ||
+      /\b\d+\s*(?:min(?:ute)?s?|hrs?|hours?|rs\.?|rupees?|₹)\b/i.test(text) ||
+      /₹\s*\d+/i.test(text));
+
+  if (hasBudgetOrTimePhrase) {
+    return true;
+  }
 
   const hasFoodKeyword = foodKeywords.some((word) => {
     if (word.length <= 4) {
@@ -161,9 +177,11 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     return true;
   }
 
-  // Greetings, help, or platform commands are allowed
+  // Greetings, conversational introductions, help, or platform commands are allowed
   if (
     /^(hi|hello|hey|greetings|good morning|good afternoon|good evening|howdy)[\s!.,?\\/]*$/i.test(text) ||
+    /^my\s+name\s+is\s+[a-z]/i.test(text) ||
+    /^(?:how\s+are\s+you|is\s+everything|are\s+you\s+(?:working|there|up))/i.test(text) ||
     /^(help|reset|clear|start over|new decision)[\s!.,?]*$/i.test(text) ||
     /^(what can you do|how do you work|who are you)[\s!.,?]*$/i.test(text)
   ) {

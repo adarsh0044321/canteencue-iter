@@ -426,7 +426,16 @@ describe("Auth and Chat Session Storage", () => {
     expect(regResult.success).toBe(true);
     expect(isEmailKnownRegistered("test_newuser@gmail.com")).toBe(true);
 
-    // 5. Unregistered email sign-in marks isAccountNotFound: true
+    // 5. Unregistered email sign-in marks isAccountNotFound: true (mocked Supabase invalid credentials)
+    const authSpy = vi.spyOn(supabaseClientMod, "getSupabaseClient").mockReturnValue({
+      auth: {
+        signInWithPassword: vi.fn().mockResolvedValue({
+          data: { user: null, session: null },
+          error: { message: "Invalid login credentials", code: "invalid_credentials" },
+        }),
+      },
+    } as any);
+
     const unregResult = await signInWithPassword("unregistered.user@gmail.com", "anyPassword123!");
     expect(unregResult.success).toBe(false);
     expect(unregResult.isAccountNotFound).toBe(true);
@@ -438,6 +447,7 @@ describe("Auth and Chat Session Storage", () => {
     expect(knownResult.success).toBe(false);
     expect(knownResult.isAccountNotFound).toBe(false);
     expect(knownResult.message).toContain("Incorrect password");
+    authSpy.mockRestore();
   });
 
   it("blocks cross-account getChatSession reads and overwrites inside the same browser", async () => {
