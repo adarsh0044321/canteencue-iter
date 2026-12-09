@@ -150,7 +150,7 @@ export async function onRequestPost(context) {
   const body = bodyResult.body;
 
   if (env?.TURNSTILE_ENFORCE_AI === "true") {
-    const turnstileCheck = await verifyTurnstileToken(request, body, env);
+    const turnstileCheck = await verifyTurnstileToken(request, body, env, { required: true });
     if (!turnstileCheck.ok) {
       return new Response(
         JSON.stringify({ error: { message: turnstileCheck.message } }),
