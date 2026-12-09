@@ -664,6 +664,49 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(tsRes.status).toBe(403);
     });
 
+    it.each([
+      { secret: undefined, token: undefined, verified: false, status: 503 },
+      { secret: "", token: undefined, verified: false, status: 503 },
+      { secret: "   ", token: "test-token", verified: false, status: 503 },
+      { secret: "test-secret", token: undefined, verified: false, status: 403 },
+      { secret: "test-secret", token: "test-token", verified: false, status: 403 },
+      { secret: "test-secret", token: "test-token", verified: true, status: 200 },
+    ])("gates the Adaption upstream on required Turnstile verification (%#)", async ({
+      secret, token, verified, status,
+    }) => {
+      // @ts-ignore JS edge module runtime import
+      const { onRequestPost } = await import("../../functions/adaption.js");
+      const siteverify = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+      const upstream = "https://api.prod.adaptionlabs.ai/api/v1/responses";
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+        if (url === siteverify) return Response.json({ success: verified });
+        if (url === upstream) return Response.json({ output_text: "CanteenCue AI Ready." });
+        throw new Error(`Unexpected fetch: ${url}`);
+      });
+
+      const response = await onRequestPost({
+        request: new Request("https://canteencue-iter.pages.dev/adaption", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0",
+            "cf-connecting-ip": "198.51.100.147",
+          },
+          body: JSON.stringify({ prompt: "Reply with: CanteenCue AI Ready.", turnstileToken: token }),
+        }),
+        env: {
+          ADAPTION_API_KEY: "test_adaption_key_0001",
+          TURNSTILE_ENFORCE_AI: "true",
+          TURNSTILE_SECRET_KEY: secret,
+        },
+      });
+
+      const expectedCalls = secret?.trim() && token ? [siteverify] : [];
+      if (verified) expectedCalls.push(upstream);
+      expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual(expectedCalls);
+      expect(response.status).toBe(status);
+    });
+
     it("automatically fails over when /adaption receives truncated status=incomplete output", async () => {
       // @ts-ignore JS edge module runtime import
       const adaptionMod = await import("../../functions/adaption.js");

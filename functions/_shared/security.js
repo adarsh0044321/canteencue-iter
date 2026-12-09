@@ -64,11 +64,18 @@ export function extractClientIp(request) {
 }
 
 /**
- * Optional zero-cost Cloudflare Turnstile verification when TURNSTILE_SECRET_KEY is configured.
+ * Verify a Turnstile token. Only optional callers may skip when the secret is absent.
  */
-export async function verifyTurnstileToken(request, body, env) {
-  const secret = (env?.TURNSTILE_SECRET_KEY || "").trim();
-  if (!secret) return { ok: true, skipped: true };
+export async function verifyTurnstileToken(request, body, env, { required = false } = {}) {
+  const secret = typeof env?.TURNSTILE_SECRET_KEY === "string" ? env.TURNSTILE_SECRET_KEY.trim() : "";
+  if (!secret) {
+    if (!required) return { ok: true, skipped: true };
+    return {
+      ok: false,
+      status: 503,
+      message: "Verification service temporarily unavailable. Please retry.",
+    };
+  }
 
   const token =
     (typeof body?.turnstileToken === "string" ? body.turnstileToken.trim() : "") ||
