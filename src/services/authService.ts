@@ -592,7 +592,7 @@ export async function registerWithEmailAndPassword(
         success: true,
         requiresEmailVerification: true,
         user: data.user,
-        message: "Verification link sent to your Gmail inbox. Please verify your email before signing in.",
+        message: "Verification link sent to your Gmail inbox. Open it in this browser before signing in.",
       };
     }
 
@@ -644,7 +644,7 @@ export async function resendVerificationEmail(
     }
     return {
       success: true,
-      message: `Verification link re-sent to ${trimmedEmail}. Please check your Gmail inbox or spam folder.`,
+      message: `Verification link re-sent to ${trimmedEmail}. Open it in this browser.`,
     };
   } catch (err: any) {
     return { success: false, message: err.message || "Could not resend verification link." };
@@ -733,7 +733,7 @@ export async function sendPasswordResetOtp(
     }
     return {
       success: true,
-      message: `Password reset link sent to ${trimmedEmail}!`,
+      message: `Password reset link sent to ${trimmedEmail}. Open it in this browser.`,
     };
   } catch (err: any) {
     return { success: false, message: err.message || "Failed to send reset email." };
@@ -912,35 +912,6 @@ export function removeStoredAccountProfile(): void {
       document.cookie = "canteencue_saved_email=; max-age=0; path=/;";
     }
   } catch {}
-}
-
-/**
- * Persists a user's custom API key and AI configuration to their Supabase user profile.
- * Stored in user.user_metadata so it persists across login/logout and across devices permanently.
- */
-export async function syncCustomAiConfigToProfile(config: {
-  provider: string;
-  apiKey: string;
-  model: string;
-  enableMemory?: boolean;
-}): Promise<boolean> {
-  const client = getSupabaseClient();
-  if (!client) return false;
-
-  try {
-    const { data: { user } } = await client.auth.getUser();
-    if (!user) return false;
-
-    await client.auth.updateUser({
-      data: {
-        custom_ai_config: config,
-      },
-    });
-    return true;
-  } catch (err) {
-    console.warn("Could not sync custom AI config to Supabase user profile:", err);
-    return false;
-  }
 }
 
 /**

@@ -83,32 +83,77 @@ export function saveSupabaseConfig(config: SupabaseConfig): void {
       return;
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    clientInstance = null; // Reset cached client
+    connection = null; // Reset cached client
   } catch (e) {
     console.error("Failed to save Supabase config:", e);
   }
 }
 
-let clientInstance: SupabaseClient | null = null;
+let connection: {
+  client: SupabaseClient;
+  userUrl: URL;
+  anonKey: string;
+} | null = null;
 
 export function getSupabaseClient(): SupabaseClient | null {
-  if (clientInstance) return clientInstance;
+  if (connection) return connection.client;
 
   const config = getStoredSupabaseConfig();
   if (!config.url || !config.anonKey) return null;
 
   try {
-    clientInstance = createClient(config.url.trim(), config.anonKey.trim(), {
+    const url = config.url.trim();
+    const anonKey = config.anonKey.trim();
+    const client = createClient(url, anonKey, {
       auth: {
+        flowType: "pkce",
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
     });
-    return clientInstance;
+    const userUrl = new URL("auth/v1/user", url.endsWith("/") ? url : url + "/");
+    connection = { client, userUrl, anonKey };
+    return client;
   } catch (err) {
     console.error("Failed to create Supabase client:", err);
     return null;
+  }
+}
+
+/**
+ * Save AI settings to the account that supplied the draft, using the same
+ * access token for verification and the write even if another tab signs in.
+ */
+export async function syncCustomAiConfigToProfile(
+  config: { provider: string; apiKey: string; model: string; enableMemory: boolean },
+  ownerId: string
+): Promise<boolean> {
+  if (!getSupabaseClient() || !connection) return false;
+  const { client, userUrl, anonKey } = connection;
+
+  try {
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !session?.access_token || session.user?.id !== ownerId) return false;
+
+    const token = session.access_token;
+    const { data: { user }, error: userError } = await client.auth.getUser(token);
+    if (userError || user?.id !== ownerId) return false;
+
+    // auth.updateUser would read shared session storage again and could use a different token.
+    const response = await fetch(userUrl, {
+      method: "PUT",
+      redirect: "error",
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ data: { custom_ai_config: config } }),
+    });
+    return response.ok;
+  } catch {
+    return false;
   }
 }
 
