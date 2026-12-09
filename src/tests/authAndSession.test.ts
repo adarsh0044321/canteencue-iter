@@ -179,12 +179,17 @@ describe("Auth and Chat Session Storage", () => {
     expect(exists).toBe(false);
   });
 
-  it("generates Google OAuth sign in redirect without crashing", async () => {
-    const res = await signInWithGoogle();
-    expect(res).toHaveProperty("success");
-    expect(res).toHaveProperty("message");
-    if (res.success) {
-      expect(res.url).toContain("supabase.co");
+  it("generates a Google OAuth redirect with a PKCE challenge", async () => {
+    const probe = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(null, { status: 302 }));
+    try {
+      const res = await signInWithGoogle();
+      expect(res.success).toBe(true);
+      const url = new URL(res.url!);
+      expect(url.origin).toBe(new URL(supabaseClientMod.getStoredSupabaseConfig().url).origin);
+      expect(url.searchParams.get("provider")).toBe("google");
+      expect(url.searchParams.get("code_challenge")).toBeTruthy();
+    } finally {
+      probe.mockRestore();
     }
   });
 

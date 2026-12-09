@@ -33,9 +33,8 @@ async function proxyToCloudflareHandler(
       if (typeof v === 'string') headers.set(k, v)
       else if (Array.isArray(v)) headers.set(k, v.join(', '))
     }
-    if (!headers.has('cf-connecting-ip')) {
-      headers.set('cf-connecting-ip', req.socket?.remoteAddress || '127.0.0.1')
-    }
+    // The dev server has no trusted proxy, so use the socket peer for client identity.
+    headers.set('cf-connecting-ip', req.socket?.remoteAddress || '127.0.0.1')
 
     const method = (req.method || 'GET').toUpperCase()
     const webReq = new Request(`http://localhost:3000${req.url || '/'}`, {

@@ -6,8 +6,6 @@ import {
   ADAPTION_MODELS,
   GEMINI_DEFAULT_MODEL,
   GEMINI_CUSTOM_MODELS,
-  getStoredAiConfig,
-  saveAiConfig,
   testAiConnection,
   validateGeminiCustomApiKey,
   YOUTUBE_TUTORIAL_URL,
@@ -34,7 +32,8 @@ import {
 interface ApiConfigModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfigSaved: () => void;
+  initialConfig: AiConfig;
+  onConfigSaved: (config: AiConfig) => void;
 }
 
 const GEMINI_MODEL_LABELS: Record<(typeof GEMINI_CUSTOM_MODELS)[number], string> = {
@@ -47,9 +46,10 @@ const GEMINI_MODEL_LABELS: Record<(typeof GEMINI_CUSTOM_MODELS)[number], string>
 export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
   isOpen,
   onClose,
+  initialConfig,
   onConfigSaved,
 }) => {
-  const [aiConfig, setAiConfig] = useState<AiConfig>(getStoredAiConfig);
+  const [aiConfig, setAiConfig] = useState(initialConfig);
   const [showKey, setShowKey] = useState<boolean>(false);
   const [isAiTesting, setIsAiTesting] = useState<boolean>(false);
   const [aiTestResult, setAiTestResult] = useState<{ success: boolean; message: string } | null>(null);
@@ -166,11 +166,10 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
         });
         return;
       }
-      saveAiConfig({ ...aiConfig, apiKey: check.cleaned });
+      onConfigSaved({ ...aiConfig, apiKey: check.cleaned });
     } else {
-      saveAiConfig(aiConfig);
+      onConfigSaved(aiConfig);
     }
-    onConfigSaved();
     onClose();
   };
 
@@ -193,8 +192,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
       enableMemory: true,
     };
     setAiConfig(defaultConfig);
-    saveAiConfig(defaultConfig);
-    onConfigSaved();
+    onConfigSaved(defaultConfig);
     setAiTestResult({
       success: true,
       message: "Reset to System Settings (Default).",
