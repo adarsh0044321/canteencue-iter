@@ -8,8 +8,7 @@ import {
 } from "../data/types";
 import { ALL_MENU_ITEMS, getItemPriceForPortion, formatShopWithFloor } from "../data/menuService";
 import { processUserDecision } from "../engine";
-import { syncCustomAiConfigToProfile } from "./authService";
-import { getSupabaseClient } from "./supabaseClient";
+import { getSupabaseClient, syncCustomAiConfigToProfile } from "./supabaseClient";
 
 export type AiProvider = "system" | "gemini" | "builtin";
 
@@ -179,31 +178,22 @@ export function getStoredAiConfig(): AiConfig {
   }
 }
 
-export function resetStoredAiConfig(syncProfile = false): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_AI_CONFIG));
-    if (syncProfile) {
-      syncCustomAiConfigToProfile(DEFAULT_AI_CONFIG).catch(() => {});
-    }
-  } catch {}
-}
+export function saveAiConfig(config: AiConfig, ownerId?: string): AiConfig {
+  const normalized: AiConfig = {
+    provider: config.provider === "gemini" || config.provider === "builtin" ? config.provider : "system",
+    // Never store any key when System AI or Built-in Engine is active
+    apiKey: config.provider === "gemini" ? cleanApiKeyInput(config.apiKey) : "",
+    model: config.model || (config.provider === "gemini" ? GEMINI_DEFAULT_MODEL : ADAPTION_DEFAULT_MODEL),
+    enableMemory: config.enableMemory !== false,
+  };
 
-export function saveAiConfig(config: AiConfig): void {
   try {
-    const normalized: AiConfig = {
-      provider: config.provider === "gemini" || config.provider === "builtin" ? config.provider : "system",
-      // Never store any key when System AI or Built-in Engine is active
-      apiKey: config.provider === "gemini" ? cleanApiKeyInput(config.apiKey) : "",
-      model: config.model || (config.provider === "gemini" ? GEMINI_DEFAULT_MODEL : ADAPTION_DEFAULT_MODEL),
-      enableMemory: config.enableMemory !== false,
-    };
-
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-    // Asynchronously sync to Supabase user profile if authenticated
-    syncCustomAiConfigToProfile(normalized).catch(() => {});
   } catch (err) {
     console.error("Failed to save AI config to localStorage:", err);
   }
+  if (ownerId) void syncCustomAiConfigToProfile(normalized, ownerId);
+  return normalized;
 }
 
 // Ultra-compact shop-grouped catalog covering all 9 campus outlets (~22.6KB)
