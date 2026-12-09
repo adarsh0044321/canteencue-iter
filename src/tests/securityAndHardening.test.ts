@@ -664,6 +664,49 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(tsRes.status).toBe(403);
     });
 
+    it.each([
+      { secret: undefined, token: undefined, verified: false, status: 503 },
+      { secret: "", token: undefined, verified: false, status: 503 },
+      { secret: "   ", token: "test-token", verified: false, status: 503 },
+      { secret: "test-secret", token: undefined, verified: false, status: 403 },
+      { secret: "test-secret", token: "test-token", verified: false, status: 403 },
+      { secret: "test-secret", token: "test-token", verified: true, status: 200 },
+    ])("gates the Adaption upstream on required Turnstile verification (%#)", async ({
+      secret, token, verified, status,
+    }) => {
+      // @ts-ignore JS edge module runtime import
+      const { onRequestPost } = await import("../../functions/adaption.js");
+      const siteverify = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+      const upstream = "https://api.prod.adaptionlabs.ai/api/v1/responses";
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+        if (url === siteverify) return Response.json({ success: verified });
+        if (url === upstream) return Response.json({ output_text: "CanteenCue AI Ready." });
+        throw new Error(`Unexpected fetch: ${url}`);
+      });
+
+      const response = await onRequestPost({
+        request: new Request("https://canteencue-iter.pages.dev/adaption", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0",
+            "cf-connecting-ip": "198.51.100.147",
+          },
+          body: JSON.stringify({ prompt: "Reply with: CanteenCue AI Ready.", turnstileToken: token }),
+        }),
+        env: {
+          ADAPTION_API_KEY: "test_adaption_key_0001",
+          TURNSTILE_ENFORCE_AI: "true",
+          TURNSTILE_SECRET_KEY: secret,
+        },
+      });
+
+      const expectedCalls = secret?.trim() && token ? [siteverify] : [];
+      if (verified) expectedCalls.push(upstream);
+      expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual(expectedCalls);
+      expect(response.status).toBe(status);
+    });
+
     it("automatically fails over when /adaption receives truncated status=incomplete output", async () => {
       // @ts-ignore JS edge module runtime import
       const adaptionMod = await import("../../functions/adaption.js");
@@ -768,6 +811,56 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       expect(attempt).toBe(2);
       expect(data.incomplete).toBe(false);
       expect(data.text).toContain("SAI KHANA KHAZANA");
+    });
+
+    it("ignores spoofed X-Forwarded-For/X-Real-IP headers in extractClientIp and clamps /gemini model & generationConfig", async () => {
+      // @ts-ignore JS edge module runtime import
+      const { extractClientIp } = await import("../../functions/_shared/security.js");
+      // @ts-ignore JS edge module runtime import
+      const geminiMod = await import("../../functions/gemini.js");
+
+      const spoofedReq = new Request("https://canteencue-iter.pages.dev/adaption", {
+        headers: {
+          "x-forwarded-for": "203.0.113.99",
+          "x-real-ip": "203.0.113.88",
+          "user-agent": "Mozilla/5.0",
+        },
+      });
+      const extracted = extractClientIp(spoofedReq);
+      expect(extracted.startsWith("nofw_")).toBe(true);
+      expect(extracted).not.toContain("203.0.113");
+
+      let sentUrl = "";
+      let sentBody: any = null;
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+        sentUrl = String(url);
+        sentBody = JSON.parse(String(init?.body || "{}"));
+        return Response.json({
+          candidates: [{ content: { parts: [{ text: '{"type":"clarification","summaryText":"Tell me your budget!"}' }] } }],
+        });
+      });
+
+      const gemReq = new Request("https://canteencue-iter.pages.dev/gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Origin": "https://canteencue-iter.pages.dev",
+          "User-Agent": "Mozilla/5.0",
+          "cf-connecting-ip": "198.51.100.188",
+          "x-gemini-api-key": "AIzaSyTestPersonalKey1234567890abcdef",
+        },
+        body: JSON.stringify({
+          model: "gemini-ultra-expensive-unlisted",
+          prompt: "Veg snack under ₹50",
+          generationConfig: { candidateCount: 8, temperature: 5, tools: ["bad"], maxOutputTokens: 9999 },
+        }),
+      });
+      const gemRes = await geminiMod.onRequestPost({ request: gemReq });
+      expect(gemRes.status).toBe(200);
+      expect(sentUrl).toContain("/models/gemini-3.5-flash-lite:generateContent");
+      expect(sentBody.generationConfig.candidateCount).toBe(1);
+      expect(sentBody.generationConfig.maxOutputTokens).toBeLessThanOrEqual(1400);
+      expect(sentBody.generationConfig.tools).toBeUndefined();
     });
   });
 });

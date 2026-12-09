@@ -83,33 +83,102 @@ export function saveSupabaseConfig(config: SupabaseConfig): void {
       return;
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    clientInstance = null; // Reset cached client
+    connection = null; // Reset cached client
   } catch (e) {
     console.error("Failed to save Supabase config:", e);
   }
 }
 
-let clientInstance: SupabaseClient | null = null;
+let connection: {
+  client: SupabaseClient;
+  userUrl: URL;
+  anonKey: string;
+} | null = null;
 
 export function getSupabaseClient(): SupabaseClient | null {
-  if (clientInstance) return clientInstance;
+  if (connection) return connection.client;
 
   const config = getStoredSupabaseConfig();
   if (!config.url || !config.anonKey) return null;
 
   try {
-    clientInstance = createClient(config.url.trim(), config.anonKey.trim(), {
+    const url = config.url.trim();
+    const anonKey = config.anonKey.trim();
+    const client = createClient(url, anonKey, {
       auth: {
+        flowType: "pkce",
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
     });
-    return clientInstance;
+    const userUrl = new URL("auth/v1/user", url.endsWith("/") ? url : url + "/");
+    connection = { client, userUrl, anonKey };
+    return client;
   } catch (err) {
     console.error("Failed to create Supabase client:", err);
     return null;
   }
+}
+
+/**
+ * Safely updates Supabase user_metadata only if the active session and token belong to `ownerId`,
+ * pinning the verified bearer token for the PUT call against cross-tab account switches.
+ */
+async function updateVerifiedUserMetadata(
+  ownerId: string,
+  metadataPatch: Record<string, unknown>
+): Promise<boolean> {
+  if (!ownerId || !getSupabaseClient() || !connection) return false;
+  const { client, userUrl, anonKey } = connection;
+
+  try {
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !session?.access_token || session.user?.id !== ownerId) return false;
+
+    const token = session.access_token;
+    const { data: { user }, error: userError } = await client.auth.getUser(token);
+    if (userError || user?.id !== ownerId) return false;
+
+    // auth.updateUser would read shared session storage again and could use a different token.
+    const response = await fetch(userUrl, {
+      method: "PUT",
+      redirect: "error",
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ data: metadataPatch }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Save AI settings to the account that supplied the draft, using the same
+ * access token for verification and the write even if another tab signs in.
+ */
+export async function syncCustomAiConfigToProfile(
+  config: { provider: string; apiKey: string; model: string; enableMemory: boolean },
+  ownerId: string
+): Promise<boolean> {
+  return updateVerifiedUserMetadata(ownerId, { custom_ai_config: config });
+}
+
+/**
+ * Save mascot avatar preference pinned to the exact account ownerId.
+ */
+export async function syncAvatarPreferenceToProfile(
+  avatarId: string,
+  manualOverride: boolean,
+  ownerId: string
+): Promise<boolean> {
+  return updateVerifiedUserMetadata(ownerId, {
+    preferred_avatar: { avatarId, manualOverride },
+  });
 }
 
 /**
@@ -228,7 +297,8 @@ export async function syncChatMessageToSupabase(
   sessionId: string,
   message: ChatMessage,
   userEmail?: string | null,
-  sessionTitle?: string | null
+  sessionTitle?: string | null,
+  expectedUserId?: string | null
 ): Promise<void> {
   const client = getSupabaseClient();
   if (!client || !sessionId || !message?.id) return;
@@ -240,6 +310,11 @@ export async function syncChatMessageToSupabase(
 
     // Guests or unauthenticated clients must never attempt RLS-protected cloud writes
     if (sessionAuthError || !activeSession?.access_token || !currentUser?.id) {
+      return;
+    }
+
+    // Prevent cross-account message leakage if another tab switched accounts mid-flight
+    if (expectedUserId && currentUser.id !== expectedUserId) {
       return;
     }
 

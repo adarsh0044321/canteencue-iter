@@ -150,9 +150,18 @@ export async function onRequestPost(context) {
       );
     }
 
-    // Normalize retired/deprecated Gemini models straight to active gemini-3.5-flash-lite
+    const ALLOWED_GEMINI_MODELS = new Set([
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
+    ]);
+
+    // Normalize retired/deprecated or unapproved Gemini models straight to active gemini-3.5-flash-lite
     let requestedModel = typeof body.model === "string" ? body.model.trim() : "gemini-3.5-flash-lite";
-    if (!requestedModel || DEPRECATED_GEMINI_MODELS.has(requestedModel)) {
+    if (!requestedModel || DEPRECATED_GEMINI_MODELS.has(requestedModel) || !ALLOWED_GEMINI_MODELS.has(requestedModel)) {
       requestedModel = "gemini-3.5-flash-lite";
     }
 
@@ -186,7 +195,29 @@ export async function onRequestPost(context) {
       );
     }
 
-    // Build Google Generative Language payload (never forward caller safetySettings)
+    const sanitizeGenConfig = (rawCfg) => {
+      if (!rawCfg || typeof rawCfg !== "object") return undefined;
+      const safeCfg = { candidateCount: 1 };
+      if (typeof rawCfg.temperature === "number" && Number.isFinite(rawCfg.temperature)) {
+        safeCfg.temperature = Math.min(Math.max(rawCfg.temperature, 0), 1);
+      }
+      if (typeof rawCfg.topP === "number" && Number.isFinite(rawCfg.topP)) {
+        safeCfg.topP = Math.min(Math.max(rawCfg.topP, 0), 1);
+      }
+      if (typeof rawCfg.topK === "number" && Number.isFinite(rawCfg.topK)) {
+        safeCfg.topK = Math.min(Math.max(Math.floor(rawCfg.topK), 1), 64);
+      }
+      if (rawCfg.responseMimeType === "application/json" || rawCfg.responseMimeType === "text/plain") {
+        safeCfg.responseMimeType = rawCfg.responseMimeType;
+      }
+      if (rawCfg.maxOutputTokens !== undefined) {
+        safeCfg.maxOutputTokens = rawCfg.maxOutputTokens;
+      }
+      return safeCfg;
+    };
+    const safeGenerationConfig = sanitizeGenConfig(body.generationConfig);
+
+    // Build Google Generative Language payload (never forward caller safetySettings or arbitrary candidateCount)
     let baseGooglePayload;
     if (Array.isArray(body.contents) && body.contents.length > 0) {
       const sanitizedSystemInst = sysInstText.startsWith("You are CanteenCue")
@@ -195,7 +226,7 @@ export async function onRequestPost(context) {
       baseGooglePayload = {
         contents: body.contents.slice(-10),
         system_instruction: sanitizedSystemInst,
-        ...(body.generationConfig && { generationConfig: { ...body.generationConfig } }),
+        ...(safeGenerationConfig && { generationConfig: safeGenerationConfig }),
       };
     } else if (typeof body.prompt === "string" && body.prompt.trim()) {
       baseGooglePayload = {
@@ -204,7 +235,7 @@ export async function onRequestPost(context) {
             parts: [{ text: body.prompt.trim().slice(0, 300) }],
           },
         ],
-        ...(body.generationConfig && { generationConfig: { ...body.generationConfig } }),
+        ...(safeGenerationConfig && { generationConfig: safeGenerationConfig }),
       };
     } else {
       return new Response(

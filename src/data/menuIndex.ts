@@ -153,7 +153,7 @@ export class MenuCatalogIndex {
    * in O(log N + K) time, ordered by price ascending.
    */
   getItemsWithinBudget(maxPrice: number): MenuItem[] {
-    if (maxPrice < 0 || this.priceSorted.length === 0) {
+    if (Number.isNaN(maxPrice) || maxPrice < 0 || this.priceSorted.length === 0) {
       return [];
     }
 
@@ -257,7 +257,7 @@ export class MenuCatalogIndex {
 
     const trimmedQuery = searchQuery.trim().toLowerCase();
     let tokenMatchedIds: Set<string> | null = null;
-    if (trimmedQuery.length > 0) {
+    if (trimmedQuery.length > 0 && normalizeTokens(trimmedQuery).length > 0) {
       const tokenHits = this.searchByTokens(trimmedQuery);
       tokenMatchedIds = new Set(tokenHits.map((it) => it.id));
     }

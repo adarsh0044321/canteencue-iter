@@ -346,3 +346,4 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete ter
 
 * **Adarsh Kumar Singh** ([@adarsh0044321](https://github.com/adarsh0044321)) - Project Lead, Full-Stack Architecture, Hybrid AI Routing, Security Hardening & Deterministic Campus Decision Engine.
 * **Ashirvad Kumar Singh** ([@viru015](https://github.com/viru015)) - Core Contributor: Data Structure Engineering, Multi-Index Menu Catalog (`MenuCatalogIndex` with O(1) Partition Maps, O(log N) Binary-Search Budget Slicing, Inverted Token Search & Outlet Aggregation Models).
+* **CanteenCue ITER** ([@canteencue-iter](https://github.com/canteencue-iter)) & **CodeRabbit AI** (`coderabbitai[bot]`) - Automated Security Review, PKCE Auth Flow & Account-Binding Hardening.

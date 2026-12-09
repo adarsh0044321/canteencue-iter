@@ -224,6 +224,40 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               </button>
             </div>
           </div>
+
+          <div
+            style={{
+              marginTop: "10px",
+              paddingTop: "10px",
+              borderTop: "1px solid rgba(255,255,255,0.07)",
+              fontSize: "12px",
+              color: "var(--muted)",
+              lineHeight: 1.5,
+            }}
+          >
+            <strong style={{ color: "var(--text)" }}>Contributors:</strong>{" "}
+            <span>Adarsh Kumar Singh (@adarsh0044321)</span>
+            {" • "}
+            <a
+              href="https://github.com/viru015"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
+            >
+              Ashirvad Kumar Singh (@viru015)
+            </a>
+            {" • "}
+            <a
+              href="https://github.com/canteencue-iter"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
+            >
+              @canteencue-iter
+            </a>
+            {" • "}
+            <span>coderabbitai[bot]</span>
+          </div>
         </div>
 
         {/* Support Form */}

@@ -42,15 +42,12 @@ export function isOriginAllowed(originOrUrl) {
 }
 
 /**
- * Resolves a reliable rate-limit client key without collapsing all missing-header callers into "unknown".
+ * Resolves a reliable rate-limit client key strictly from Cloudflare's edge-set cf-connecting-ip
+ * (never trusting spoofable X-Forwarded-For / X-Real-IP headers).
  */
 export function extractClientIp(request) {
   const cfIp = (request.headers.get("cf-connecting-ip") || "").trim();
   if (cfIp) return cfIp;
-  const realIp = (request.headers.get("x-real-ip") || "").trim();
-  if (realIp) return realIp;
-  const forwarded = (request.headers.get("x-forwarded-for") || "").split(",")[0]?.trim();
-  if (forwarded) return forwarded;
 
   const ua = (request.headers.get("user-agent") || "").slice(0, 120);
   const lang = (request.headers.get("accept-language") || "").slice(0, 40);
@@ -64,11 +61,18 @@ export function extractClientIp(request) {
 }
 
 /**
- * Optional zero-cost Cloudflare Turnstile verification when TURNSTILE_SECRET_KEY is configured.
+ * Verify a Turnstile token. Only optional callers may skip when the secret is absent.
  */
-export async function verifyTurnstileToken(request, body, env) {
-  const secret = (env?.TURNSTILE_SECRET_KEY || "").trim();
-  if (!secret) return { ok: true, skipped: true };
+export async function verifyTurnstileToken(request, body, env, { required = false } = {}) {
+  const secret = typeof env?.TURNSTILE_SECRET_KEY === "string" ? env.TURNSTILE_SECRET_KEY.trim() : "";
+  if (!secret) {
+    if (!required) return { ok: true, skipped: true };
+    return {
+      ok: false,
+      status: 503,
+      message: "Verification service temporarily unavailable. Please retry.",
+    };
+  }
 
   const token =
     (typeof body?.turnstileToken === "string" ? body.turnstileToken.trim() : "") ||
@@ -93,6 +97,7 @@ export async function verifyTurnstileToken(request, body, env) {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form.toString(),
+      signal: AbortSignal.timeout(5000),
     });
     const verifyData = await verifyRes.json().catch(() => ({}));
     if (!verifyRes.ok || !verifyData?.success) {

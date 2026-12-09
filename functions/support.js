@@ -177,6 +177,7 @@ export async function onRequestPost(context) {
           parse_mode: "HTML",
           disable_web_page_preview: true,
         }),
+        signal: AbortSignal.timeout(6000),
       });
 
       if (tgRes.ok) {
@@ -217,6 +218,7 @@ export async function onRequestPost(context) {
           source_origin: request.headers.get("origin") || "canteencue-web",
           delivered_telegram: telegramSent,
         }),
+        signal: AbortSignal.timeout(6000),
       });
 
       if (dbRes.ok) {

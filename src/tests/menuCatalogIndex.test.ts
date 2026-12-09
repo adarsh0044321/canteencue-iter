@@ -90,4 +90,9 @@ describe("MenuCatalogIndex — Indexed Catalog Data Structures", () => {
       expect(outlet.floor.length).toBeGreaterThan(0);
     }
   });
+
+  it("handles punctuation-only search queries and NaN budgets safely", () => {
+    expect(getItemsWithinBudget(Number.NaN)).toEqual([]);
+    expect(searchMenuCatalog({ searchQuery: "???" })).toEqual([]);
+  });
 });

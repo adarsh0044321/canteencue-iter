@@ -33,7 +33,6 @@ import { INITIAL_PREFERENCE_STATE } from "./engine/conversationState";
 import {
   getStoredAiConfig,
   saveAiConfig,
-  resetStoredAiConfig,
   DEFAULT_AI_CONFIG,
   AiConfig,
 } from "./services/aiService";
@@ -44,7 +43,10 @@ import {
   clearCurrentSessionId,
   ChatSession,
 } from "./services/chatDatabase";
-import { syncChatMessageToSupabase } from "./services/supabaseClient";
+import {
+  syncChatMessageToSupabase,
+  syncAvatarPreferenceToProfile,
+} from "./services/supabaseClient";
 import {
   getInitialSession,
   subscribeToAuthChanges,
@@ -54,7 +56,6 @@ import {
   loadUserCustomAiConfigFromMetadata,
   getGoogleProfilePhotoUrl,
   saveAccountProfile,
-  syncAvatarPreferenceToProfile,
   loadUserAvatarPreferenceFromMetadata,
 } from "./services/authService";
 
@@ -176,7 +177,13 @@ export const App: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const [aiConfig, setAiConfig] = useState<AiConfig>(getStoredAiConfig());
+  const [ownedAiConfig, setOwnedAiConfig] = useState(() => ({
+    ownerId: null as string | null,
+    config: getStoredAiConfig(),
+  }));
+  const lastProfileAiConfig = useRef<{ ownerId: string; config: AiConfig } | null>(null);
+  const aiConfigOwnerId = isGuest ? null : currentUser?.id ?? null;
+  const aiConfig = ownedAiConfig.ownerId === aiConfigOwnerId ? ownedAiConfig.config : DEFAULT_AI_CONFIG;
 
   // Session rate limiting (max 25 requests per session)
   const [requestCount, setRequestCount] = useState<number>(0);
@@ -226,14 +233,19 @@ export const App: React.FC = () => {
     let isMounted = true;
 
     const applyUserAiConfig = (loggedInUser: User) => {
-      const customConfig = loadUserCustomAiConfigFromMetadata(loggedInUser);
-      if (customConfig) {
-        saveAiConfig(customConfig);
-        setAiConfig(customConfig);
-      } else {
-        // Strictly clear any prior account's personal API key from browser localStorage
-        resetStoredAiConfig(false);
-        setAiConfig(DEFAULT_AI_CONFIG);
+      const config = loadUserCustomAiConfigFromMetadata(loggedInUser) ?? DEFAULT_AI_CONFIG;
+      // Auth can re-emit cached metadata before it sees a saved edit.
+      const previous = lastProfileAiConfig.current;
+      if (
+        previous?.ownerId !== loggedInUser.id ||
+        previous.config.provider !== config.provider ||
+        previous.config.apiKey !== config.apiKey ||
+        previous.config.model !== config.model ||
+        previous.config.enableMemory !== config.enableMemory
+      ) {
+        lastProfileAiConfig.current = { ownerId: loggedInUser.id, config };
+        // Hydrating the local settings must never write them back to a cloud profile.
+        setOwnedAiConfig({ ownerId: loggedInUser.id, config: saveAiConfig(config) });
       }
 
       const metadataAvatar = loadUserAvatarPreferenceFromMetadata(loggedInUser);
@@ -329,8 +341,8 @@ export const App: React.FC = () => {
           }
         } else {
           setCurrentUser(null);
-          resetStoredAiConfig(false);
-          setAiConfig(DEFAULT_AI_CONFIG);
+          lastProfileAiConfig.current = null;
+          setOwnedAiConfig({ ownerId: null, config: saveAiConfig(DEFAULT_AI_CONFIG) });
         }
       }
     });
@@ -357,6 +369,7 @@ export const App: React.FC = () => {
       prevPrincipal !== null && prevPrincipal !== currentAccountPrincipal;
 
     if (didAccountSwitch) {
+      setActiveModal((modal) => modal === "api_config" ? "none" : modal);
       resetActiveConversationState();
       return;
     }
@@ -449,9 +462,9 @@ export const App: React.FC = () => {
 
   const handleSignOut = async () => {
     resetActiveConversationState();
-    resetStoredAiConfig(false);
-    setAiConfig(DEFAULT_AI_CONFIG);
+    setOwnedAiConfig({ ownerId: null, config: saveAiConfig(DEFAULT_AI_CONFIG) });
     await signOutUser();
+    lastProfileAiConfig.current = null;
     setCurrentUser(null);
     setHasAvatarOverride(false);
     setIsGuest(false);
@@ -460,8 +473,11 @@ export const App: React.FC = () => {
     setIsMobileSidebarOpen(false);
   };
 
-  const handleConfigSaved = () => {
-    setAiConfig(getStoredAiConfig());
+  const handleConfigSaved = (config: AiConfig) => {
+    setOwnedAiConfig({
+      ownerId: aiConfigOwnerId,
+      config: saveAiConfig(config, aiConfigOwnerId ?? undefined),
+    });
   };
 
   const handleUserSubmit = async (userText: string) => {
@@ -521,12 +537,14 @@ export const App: React.FC = () => {
     };
 
     const submittingOwnerId = activeUserId;
+    const submittingUid = !isGuest && currentUser?.id ? currentUser.id : null;
+    const submittingEmail = !isGuest ? currentUser?.email || null : null;
     const submittingSessionId = sessionId;
 
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
-    if (!isGuest && currentUser?.id) {
-      syncChatMessageToSupabase(submittingSessionId, userMsg, currentUser.email, activeTitle).catch(() => {});
+    if (submittingUid) {
+      syncChatMessageToSupabase(submittingSessionId, userMsg, submittingEmail, activeTitle, submittingUid).catch(() => {});
     }
     await persistSession(submittingSessionId, activeTitle, nextHistory, preferenceState);
 
@@ -567,8 +585,8 @@ export const App: React.FC = () => {
 
       const finalHistory = [...nextHistory, assistantMsg];
       setMessages(finalHistory);
-      if (!isGuest && currentUser?.id) {
-        syncChatMessageToSupabase(submittingSessionId, assistantMsg, currentUser.email, activeTitle).catch(() => {});
+      if (submittingUid) {
+        syncChatMessageToSupabase(submittingSessionId, assistantMsg, submittingEmail, activeTitle, submittingUid).catch(() => {});
       }
       await persistSession(submittingSessionId, activeTitle, finalHistory, result.nextState);
     } catch (err) {
@@ -591,7 +609,7 @@ export const App: React.FC = () => {
         if (currentUser.email) {
           saveUserAvatarPreference(currentUser.email, id, true);
         }
-        syncAvatarPreferenceToProfile(id, true).catch(() => {});
+        syncAvatarPreferenceToProfile(id, true, currentUser.id).catch(() => {});
       } else {
         saveUserAvatarPreference("guest", id, true);
       }
@@ -834,6 +852,8 @@ export const App: React.FC = () => {
 
         {isApiConfigOpen && (
           <ApiConfigModal
+            key={currentAccountPrincipal}
+            initialConfig={aiConfig}
             isOpen={isApiConfigOpen}
             onClose={closeAllModals}
             onConfigSaved={handleConfigSaved}
