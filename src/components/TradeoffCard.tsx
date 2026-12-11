@@ -53,35 +53,41 @@ export const TradeoffCard: React.FC<TradeoffCardProps> = ({
         </ul>
       )}
 
-      {alternatives[0] && (
-        <div
-          style={{
-            marginTop: "6px",
-            padding: "10px 12px",
-            borderRadius: "10px",
-            background: "rgba(255, 255, 255, 0.04)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          <div style={{ fontSize: "13px", color: "#e2e8f0" }}>
-            <span style={{ color: "#94a3b8", fontWeight: 600 }}>Closest option: </span>
-            <strong>{alternatives[0].item.name}</strong> ({formatShopWithFloor(alternatives[0].item.shop, alternatives[0].item.floor)}) — ₹{alternatives[0].selectedPrice}
-          </div>
-          {onSelectAlternative && (
-            <button
-              type="button"
-              className="chip"
-              onClick={() => onSelectAlternative(alternatives[0])}
+      {alternatives.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "6px" }}>
+          {alternatives.slice(0, 3).map((alt, idx) => (
+            <div
+              key={`${alt.item.id}-${idx}`}
+              style={{
+                padding: "10px 12px",
+                borderRadius: "10px",
+                background: "rgba(255, 255, 255, 0.04)",
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "10px",
+                flexWrap: "wrap",
+              }}
             >
-              <span>Try {alternatives[0].item.name}</span>
-              <ArrowRight size={12} />
-            </button>
-          )}
+              <div style={{ fontSize: "13px", color: "#e2e8f0" }}>
+                <span style={{ color: "#94a3b8", fontWeight: 600 }}>
+                  {idx === 0 ? "Closest option: " : "Another option: "}
+                </span>
+                <strong>{alt.item.name}</strong> ({formatShopWithFloor(alt.item.shop, alt.item.floor)}) — ₹{alt.selectedPrice}
+              </div>
+              {onSelectAlternative && (
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => onSelectAlternative(alt)}
+                >
+                  <span>Try {alt.item.name}</span>
+                  <ArrowRight size={12} />
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       )}
 

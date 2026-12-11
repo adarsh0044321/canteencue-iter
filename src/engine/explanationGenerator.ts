@@ -12,11 +12,17 @@ export interface ExplanationOutput {
   suggestedFollowUps: string[];
 }
 
+export interface ExplanationOptions {
+  showMultipleOptions?: boolean;
+  totalMatchingCount?: number;
+}
+
 export function generateExplanation(
   primary: RecommendationCandidate,
   state: UserPreferenceState,
   alternatives: AlternativeCandidate[],
-  combination?: MealCombination
+  combination?: MealCombination,
+  options: ExplanationOptions = {}
 ): ExplanationOutput {
   const item = primary.item;
   const price = primary.selectedPrice;
@@ -121,7 +127,21 @@ export function generateExplanation(
 
   // Build natural summary text
   let summaryText = "";
-  if (reasons.length > 0) {
+  const totalCount = options.totalMatchingCount ?? 1 + alternatives.length;
+  if (options.showMultipleOptions && alternatives.length > 0) {
+    const shownTotal = 1 + alternatives.length;
+    const budgetPart = state.budget !== null ? ` under ₹${state.budget}` : "";
+    const shopPart = state.preferredShop ? ` at ${state.preferredShop}` : " across campus outlets";
+    const previewItems = alternatives
+      .slice(0, 3)
+      .map((a) => `${a.item.name} (₹${a.selectedPrice})`)
+      .join(", ");
+    const remainingText =
+      alternatives.length > 3 ? `, plus ${alternatives.length - 3} more below` : "";
+    const catalogCountPart =
+      totalCount > shownTotal ? ` (showing ${shownTotal} of ${totalCount} matches)` : "";
+    summaryText = `Here are ${shownTotal} matching options${budgetPart}${shopPart}${catalogCountPart}. Top pick: ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}, alongside ${previewItems}${remainingText}.`;
+  } else if (reasons.length > 0) {
     summaryText = `I recommend ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}. It ${reasons.join(", ")}.`;
   } else {
     summaryText = `I recommend ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}. It's a fresh, reliable choice (~${item.estimatedPreparationTime || 15}m prep) that fits your current preferences.`;
@@ -129,6 +149,10 @@ export function generateExplanation(
 
   // Generate intelligent contextual follow-up chips
   const suggestedFollowUps: string[] = [];
+
+  if (!options.showMultipleOptions && totalCount > 1) {
+    suggestedFollowUps.push("Show more options");
+  }
 
   // Cheaper alternative check
   if (alternatives.some((a) => a.type === "cheaper")) {

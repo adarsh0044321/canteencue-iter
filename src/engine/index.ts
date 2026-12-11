@@ -383,7 +383,7 @@ export function processUserDecision(
             `Priced at ₹${price} at ${newShopDisplay}`,
             `Preparation time: ~${newPrimary.item.estimatedPreparationTime || 10} minutes`,
           ],
-          alternatives: ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, 2),
+          alternatives: ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, 4),
           suggestedFollowUps: [
             `Why did you choose ${newName}?`,
             "Something cheaper",
@@ -391,6 +391,7 @@ export function processUserDecision(
             "Start a new decision",
           ],
           activePreferences: stateWithExclusions,
+          totalMatchingOptionsCount: ranked.totalMatchingCount,
         },
         nextState: stateWithExclusions,
       };
@@ -406,9 +407,10 @@ export function processUserDecision(
             `Top recommendation: ${newPrimary.item.name}`,
             `Priced at ₹${price} from ${newShopDisplay}`,
           ],
-          alternatives: ranked.alternatives.slice(0, 2),
+          alternatives: ranked.alternatives.slice(0, 4),
           suggestedFollowUps: ["Something cheaper", "Vegetarian food", "What about chicken?"],
           activePreferences: stateWithExclusions,
+          totalMatchingOptionsCount: ranked.totalMatchingCount,
         },
         nextState: stateWithExclusions,
       };
@@ -672,7 +674,22 @@ export function processUserDecision(
 
   // 9. Get menu items and filter through deterministic constraints
   const allItems = getMenuItems();
-  const filterResult = filterCandidates(allItems, updatedState);
+  const isMoreOptionsRequest = parsed.intentType === "more_options" || Boolean(parsed.wantsMultipleOptions);
+  const hasNewCoreFilter =
+    parsed.extractedPreferences.budget !== undefined ||
+    parsed.extractedPreferences.dietary !== undefined ||
+    parsed.extractedPreferences.preferredProtein !== undefined ||
+    parsed.extractedPreferences.preferredFoodType !== undefined ||
+    parsed.extractedPreferences.preferredShop !== undefined ||
+    parsed.extractedPreferences.availableTime !== undefined;
+
+  let filterResult = filterCandidates(allItems, updatedState);
+  if (isMoreOptionsRequest && !hasNewCoreFilter && lastPrimaryItem) {
+    const withoutLast = filterResult.passed.filter((c) => c.item.id !== lastPrimaryItem.item.id);
+    if (withoutLast.length > 0) {
+      filterResult = { ...filterResult, passed: withoutLast };
+    }
+  }
 
   // 10. Handle Trade-offs (e.g. Chicken under ₹50 per Section 23, 40, 41)
   if (filterResult.passed.length === 0) {
@@ -707,7 +724,9 @@ export function processUserDecision(
   }
 
   // 11. Rank valid candidates and select primary + combination + alternatives
-  const ranked = rankCandidates(filterResult.passed, updatedState);
+  const ranked = rankCandidates(filterResult.passed, updatedState, {
+    maxAlternatives: isMoreOptionsRequest ? 8 : 6,
+  });
   if (!ranked.primary) {
     return {
       response: {
@@ -727,7 +746,11 @@ export function processUserDecision(
     ranked.primary,
     updatedState,
     ranked.alternatives,
-    ranked.combination
+    ranked.combination,
+    {
+      showMultipleOptions: isMoreOptionsRequest,
+      totalMatchingCount: ranked.totalMatchingCount,
+    }
   );
 
   return {
@@ -740,6 +763,8 @@ export function processUserDecision(
       whyFitsList: explanation.whyFitsList,
       suggestedFollowUps: explanation.suggestedFollowUps,
       activePreferences: updatedState,
+      showMultipleOptions: isMoreOptionsRequest,
+      totalMatchingOptionsCount: ranked.totalMatchingCount,
     },
     nextState: updatedState,
   };

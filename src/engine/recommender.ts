@@ -13,14 +13,21 @@ export interface RankedResults {
   combination?: MealCombination;
   alternatives: AlternativeCandidate[];
   secondBestCandidate?: RecommendationCandidate;
+  totalMatchingCount?: number;
+}
+
+export interface RankOptions {
+  maxAlternatives?: number;
 }
 
 export function rankCandidates(
   candidates: EvaluatedPortionItem[],
-  state: UserPreferenceState
+  state: UserPreferenceState,
+  options: RankOptions = {}
 ): RankedResults {
+  const maxAlternatives = Math.max(1, options.maxAlternatives ?? 6);
   if (candidates.length === 0) {
-    return { alternatives: [] };
+    return { alternatives: [], totalMatchingCount: 0 };
   }
 
   // Score each candidate
@@ -218,8 +225,18 @@ export function rankCandidates(
     return hashTieBreaker(b.item.id) - hashTieBreaker(a.item.id);
   });
 
-  const primary = scored[0];
-  const secondBestCandidate = scored.length > 1 ? scored[1] : undefined;
+  // Deduplicate by dish ID so multi-portion dishes appear once at their best-scoring portion
+  const seenItemIds = new Set<string>();
+  const uniqueScored: RecommendationCandidate[] = [];
+  for (const cand of scored) {
+    if (!seenItemIds.has(cand.item.id)) {
+      seenItemIds.add(cand.item.id);
+      uniqueScored.push(cand);
+    }
+  }
+
+  const primary = uniqueScored[0];
+  const secondBestCandidate = uniqueScored.length > 1 ? uniqueScored[1] : undefined;
   const alternatives: AlternativeCandidate[] = [];
 
   // Generate Smart Meal Combination (Main + Beverage or Snack)
@@ -271,61 +288,94 @@ export function rankCandidates(
     }
   }
 
-  // Find a secondary option:
-  // Preference A: A high-scoring option from the OTHER shop
-  const otherShopCand = scored.find(
-    (c) => c.item.shop !== primary.item.shop && c.item.id !== primary.item.id
+  const chosenAltIds = new Set<string>([primary.item.id]);
+  const coveredShops = new Set<string>([primary.item.shop]);
+  const coveredCategories = new Set<string>([primary.item.category]);
+
+  const buildAlternative = (
+    cand: RecommendationCandidate,
+    forcedType?: AlternativeCandidate["type"]
+  ): AlternativeCandidate => {
+    const shopDisplay = formatShopWithFloor(cand.item.shop, cand.item.floor);
+    const prepText = cand.item.estimatedPreparationTime ? ` • ~${cand.item.estimatedPreparationTime}m prep` : "";
+    const diff = primary.selectedPrice - cand.selectedPrice;
+
+    if (forcedType === "cheaper" || (!forcedType && diff > 0)) {
+      return {
+        item: cand.item,
+        selectedPortion: cand.selectedPortion,
+        selectedPrice: cand.selectedPrice,
+        reason: `Saves you ₹${diff} at ${shopDisplay} (₹${cand.selectedPrice}${prepText}).`,
+        type: "cheaper",
+      };
+    }
+
+    if (forcedType === "other_shop" || (!forcedType && cand.item.shop !== primary.item.shop)) {
+      return {
+        item: cand.item,
+        selectedPortion: cand.selectedPortion,
+        selectedPrice: cand.selectedPrice,
+        reason: `From ${shopDisplay} at ₹${cand.selectedPrice}${prepText}.`,
+        type: "other_shop",
+      };
+    }
+
+    return {
+      item: cand.item,
+      selectedPortion: cand.selectedPortion,
+      selectedPrice: cand.selectedPrice,
+      reason: `Another solid match at ${shopDisplay} for ₹${cand.selectedPrice}${prepText}.`,
+      type: "relaxed_constraint",
+    };
+  };
+
+  // 1. Prioritize a high-scoring option from another campus outlet
+  const otherShopCand = uniqueScored.find(
+    (c) => !chosenAltIds.has(c.item.id) && c.item.shop !== primary.item.shop
   );
   if (otherShopCand) {
-    alternatives.push({
-      item: otherShopCand.item,
-      selectedPortion: otherShopCand.selectedPortion,
-      selectedPrice: otherShopCand.selectedPrice,
-      reason: `From ${formatShopWithFloor(otherShopCand.item.shop, otherShopCand.item.floor)} at ₹${otherShopCand.selectedPrice} as a cross-canteen option.`,
-      type: "other_shop",
-    });
+    alternatives.push(buildAlternative(otherShopCand, "other_shop"));
+    chosenAltIds.add(otherShopCand.item.id);
+    coveredShops.add(otherShopCand.item.shop);
+    coveredCategories.add(otherShopCand.item.category);
   }
 
-  // Preference B: A cheaper option (budget saver)
-  const cheaperCand = scored.find(
-    (c) =>
-      c.selectedPrice < primary.selectedPrice &&
-      c.item.id !== primary.item.id &&
-      (!otherShopCand || c.item.id !== otherShopCand.item.id)
+  // 2. Prioritize a cheaper budget-saver option
+  const cheaperCand = uniqueScored.find(
+    (c) => !chosenAltIds.has(c.item.id) && c.selectedPrice < primary.selectedPrice
   );
-  if (cheaperCand) {
-    const diff = primary.selectedPrice - cheaperCand.selectedPrice;
-    alternatives.push({
-      item: cheaperCand.item,
-      selectedPortion: cheaperCand.selectedPortion,
-      selectedPrice: cheaperCand.selectedPrice,
-      reason: `Saves you ₹${diff} at ₹${cheaperCand.selectedPrice} while still giving you a satisfying choice.`,
-      type: "cheaper",
-    });
+  if (cheaperCand && alternatives.length < maxAlternatives) {
+    alternatives.push(buildAlternative(cheaperCand, "cheaper"));
+    chosenAltIds.add(cheaperCand.item.id);
+    coveredShops.add(cheaperCand.item.shop);
+    coveredCategories.add(cheaperCand.item.category);
   }
 
-  // If we still have only 1 alternative, pick the next highest ranked
-  if (alternatives.length < 2) {
-    const nextBest = scored.find(
-      (c) =>
-        c.item.id !== primary.item.id &&
-        !alternatives.some((a) => a.item.id === c.item.id)
-    );
-    if (nextBest) {
-      alternatives.push({
-        item: nextBest.item,
-        selectedPortion: nextBest.selectedPortion,
-        selectedPrice: nextBest.selectedPrice,
-        reason: `Another solid match at ₹${nextBest.selectedPrice}.`,
-        type: "relaxed_constraint",
-      });
+  // 3. Surface diverse outlets & categories first so students can compare multiple real options
+  for (const cand of uniqueScored) {
+    if (alternatives.length >= maxAlternatives) break;
+    if (chosenAltIds.has(cand.item.id)) continue;
+    if (!coveredShops.has(cand.item.shop) || !coveredCategories.has(cand.item.category)) {
+      alternatives.push(buildAlternative(cand));
+      chosenAltIds.add(cand.item.id);
+      coveredShops.add(cand.item.shop);
+      coveredCategories.add(cand.item.category);
     }
+  }
+
+  // 4. Fill any remaining slots with the next highest-scoring unique dishes
+  for (const cand of uniqueScored) {
+    if (alternatives.length >= maxAlternatives) break;
+    if (chosenAltIds.has(cand.item.id)) continue;
+    alternatives.push(buildAlternative(cand));
+    chosenAltIds.add(cand.item.id);
   }
 
   return {
     primary,
     combination,
-    alternatives: alternatives.slice(0, 2),
+    alternatives: alternatives.slice(0, maxAlternatives),
     secondBestCandidate,
+    totalMatchingCount: uniqueScored.length,
   };
 }

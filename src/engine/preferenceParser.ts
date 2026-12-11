@@ -14,6 +14,7 @@ export interface ParsedIntent {
     | "ask_online_model"
     | "anything_better"
     | "switch_alternative"
+    | "more_options"
     | "other_shop"
     | "unavailable_item"
     | "over_budget_item"
@@ -22,6 +23,7 @@ export interface ParsedIntent {
     | "reset"
     | "greeting";
   extractedPreferences: Partial<UserPreferenceState>;
+  wantsMultipleOptions?: boolean;
   specificItemQuery?: string;
   matchedMenuItem?: MenuItem;
   comparisonItems?: { itemA: string; itemB: string };
@@ -591,7 +593,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
 
   // Check for confirmation / finalization (e.g. "its final now", "yeah ig its final now", "done", "sounds good")
   const hasModificationOrRejection =
-    /\b(not|no|nah+|nope|else|instead|different|other|cheaper|better|budget|why|switch|change|cancel|stop|avoid|without|veg|non-?veg|chicken|paneer|egg|spicy|sweet|light|heavy|under|below)\b/i.test(
+    /\b(not|no|nah+|nope|else|instead|different|other|cheaper|better|budget|why|switch|change|cancel|stop|avoid|without|veg|non-?veg|chicken|paneer|egg|spicy|sweet|light|heavy|under|below|options?|choices?|multiple|list)\b/i.test(
       text
     ) || /\d/.test(text);
 
@@ -612,12 +614,19 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
+  // Check if the user is explicitly asking to see multiple/more options (e.g. "more options", "options under 50", "what else do you have")
+  const wantsMultipleOptions =
+    /\b(?:more\s+options?|multiple\s+options?|all\s+options?|few\s+(?:more\s+)?options?|some\s+(?:more\s+)?options?|other\s+options|more\s+choices?|other\s+choices|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|show\s+(?:me\s+)?(?:more|all|the)?\s*options?|give\s+(?:me\s+)?(?:more|multiple|some|all)?\s*options?|list\s+(?:of\s+)?(?:dishes|items|options?)|know\s+multiple|multiple\s+(?:dishes|items|things)|what\s+else\s+(?:do\s+you\s+have|is\s+there|can\s+i\s+(?:get|eat|have)|under|below|within)|more\s+(?:dishes|items|things)|show\s+(?:me\s+)?more|options?\s+(?:under|below|within|for|at|from|in))\b/i.test(
+      text
+    );
+
   // Check for switching / alternative request (e.g. "nahh something else would be better", "not this", "something else")
   const isSwitchAlternative =
-    /\b(something\s+else|anything\s+else|what\s+else|different\s+option|another\s+option|another\s+one|other\s+option|other\s+choice|not\s+this|not\s+that|skip\s+this|skip\s+it|switch|change\s+(?:this|item|dish)|something\s+different|anything\s+different)\b/i.test(text) ||
+    !wantsMultipleOptions &&
+    (/\b(something\s+else|anything\s+else|what\s+else|different\s+option|another\s+option|another\s+one|other\s+option|other\s+choice|not\s+this|not\s+that|skip\s+this|skip\s+it|switch|change\s+(?:this|item|dish)|something\s+different|anything\s+different)\b/i.test(text) ||
     /\b(would\s+be\s+better|something\s+better|any\s+other\s+option)\b/i.test(text) ||
     /\b(nah+|nope)\b/i.test(text) ||
-    /\b(don'?t\s+want\s+this|not\s+feeling\s+this|not\s+in\s+the\s+mood\s+for\s+this)\b/i.test(text);
+    /\b(don'?t\s+want\s+this|not\s+feeling\s+this|not\s+in\s+the\s+mood\s+for\s+this)\b/i.test(text));
 
   if (isSwitchAlternative) {
     return {
@@ -1120,7 +1129,9 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   }
 
   // Check Specific Item Match from the live menu catalog (e.g. "Can I get Pineapple?", "What about Café Frappe?", "Veg Roll", "Ask assistant")
-  const matchedItem = findMatchingMenuItem(text, extracted.preferredShop || undefined);
+  const matchedItem = !wantsMultipleOptions
+    ? findMatchingMenuItem(text, extracted.preferredShop || undefined)
+    : undefined;
   if (matchedItem) {
     if (matchedItem.availability === false || matchedItem.name.toLowerCase().includes("chicken tikka")) {
       return {
@@ -1234,6 +1245,14 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     /\b(suggest|recommend|pick)\s+(?:something|food|dish|meal)\b/i.test(text) ||
     (text.includes("eat") && (text.includes("want") || text.includes("what") || text.includes("something") || text.includes("like"))) ||
     (text.includes("food") && (text.includes("want") || text.includes("get") || text.includes("some")));
+
+  if (wantsMultipleOptions) {
+    return {
+      intentType: "more_options",
+      wantsMultipleOptions: true,
+      extractedPreferences: extracted,
+    };
+  }
 
   if (
     !hasExtractedPreferences &&
