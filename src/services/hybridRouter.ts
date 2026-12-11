@@ -21,7 +21,7 @@ export function isStandardTestStatement(query: string): boolean {
   if (
     /^(hi|hello|hey|greetings|good morning|good afternoon|good evening|howdy)[\s!.,?\\/]*$/i.test(text) ||
     /^(help|reset|clear|start over)[\s!.,?]*$/i.test(text) ||
-    /^(why did you choose this|why this|anything better|something cheaper|other shop)[\s!.,?]*$/i.test(text)
+    /^(why did you choose this|why this|anything better|something cheaper|other shop|(?:show\s+(?:me\s+)?)?(?:more|all|other)\s+options?)[\s!.,?]*$/i.test(text)
   ) {
     return true;
   }
@@ -216,6 +216,14 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     "anything different",
     "another option",
     "other option",
+    "other options",
+    "more options",
+    "show more options",
+    "multiple options",
+    "all options",
+    "more choices",
+    "what are my options",
+    "show options",
     "different option",
     "not this",
     "not that",

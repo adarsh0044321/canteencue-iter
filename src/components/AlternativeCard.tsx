@@ -1,7 +1,7 @@
 import React from "react";
 import { AlternativeCandidate } from "../data/types";
 import { formatShopWithFloor } from "../data/menuService";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
 
 interface AlternativeCardProps {
   alternative: AlternativeCandidate;
@@ -26,36 +26,55 @@ export const AlternativeCard: React.FC<AlternativeCardProps> = ({
       ? "Other Canteen Shop"
       : type === "unavailable_substitute"
       ? "Available Substitute"
-      : "Another Option";
+      : "Matching Option";
+
+  const dietaryLabel =
+    item.dietary === "vegetarian"
+      ? "Veg"
+      : item.dietary === "contains_egg"
+      ? "Egg"
+      : "Non-Veg";
 
   return (
     <div className="alt-card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div>
-          <span className="alt-badge">{badgeText}</span>
-          <h4 className="alt-title">
-            {item.name}
-            {portionLabel} — ₹{selectedPrice}
-          </h4>
-          <p style={{ margin: "2px 0", fontSize: "12px", color: "var(--muted)" }}>
-            {formatShopWithFloor(item.shop, item.floor)}
-          </p>
-        </div>
+      <div className="alt-card-top">
+        <span className="alt-badge">{badgeText}</span>
+        <span className="alt-price">₹{selectedPrice}</span>
+      </div>
 
-        {onSelectAlternative && (
+      <h4 className="alt-title">
+        {item.name}
+        {portionLabel}
+      </h4>
+
+      <p className="alt-shop">
+        {formatShopWithFloor(item.shop, item.floor)}
+      </p>
+
+      <div className="alt-meta-row">
+        <span className="alt-meta-pill">{dietaryLabel}</span>
+        {item.estimatedPreparationTime && (
+          <span className="alt-meta-pill">
+            <Clock size={10} />
+            <span>~{item.estimatedPreparationTime}m</span>
+          </span>
+        )}
+      </div>
+
+      <p className="alt-reason">{reason}</p>
+
+      {onSelectAlternative && (
+        <div className="alt-card-actions">
           <button
             type="button"
-            className="chip"
-            style={{ fontSize: "11px", padding: "4px 8px" }}
+            className="chip alt-select-btn"
             onClick={() => onSelectAlternative(alternative)}
           >
             <span>Ask about this</span>
             <ArrowUpRight size={12} />
           </button>
-        )}
-      </div>
-
-      <p className="alt-reason">{reason}</p>
+        </div>
+      )}
     </div>
   );
 };

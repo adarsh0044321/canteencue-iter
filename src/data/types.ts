@@ -106,6 +106,8 @@ export interface DecisionResponse {
   suggestedFollowUps: string[];
   activePreferences: Partial<UserPreferenceState>;
   apiErrorDetails?: ApiErrorDetails;
+  showMultipleOptions?: boolean;
+  totalMatchingOptionsCount?: number;
 }
 
 export interface ChatMessage {

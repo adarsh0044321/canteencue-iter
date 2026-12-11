@@ -8,6 +8,8 @@ import {
 } from "../data/types";
 import { ALL_MENU_ITEMS, getItemPriceForPortion, formatShopWithFloor } from "../data/menuService";
 import { processUserDecision } from "../engine";
+import { filterCandidates } from "../engine/constraintFilter";
+import { rankCandidates } from "../engine/recommender";
 import { getSupabaseClient, syncCustomAiConfigToProfile } from "./supabaseClient";
 
 export type AiProvider = "system" | "gemini" | "builtin";
@@ -244,6 +246,7 @@ RULES:
 6. TONE & VOICE: Always reply in a consistent, warm, concise, natural English voice across the entire conversation. Even if the student writes casual Hinglish or slang ("arre", "yaar", "bhookh"), understand their intent silently without switching into Hinglish, heavy slang, or exclamation/emoji overload. Avoid emojis in summaryText, keep replies complete and crisp (2-3 complete sentences ending in proper punctuation—never trail off mid-sentence), never start with bracket tags like "[Recommended: ...]", and include 2-3 specific reasons in whyFitsList.
 7. CONFIRMATIONS: When the student confirms or accepts a recommendation ("its final now", "done", "ok", "sounds good", "i'll take it"), confirm that exact previously recommended dish briefly (keep primaryItemName set to that dish, set "combination": null and "alternatives": []) and never switch to a different dish.
 8. FULL OUTLET NAME & FLOOR: Whenever mentioning a canteen in summaryText or whyFitsList, ALWAYS include both its FULL outlet name and floor matching the catalog headers (e.g., URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE (Ground Floor), SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)). Never abbreviate store names.
+9. MULTIPLE OPTIONS: Include 3-5 varied, in-stock, in-budget dishes from the catalog in "alternatives" whenever multiple matching options exist (especially for budget queries or requests for more options).
 
 OFFICIAL CANTEEN MENU CATALOG:
 ${COMPACT_MENU_PROMPT}`;
@@ -1242,13 +1245,25 @@ function mapLlmJsonToDecisionResponse(
   }
 
   const alternatives: AlternativeCandidate[] = [];
+  const seenAltIds = new Set<string>(primaryCandidate ? [primaryCandidate.item.id] : []);
   if (Array.isArray(json.alternatives)) {
     for (const alt of json.alternatives) {
-      if (alt?.itemName) {
-        const altExclude = primaryCandidate ? new Set([primaryCandidate.item.id]) : new Set<string>();
-        const found = findContextualMenuItem(alt.itemName, cleanedSummary, effectiveDietary, altExclude);
-        if (found) {
-          const isCheaper = primaryCandidate ? found.price < primaryCandidate.selectedPrice : false;
+      if (alt?.itemName && alternatives.length < 8) {
+        const found = findContextualMenuItem(alt.itemName, cleanedSummary, effectiveDietary, seenAltIds);
+        const minPortionPrice = found
+          ? found.portionOptions?.length
+            ? Math.min(...found.portionOptions.map((p) => p.price))
+            : found.price
+          : 0;
+        if (found && (activeBudget === null || minPortionPrice <= activeBudget * 1.1)) {
+          seenAltIds.add(found.id);
+          const resolvedPrice =
+            activeBudget !== null && found.price > activeBudget && minPortionPrice <= activeBudget
+              ? minPortionPrice
+              : found.price;
+          const resolvedPortion =
+            found.portionOptions?.find((p) => p.price === resolvedPrice)?.portion || undefined;
+          const isCheaper = primaryCandidate ? resolvedPrice < primaryCandidate.selectedPrice : false;
           const isOtherShop = primaryCandidate ? found.shop !== primaryCandidate.item.shop : false;
           const altType: AlternativeCandidate["type"] = isCheaper
             ? "cheaper"
@@ -1258,8 +1273,9 @@ function mapLlmJsonToDecisionResponse(
 
           alternatives.push({
             item: found,
-            selectedPrice: found.price,
-            reason: alt.reason || "Alternative option",
+            selectedPortion: resolvedPortion,
+            selectedPrice: resolvedPrice,
+            reason: alt.reason || `From ${formatShopWithFloor(found.shop, found.floor)} at ₹${resolvedPrice}.`,
             type: altType,
           });
         }
@@ -1276,6 +1292,48 @@ function mapLlmJsonToDecisionResponse(
     craving: json.updatedState?.cravings || currentState.craving,
     exclusions: json.updatedState?.exclusions || currentState.exclusions,
   };
+
+  const wantsMultipleOptions =
+    /\b(?:more\s+options?|multiple\s+options?|all\s+options?|other\s+options|more\s+choices?|show\s+(?:me\s+)?(?:more|all)?\s*options?|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|options?\s+(?:under|below|within|for))\b/i.test(
+      lowerQuery
+    );
+
+  let totalMatchingOptionsCount: number | undefined = undefined;
+  if (responseType === "recommendation" && primaryCandidate && !isReferencingLastItem) {
+    const deterministicMatches = filterCandidates(ALL_MENU_ITEMS, updatedState);
+    if (deterministicMatches.passed.length > 0) {
+      const targetAlts = wantsMultipleOptions ? 8 : 5;
+      const rankedFallback = rankCandidates(deterministicMatches.passed, updatedState, {
+        maxAlternatives: targetAlts + 2,
+      });
+      totalMatchingOptionsCount = rankedFallback.totalMatchingCount;
+      for (const cand of [
+        ...rankedFallback.alternatives,
+        ...(rankedFallback.primary
+          ? [
+              {
+                item: rankedFallback.primary.item,
+                selectedPortion: rankedFallback.primary.selectedPortion,
+                selectedPrice: rankedFallback.primary.selectedPrice,
+                reason: `From ${formatShopWithFloor(rankedFallback.primary.item.shop, rankedFallback.primary.item.floor)} at ₹${rankedFallback.primary.selectedPrice}.`,
+                type:
+                  rankedFallback.primary.selectedPrice < primaryCandidate.selectedPrice
+                    ? ("cheaper" as const)
+                    : rankedFallback.primary.item.shop !== primaryCandidate.item.shop
+                    ? ("other_shop" as const)
+                    : ("relaxed_constraint" as const),
+              },
+            ]
+          : []),
+      ]) {
+        if (alternatives.length >= targetAlts) break;
+        if (!seenAltIds.has(cand.item.id)) {
+          seenAltIds.add(cand.item.id);
+          alternatives.push(cand);
+        }
+      }
+    }
+  }
 
   const resolvedSummary =
     responseType === "clarification" && json.primaryItemName && !primaryCandidate
@@ -1296,8 +1354,10 @@ function mapLlmJsonToDecisionResponse(
     suggestedFollowUps:
       Array.isArray(json.suggestedFollowUps) && json.suggestedFollowUps.length > 0
         ? json.suggestedFollowUps
-        : ["Anything from Mughlai Affair's?", "Something cheaper", "What about chicken?", "Start a new decision"],
+        : ["Show more options", "Something cheaper", "What about chicken?", "Start a new decision"],
     activePreferences: updatedState,
+    showMultipleOptions: wantsMultipleOptions || undefined,
+    totalMatchingOptionsCount,
   };
 
   return { response, nextState: updatedState };

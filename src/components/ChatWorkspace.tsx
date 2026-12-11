@@ -4,6 +4,7 @@ import { RecommendationCard } from "./RecommendationCard";
 import { SmartComboCard } from "./SmartComboCard";
 import { FailureCaseCard } from "./FailureCaseCard";
 import { TradeoffCard } from "./TradeoffCard";
+import { MoreOptionsPanel } from "./MoreOptionsPanel";
 import { PromptInput } from "./PromptInput";
 import { AiThinkingPhase } from "./AiThinkingPhase";
 import { User, AlertTriangle, Settings, ZapOff, Play } from "lucide-react";
@@ -88,7 +89,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                   </div>
                 )}
 
-                {/* Strict Single-Card Policy: Render at most ONE card per assistant turn */}
+                {/* Render Primary Card + Matching Alternative Options */}
                 {(() => {
                   const prevUserText = (index > 0 ? messages[index - 1]?.text : "") || "";
                   const isExplicitComboRequest = /\b(combo|combination|meal\s+with|pair(?:ing)?)\b/i.test(
@@ -147,7 +148,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                         failureCase={decision.failureCase}
                         alternative={decision.alternatives[0]}
                         onSelectAlternative={(alt: AlternativeCandidate) =>
-                          onSubmit(`Tell me more about ${alt.item.name}`)
+                          onSubmit(`Tell me more about ${alt.item.name} from ${alt.item.shop}`)
                         }
                       />
                     );
@@ -160,7 +161,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                         whyFitsList={decision.whyFitsList}
                         alternatives={decision.alternatives}
                         onSelectAlternative={(alt: AlternativeCandidate) =>
-                          onSubmit(`Tell me more about ${alt.item.name}`)
+                          onSubmit(`Tell me more about ${alt.item.name} from ${alt.item.shop}`)
                         }
                         onFollowUp={onSubmit}
                       />
@@ -173,10 +174,24 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
 
                   if (decision?.primaryItem) {
                     return (
-                      <RecommendationCard
-                        candidate={decision.primaryItem}
-                        whyFitsList={decision.whyFitsList}
-                      />
+                      <>
+                        <RecommendationCard
+                          candidate={decision.primaryItem}
+                          whyFitsList={decision.whyFitsList}
+                        />
+                        {decision.alternatives && decision.alternatives.length > 0 && (
+                          <MoreOptionsPanel
+                            alternatives={decision.alternatives}
+                            budget={decision.activePreferences?.budget}
+                            totalMatchingCount={decision.totalMatchingOptionsCount}
+                            defaultExpanded={Boolean(decision.showMultipleOptions)}
+                            onSelectAlternative={(alt: AlternativeCandidate) =>
+                              onSubmit(`Tell me more about ${alt.item.name} from ${alt.item.shop}`)
+                            }
+                            onRequestMore={() => onSubmit("Show me more options")}
+                          />
+                        )}
+                      </>
                     );
                   }
 
