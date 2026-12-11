@@ -115,7 +115,35 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hoveredTooltip, setHoveredTooltip] = useState<string | null>(null);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const profileFooterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        profileFooterRef.current &&
+        !profileFooterRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
 
   const activeUserId = isGuest ? "guest" : (userEmail?.trim().toLowerCase() || userId || "guest");
   const activeAltUserId = isGuest ? undefined : (userId || undefined);
@@ -401,51 +429,6 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             </button>
           )}
 
-          {/* AI Model Settings (Pure Dark Monochrome - No green) */}
-          {!isCollapsed ? (
-            <button
-              type="button"
-              className="sidebar-nav-item"
-              onClick={() => {
-                onOpenApiConfigModal();
-                onCloseMobile();
-              }}
-            >
-              <Bot size={16} className="sidebar-nav-icon" />
-              <span className="sidebar-nav-label">AI Settings</span>
-              <span className="sidebar-badge">
-                {!isAiApiActive || aiProvider === "builtin"
-                  ? "Built-in"
-                  : aiProvider === "gemini"
-                  ? "Gemini"
-                  : "System"}
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sidebar-nav-item-collapsed"
-              onClick={() => {
-                onOpenApiConfigModal();
-                onCloseMobile();
-              }}
-              onMouseEnter={() => setHoveredTooltip("ai-settings")}
-              onMouseLeave={() => setHoveredTooltip(null)}
-              aria-label="AI Model Settings"
-            >
-              <Bot size={18} />
-              {hoveredTooltip === "ai-settings" && (
-                <div className="sidebar-rail-tooltip">
-                  {!isAiApiActive || aiProvider === "builtin"
-                    ? "AI Settings (Built-in)"
-                    : aiProvider === "gemini"
-                    ? "AI Settings (Gemini)"
-                    : "AI Settings (System)"}
-                </div>
-              )}
-            </button>
-          )}
-
           {/* Craving Filters Helper (Replaces generic sliders with culinary Flame) */}
           {!isCollapsed ? (
             <button
@@ -474,38 +457,6 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               <Flame size={18} />
               {hoveredTooltip === "quick-options" && (
                 <div className="sidebar-rail-tooltip">Craving Helper</div>
-              )}
-            </button>
-          )}
-
-          {/* Support & Contact */}
-          {!isCollapsed ? (
-            <button
-              type="button"
-              className="sidebar-nav-item"
-              onClick={() => {
-                onOpenSupportModal();
-                onCloseMobile();
-              }}
-            >
-              <LifeBuoy size={16} className="sidebar-nav-icon" />
-              <span className="sidebar-nav-label">Support & Contact</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sidebar-nav-item-collapsed"
-              onClick={() => {
-                onOpenSupportModal();
-                onCloseMobile();
-              }}
-              onMouseEnter={() => setHoveredTooltip("support")}
-              onMouseLeave={() => setHoveredTooltip(null)}
-              aria-label="Support & Contact"
-            >
-              <LifeBuoy size={18} />
-              {hoveredTooltip === "support" && (
-                <div className="sidebar-rail-tooltip">Support & Contact</div>
               )}
             </button>
           )}
@@ -606,50 +557,108 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
           </div>
         )}
 
-        {/* Bottom Student Profile Card with Cute Mascot & Mascot Switcher */}
-        <div className="sidebar-footer">
-          {!isCollapsed ? (
-            <div className="sidebar-user-card">
-              <div
-                className="sidebar-user-avatar-wrap"
-                onClick={onOpenAvatarPicker}
-                title="Click to change your foodie mascot"
-                style={{ cursor: "pointer" }}
+        {/* Bottom Student Profile Card with Account Popover Menu */}
+        <div className="sidebar-footer" ref={profileFooterRef}>
+          {isProfileMenuOpen && (
+            <div
+              className={`sidebar-profile-menu${isCollapsed ? " sidebar-profile-menu-collapsed" : ""}`}
+              role="menu"
+              aria-label="Profile options"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="sidebar-profile-menu-item"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  onOpenAvatarPicker();
+                  onCloseMobile();
+                }}
               >
-                <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={36} />
-                <span
-                  className="sidebar-online-indicator"
-                  title="Session Connected"
-                />
-              </div>
+                <Sparkles size={15} className="sidebar-profile-menu-icon" />
+                <span className="sidebar-profile-menu-label">Change Avatar</span>
+              </button>
 
-              <div
-                className="sidebar-user-info"
-                onClick={onOpenAvatarPicker}
-                title="Click to customize mascot"
-                style={{ cursor: "pointer" }}
+              <button
+                type="button"
+                role="menuitem"
+                className="sidebar-profile-menu-item"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  onOpenApiConfigModal();
+                  onCloseMobile();
+                }}
               >
-                <div className="sidebar-user-name" title={displayName}>
-                  {displayName}
+                <Bot size={15} className="sidebar-profile-menu-icon" />
+                <span className="sidebar-profile-menu-label">Use Your Own API</span>
+                <span className="sidebar-badge">
+                  {!isAiApiActive || aiProvider === "builtin"
+                    ? "Built-in"
+                    : aiProvider === "gemini"
+                    ? "Gemini"
+                    : "System"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="sidebar-profile-menu-item"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  onOpenSupportModal();
+                  onCloseMobile();
+                }}
+              >
+                <LifeBuoy size={15} className="sidebar-profile-menu-icon" />
+                <span className="sidebar-profile-menu-label">Support</span>
+              </button>
+            </div>
+          )}
+
+          {!isCollapsed ? (
+            <div className={`sidebar-user-card${isProfileMenuOpen ? " is-menu-open" : ""}`}>
+              <button
+                type="button"
+                className="sidebar-user-trigger"
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                aria-expanded={isProfileMenuOpen}
+                aria-haspopup="menu"
+                title="Open profile options"
+              >
+                <div className="sidebar-user-avatar-wrap">
+                  <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={36} />
+                  <span
+                    className="sidebar-online-indicator"
+                    title="Session Connected"
+                  />
                 </div>
-                <div
-                  className="sidebar-user-email"
-                  title={userEmail || "Guest Student"}
-                >
-                  {!avatarImageUrl && (
-                    <span className="sidebar-mascot-pill">{currentAvatarMeta.name}</span>
-                  )}
-                  <span className="sidebar-email-text">{userEmail || "Guest Mode"}</span>
+
+                <div className="sidebar-user-info">
+                  <div className="sidebar-user-name" title={displayName}>
+                    {displayName}
+                  </div>
+                  <div
+                    className="sidebar-user-email"
+                    title={userEmail || "Guest Student"}
+                  >
+                    {!avatarImageUrl && (
+                      <span className="sidebar-mascot-pill">{currentAvatarMeta.name}</span>
+                    )}
+                    <span className="sidebar-email-text">{userEmail || "Guest Mode"}</span>
+                  </div>
                 </div>
-              </div>
+              </button>
 
               <div className="sidebar-user-actions">
                 <button
                   type="button"
                   className="sidebar-user-btn"
-                  onClick={onOpenAvatarPicker}
-                  title="Change mascot avatar"
-                  aria-label="Change mascot avatar"
+                  onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                  title="Profile options"
+                  aria-label="Profile options"
+                  aria-expanded={isProfileMenuOpen}
+                  aria-haspopup="menu"
                 >
                   <Sparkles size={14} />
                 </button>
@@ -657,7 +666,10 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                   <button
                     type="button"
                     className="sidebar-user-btn"
-                    onClick={onSignOut}
+                    onClick={() => {
+                      setIsProfileMenuOpen(false);
+                      onSignOut();
+                    }}
                     title="Sign Out"
                     aria-label="Sign Out"
                   >
@@ -668,6 +680,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                     type="button"
                     className="sidebar-user-btn sidebar-signin-btn"
                     onClick={() => {
+                      setIsProfileMenuOpen(false);
                       onOpenLogin();
                       onCloseMobile();
                     }}
@@ -684,21 +697,23 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               <button
                 type="button"
                 className="sidebar-avatar-btn-collapsed"
-                onClick={onOpenAvatarPicker}
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                 onMouseEnter={() => setHoveredTooltip("profile")}
                 onMouseLeave={() => setHoveredTooltip(null)}
-                aria-label={`Current mascot: ${currentAvatarMeta.name}. Click to change.`}
+                aria-expanded={isProfileMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Open profile options"
               >
                 <AvatarGraphic avatarId={currentAvatarId} imageUrl={avatarImageUrl} size={36} />
                 <span className="sidebar-online-indicator" />
-                {hoveredTooltip === "profile" && (
+                {hoveredTooltip === "profile" && !isProfileMenuOpen && (
                   <div className="sidebar-rail-tooltip sidebar-profile-tooltip">
                     <div className="tooltip-name">{avatarImageUrl ? displayName : currentAvatarMeta.name}</div>
                     <div className="tooltip-email">
                       {displayName} • {userEmail || "Guest Student"}
                     </div>
                     <div className="tooltip-action">
-                      Click to change mascot avatar ✨
+                      Click for profile, API & support ✨
                     </div>
                   </div>
                 )}

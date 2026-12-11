@@ -156,7 +156,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               Get in Touch
             </h2>
             <p className="support-modal-subtitle">
-              Report an issue, suggest menu updates, or connect directly with {SUPPORT_LINKS.name}.
+              Report an issue, suggest menu updates, or connect directly with me.
             </p>
           </div>
 

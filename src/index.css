@@ -923,6 +923,7 @@ textarea {
 
 /* Bottom Profile Card */
 .sidebar-footer {
+  position: relative;
   width: 100%;
   margin-top: auto;
   padding-top: 10px;
@@ -930,10 +931,77 @@ textarea {
   flex-shrink: 0;
 }
 
-.sidebar-user-card {
+.sidebar-profile-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: rgba(16, 20, 18, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 1200;
+  animation: fadeInModal 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sidebar-profile-menu-collapsed {
+  bottom: 0;
+  left: calc(100% + 12px);
+  right: auto;
+  min-width: 224px;
+}
+
+.sidebar-profile-menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.sidebar-profile-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sidebar-profile-menu-icon {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.sidebar-profile-menu-item:hover .sidebar-profile-menu-icon {
+  color: #ffffff;
+}
+
+.sidebar-profile-menu-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   padding: 9px 10px;
   border-radius: 12px;
@@ -942,9 +1010,25 @@ textarea {
   transition: all 0.2s ease;
 }
 
-.sidebar-user-card:hover {
+.sidebar-user-card:hover,
+.sidebar-user-card.is-menu-open {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sidebar-user-avatar-wrap {
@@ -956,8 +1040,8 @@ textarea {
   transition: transform 0.2s ease;
 }
 
-.sidebar-user-avatar-wrap:hover {
-  transform: scale(1.08);
+.sidebar-user-trigger:hover .sidebar-user-avatar-wrap {
+  transform: scale(1.06);
 }
 
 .sidebar-online-indicator {
