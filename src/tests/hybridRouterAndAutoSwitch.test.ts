@@ -563,5 +563,76 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       );
       expect(mockLocalStorage.getItem("canteencue_chat_sessions")).toBeNull();
     });
+
+    it("locks 'fine lets go with that' to the prior item even if AI switches dishes, and honors single-option requests in AI mode", async () => {
+      mockLocalStorage.setItem(
+        "canteencue_ai_config",
+        JSON.stringify({ provider: "system", apiKey: "", model: "glm-5.3-flash", enableMemory: true })
+      );
+
+      const samosaTurn = processUserDecision("Samosa Chat");
+      expect(samosaTurn.response.primaryItem?.item.name).toBe("Samosa Chat");
+
+      // Simulate LLM mistakenly returning Puri Savji and alternatives when user confirms
+      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "recommendation",
+              primaryItemName: "Puri Savji",
+              summaryText: "Great choice, Puri Savji from HALKA PHULKA (Ground Floor) it is for ₹40.",
+              whyFitsList: ["Costs ₹40"],
+              alternatives: [{ itemName: "Plain Dosa", reason: "Another pick" }],
+            }),
+            incomplete: false,
+            model: "glm-5.3-flash",
+            provider: "adaption",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      const confirmRes = await aiService.processAiDecision(
+        "fine lets go with that",
+        [],
+        { ...INITIAL_PREFERENCE_STATE, budget: 50 },
+        samosaTurn.response.primaryItem
+      );
+
+      expect(confirmRes.response.primaryItem?.item.name).toBe("Samosa Chat");
+      expect(confirmRes.response.alternatives).toEqual([]);
+      expect(confirmRes.response.summaryText).toContain("Samosa Chat");
+
+      // Simulate LLM suggesting 1 item + alternatives when user asked for "just one output"
+      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "recommendation",
+              primaryItemName: "Samosa Chat",
+              summaryText: "I suggest Samosa Chat from HALKA PHULKA (Ground Floor) for ₹45.",
+              whyFitsList: ["Within ₹50"],
+              alternatives: [
+                { itemName: "Plain Dosa", reason: "Also under ₹50" },
+                { itemName: "Alu Tiki Chat", reason: "Another snack" },
+              ],
+            }),
+            incomplete: false,
+            model: "glm-5.3-flash",
+            provider: "adaption",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      const singleAiRes = await aiService.processAiDecision(
+        "give just one output one random recommendaton",
+        [],
+        { ...INITIAL_PREFERENCE_STATE, budget: 50 }
+      );
+      expect(singleAiRes.response.primaryItem?.item.name).toBe("Samosa Chat");
+      expect(singleAiRes.response.alternatives).toEqual([]);
+      expect(singleAiRes.response.requestedOptionCount).toBe(1);
+    });
   });
 });

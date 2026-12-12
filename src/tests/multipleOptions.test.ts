@@ -87,5 +87,53 @@ describe("Multiple Options & Budget Exploration", () => {
     expect(isFoodRelatedQuery("give me multiple options under 50")).toBe(true);
     expect(isStandardTestStatement("more options")).toBe(true);
     expect(isStandardTestStatement("show more options")).toBe(true);
+    expect(isFoodRelatedQuery("give just one output one random recommendaton")).toBe(true);
+    expect(isFoodRelatedQuery("give me 2 options under 80")).toBe(true);
+  });
+
+  it("returns ONLY 1 recommendation (0 alternatives) when user asks for just one or random output", () => {
+    const turn1 = processUserDecision("I have ₹50");
+    const singleWithBudget = processUserDecision(
+      "give just one output one random recommendaton",
+      turn1.nextState,
+      turn1.response.primaryItem
+    );
+
+    expect(singleWithBudget.response.type).toBe("recommendation");
+    expect(singleWithBudget.response.primaryItem).toBeDefined();
+    expect(singleWithBudget.response.primaryItem!.selectedPrice).toBeLessThanOrEqual(50);
+    expect(singleWithBudget.response.alternatives).toEqual([]);
+    expect(singleWithBudget.response.showMultipleOptions).toBe(false);
+    expect(singleWithBudget.response.requestedOptionCount).toBe(1);
+
+    const standaloneSingle = processUserDecision("give just one output one random recommendaton");
+    expect(standaloneSingle.response.type).toBe("recommendation");
+    expect(standaloneSingle.response.primaryItem).toBeDefined();
+    expect(standaloneSingle.response.alternatives).toEqual([]);
+  });
+
+  it("honors exact option counts like 'give me 2 options' or 'top 3 vegetarian under 100'", () => {
+    const twoOptions = processUserDecision("give me 2 options under 80");
+    expect(twoOptions.response.type).toBe("recommendation");
+    expect(twoOptions.response.primaryItem).toBeDefined();
+    expect(twoOptions.response.alternatives).toHaveLength(1);
+    expect(twoOptions.response.requestedOptionCount).toBe(2);
+
+    const threeVegOptions = processUserDecision("top 3 vegetarian options under 100");
+    expect(threeVegOptions.response.type).toBe("recommendation");
+    expect(threeVegOptions.response.primaryItem?.item.dietary).toBe("vegetarian");
+    expect(threeVegOptions.response.alternatives).toHaveLength(2);
+    expect(threeVegOptions.response.requestedOptionCount).toBe(3);
+    for (const alt of threeVegOptions.response.alternatives) {
+      expect(alt.item.dietary).toBe("vegetarian");
+      expect(alt.selectedPrice).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("hides extra alternatives on 'Tell me more about <item>' detail inquiries", () => {
+    const detail = processUserDecision("Tell me more about Paneer Roll from HALKA PHULKA");
+    expect(detail.response.type).toBe("recommendation");
+    expect(detail.response.primaryItem).toBeDefined();
+    expect(detail.response.alternatives).toEqual([]);
   });
 });

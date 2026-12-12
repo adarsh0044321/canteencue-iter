@@ -41,6 +41,87 @@ function isValidGoogleAiStudioKeyFormat(key) {
   return /^(?:AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{15,})$/.test(key);
 }
 
+const GEMINI_VAULT_COOKIE = "cc_gemini_vault";
+
+function toBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(str) {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function deriveVaultCryptoKey(env) {
+  const secretMaterial = [
+    env?.GEMINI_VAULT_SECRET,
+    env?.ADAPTION_API_KEYS,
+    env?.ADAPTION_API_KEY,
+    env?.TELEGRAM_BOT_TOKEN,
+    env?.SUPABASE_SERVICE_ROLE_KEY,
+  ]
+    .find((val) => typeof val === "string" && val.trim().length >= 8);
+
+  if (!secretMaterial || !globalThis.crypto?.subtle) return null;
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`canteencue-gemini-vault::${secretMaterial.trim()}`)
+  );
+  return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+function formatVaultCookie(value, maxAgeSeconds, request) {
+  let isHttps = true;
+  try {
+    isHttps = new URL(request.url).protocol === "https:";
+  } catch {}
+  return `${GEMINI_VAULT_COOKIE}=${value}; HttpOnly; ${isHttps ? "Secure; " : ""}SameSite=Strict; Path=/gemini; Max-Age=${maxAgeSeconds}`;
+}
+
+async function sealGeminiKeyCookie(apiKey, request, env) {
+  const cryptoKey = await deriveVaultCryptoKey(env);
+  if (!cryptoKey) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      cryptoKey,
+      new TextEncoder().encode(apiKey)
+    )
+  );
+  const payload = `${toBase64Url(iv)}.${toBase64Url(encrypted)}`;
+  return formatVaultCookie(payload, 604800, request);
+}
+
+async function unsealGeminiKeyFromCookie(request, env) {
+  const cookieHeader = request.headers.get("cookie") || "";
+  if (!cookieHeader) return "";
+  const match = cookieHeader.match(/(?:^|;\s*)cc_gemini_vault=([^;]+)/);
+  if (!match?.[1]) return "";
+
+  try {
+    const [ivPart, cipherPart] = match[1].trim().split(".");
+    if (!ivPart || !cipherPart) return "";
+    const cryptoKey = await deriveVaultCryptoKey(env);
+    if (!cryptoKey) return "";
+
+    const decryptedBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: fromBase64Url(ivPart) },
+      cryptoKey,
+      fromBase64Url(cipherPart)
+    );
+    const key = new TextDecoder().decode(decryptedBuf).trim();
+    return isValidGoogleAiStudioKeyFormat(key) ? key : "";
+  } catch {
+    return "";
+  }
+}
+
 export const onRequestOptions = createOptionsResponse;
 export const onRequestGet = createMethodNotAllowedResponse;
 export const onRequestPut = createMethodNotAllowedResponse;
@@ -48,7 +129,7 @@ export const onRequestDelete = createMethodNotAllowedResponse;
 export const onRequestPatch = createMethodNotAllowedResponse;
 
 export async function onRequestPost(context) {
-  const { request } = context;
+  const { request, env } = context;
 
   const accessCheck = validateRequestOriginAndHeaders(request);
   const corsHeaders = buildCorsHeaders(request.headers.get("origin"));
@@ -100,9 +181,20 @@ export async function onRequestPost(context) {
 
   const body = bodyResult.body;
 
+  if (body?.action === "clear_key") {
+    return new Response(JSON.stringify({ ok: true, vaultCleared: true }), {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        "Set-Cookie": formatVaultCookie("", 0, request),
+      },
+    });
+  }
+
   try {
-    const rawCustomKey = request.headers.get("x-gemini-api-key") || "";
-    const cleanedCustomKey = rawCustomKey
+    const headerCustomKey = request.headers.get("x-gemini-api-key") || "";
+    const resolvedRawKey = headerCustomKey || (await unsealGeminiKeyFromCookie(request, env));
+    const cleanedCustomKey = resolvedRawKey
       .trim()
       .replace(/^(?:key|api_key|gemini_api_key|google_api_key)\s*[:=]\s*/i, "")
       .replace(/^["']|["']$/g, "")
@@ -147,6 +239,19 @@ export async function onRequestPost(context) {
           },
         }),
         { status: 400, headers: corsHeaders }
+      );
+    }
+
+    if (body?.action === "store_key") {
+      const setCookieHeader = await sealGeminiKeyCookie(cleanedCustomKey, request, env);
+      return new Response(
+        JSON.stringify({ ok: true, vaultStored: Boolean(setCookieHeader) }),
+        {
+          status: 200,
+          headers: setCookieHeader
+            ? { ...corsHeaders, "Set-Cookie": setCookieHeader }
+            : corsHeaders,
+        }
       );
     }
 

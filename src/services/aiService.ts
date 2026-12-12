@@ -8,8 +8,13 @@ import {
 } from "../data/types";
 import { ALL_MENU_ITEMS, getItemPriceForPortion, formatShopWithFloor } from "../data/menuService";
 import { processUserDecision } from "../engine";
-import { filterCandidates } from "../engine/constraintFilter";
+import { filterCandidates, hasVerifiedIngredients, itemMatchesExclusion } from "../engine/constraintFilter";
 import { rankCandidates } from "../engine/recommender";
+import {
+  extractRequestedOptionCount,
+  isPureConfirmationText,
+  parseUserQuery,
+} from "../engine/preferenceParser";
 import { getSupabaseClient, syncCustomAiConfigToProfile } from "./supabaseClient";
 
 export type AiProvider = "system" | "gemini" | "builtin";
@@ -17,6 +22,7 @@ export type AiProvider = "system" | "gemini" | "builtin";
 export interface AiConfig {
   provider: AiProvider;
   apiKey: string;
+  hasStoredSecret?: boolean;
   model: string;
   enableMemory: boolean;
 }
@@ -24,6 +30,44 @@ export interface AiConfig {
 export const YOUTUBE_TUTORIAL_URL = "https://youtu.be/ruecxk8So4Q";
 
 const STORAGE_KEY = "canteencue_ai_config";
+
+// Held strictly in active JS memory — never persisted to localStorage or account metadata.
+let inMemoryPersonalKey = "";
+
+export function clearInMemoryPersonalKey(): void {
+  inMemoryPersonalKey = "";
+}
+
+async function syncPersonalKeyToVault(apiKey: string): Promise<void> {
+  if (typeof window === "undefined" || typeof fetch !== "function" || !apiKey) return;
+  try {
+    await fetch("/gemini", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "x-gemini-api-key": apiKey,
+        "x-canteencue-client": "canteencue-web",
+      },
+      body: JSON.stringify({ action: "store_key" }),
+    });
+  } catch {}
+}
+
+async function clearPersonalKeyVault(): Promise<void> {
+  if (typeof window === "undefined" || typeof fetch !== "function") return;
+  try {
+    await fetch("/gemini", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "x-canteencue-client": "canteencue-web",
+      },
+      body: JSON.stringify({ action: "clear_key" }),
+    });
+  } catch {}
+}
 
 export const ADAPTION_DEFAULT_MODEL = "glm-5.3-flash";
 export const ADAPTION_MODELS = [
@@ -116,13 +160,14 @@ export function validateGeminiCustomApiKey(rawKey: string): { isValid: boolean; 
 export const DEFAULT_AI_CONFIG: AiConfig = {
   provider: "system",
   apiKey: "",
+  hasStoredSecret: false,
   model: ADAPTION_DEFAULT_MODEL,
   enableMemory: true,
 };
 
 /**
- * Loads AI config from localStorage while safely migrating legacy OpenAI or
- * legacy Gemini-system-key configs to the new System AI (Adaption AI) provider.
+ * Loads AI config from localStorage while keeping personal API keys out of plaintext browser storage
+ * and migrating legacy OpenAI / plaintext configurations securely.
  */
 export function getStoredAiConfig(): AiConfig {
   try {
@@ -133,13 +178,17 @@ export function getStoredAiConfig(): AiConfig {
 
     const rawProvider = parsed.provider;
     const rawKey = typeof parsed.apiKey === "string" ? cleanApiKeyInput(parsed.apiKey) : "";
+    const hasPersistedVaultFlag = Boolean(parsed.hasStoredSecret);
     const enableMemory = parsed.enableMemory !== false;
 
     // Migrate legacy OpenAI config or legacy Gemini-without-custom-key straight to System AI (Adaption)
     if (
       rawProvider === "openai" ||
       rawProvider === "system" ||
-      (rawProvider === "gemini" && (!rawKey || rawKey === "backend-proxy" || rawKey.startsWith("pt_live_")))
+      (rawProvider === "gemini" &&
+        (rawKey === "backend-proxy" ||
+          rawKey.startsWith("pt_live_") ||
+          (!rawKey && !inMemoryPersonalKey && !hasPersistedVaultFlag)))
     ) {
       const validAdaptionModel = ADAPTION_MODELS.includes(parsed.model)
         ? parsed.model
@@ -147,6 +196,7 @@ export function getStoredAiConfig(): AiConfig {
       return {
         provider: "system",
         apiKey: "",
+        hasStoredSecret: false,
         model: validAdaptionModel,
         enableMemory,
       };
@@ -157,9 +207,29 @@ export function getStoredAiConfig(): AiConfig {
         !parsed.model || DEPRECATED_GEMINI_MODELS.has(parsed.model) || ADAPTION_MODELS.includes(parsed.model)
           ? GEMINI_DEFAULT_MODEL
           : parsed.model;
+
+      // Scrub any legacy plaintext key found in localStorage immediately into memory
+      if (rawKey) {
+        inMemoryPersonalKey = rawKey;
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              provider: "gemini",
+              apiKey: "",
+              hasStoredSecret: true,
+              model: targetModel,
+              enableMemory,
+            })
+          );
+        } catch {}
+      }
+
+      const activeKey = rawKey || inMemoryPersonalKey;
       return {
         provider: "gemini",
-        apiKey: rawKey,
+        apiKey: activeKey,
+        hasStoredSecret: Boolean(activeKey || hasPersistedVaultFlag),
         model: targetModel,
         enableMemory,
       };
@@ -169,6 +239,7 @@ export function getStoredAiConfig(): AiConfig {
       return {
         provider: "builtin",
         apiKey: "",
+        hasStoredSecret: false,
         model: "built-in-neural",
         enableMemory,
       };
@@ -181,21 +252,45 @@ export function getStoredAiConfig(): AiConfig {
 }
 
 export function saveAiConfig(config: AiConfig, ownerId?: string): AiConfig {
-  const normalized: AiConfig = {
+  const cleanedIncomingKey = config.provider === "gemini" ? cleanApiKeyInput(config.apiKey) : "";
+
+  if (config.provider === "gemini") {
+    if (cleanedIncomingKey) {
+      inMemoryPersonalKey = cleanedIncomingKey;
+      void syncPersonalKeyToVault(cleanedIncomingKey);
+    }
+  } else {
+    inMemoryPersonalKey = "";
+    if (config.provider === "system" || config.provider === "builtin") {
+      void clearPersonalKeyVault();
+    }
+  }
+
+  const activeSecretKey = config.provider === "gemini" ? cleanedIncomingKey || inMemoryPersonalKey : "";
+  const hasSecret = config.provider === "gemini" && Boolean(activeSecretKey || config.hasStoredSecret);
+  const resolvedModel =
+    config.model || (config.provider === "gemini" ? GEMINI_DEFAULT_MODEL : ADAPTION_DEFAULT_MODEL);
+
+  // Never persist plaintext API keys in browser localStorage or Supabase user_metadata
+  const storageSafeConfig: AiConfig = {
     provider: config.provider === "gemini" || config.provider === "builtin" ? config.provider : "system",
-    // Never store any key when System AI or Built-in Engine is active
-    apiKey: config.provider === "gemini" ? cleanApiKeyInput(config.apiKey) : "",
-    model: config.model || (config.provider === "gemini" ? GEMINI_DEFAULT_MODEL : ADAPTION_DEFAULT_MODEL),
+    apiKey: "",
+    hasStoredSecret: hasSecret,
+    model: resolvedModel,
     enableMemory: config.enableMemory !== false,
   };
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(storageSafeConfig));
   } catch (err) {
     console.error("Failed to save AI config to localStorage:", err);
   }
-  if (ownerId) void syncCustomAiConfigToProfile(normalized, ownerId);
-  return normalized;
+  if (ownerId) void syncCustomAiConfigToProfile(storageSafeConfig, ownerId);
+
+  return {
+    ...storageSafeConfig,
+    apiKey: activeSecretKey,
+  };
 }
 
 // Ultra-compact shop-grouped catalog covering all 9 campus outlets (~22.6KB)
@@ -244,9 +339,10 @@ RULES:
 4. For truly off-menu requests (shawarma/tacos/quesadilla/burrito/sushi/croissant): explain our 9 campus outlets serve campus canteen dishes instead and suggest the closest catalog item (e.g., Paneer Pizza, Crispy Paneer Wrap, Italiano Maggi, or Korean Paneer Wrap). Pizza, burger, pasta, momos, sandwich, french fries, waffles, wraps, bao, corn dogs, ice cream, thalis, noodles, biryani, juices, and coffee ARE on the menu!
 5. On reactions/negations ("not this", "lighter", "something else"): acknowledge naturally, update exclusions, and recommend a fresh matching dish.
 6. TONE & VOICE: Always reply in a consistent, warm, concise, natural English voice across the entire conversation. Even if the student writes casual Hinglish or slang ("arre", "yaar", "bhookh"), understand their intent silently without switching into Hinglish, heavy slang, or exclamation/emoji overload. Avoid emojis in summaryText, keep replies complete and crisp (2-3 complete sentences ending in proper punctuation—never trail off mid-sentence), never start with bracket tags like "[Recommended: ...]", and include 2-3 specific reasons in whyFitsList.
-7. CONFIRMATIONS: When the student confirms or accepts a recommendation ("its final now", "done", "ok", "sounds good", "i'll take it"), confirm that exact previously recommended dish briefly (keep primaryItemName set to that dish, set "combination": null and "alternatives": []) and never switch to a different dish.
+7. CONFIRMATIONS: When the student confirms or accepts a recommendation ("its final now", "fine lets go with that", "let's go with it", "done", "ok", "sounds good", "i'll take it"), confirm that exact previously recommended dish briefly (keep primaryItemName set to that exact dish, set "combination": null and "alternatives": []) and never switch to a different dish.
 8. FULL OUTLET NAME & FLOOR: Whenever mentioning a canteen in summaryText or whyFitsList, ALWAYS include both its FULL outlet name and floor matching the catalog headers (e.g., URBAN FLAVOURS (Ground Floor), HALKA PHULKA (Ground Floor), Maggie Point (Ground Floor), Mughlai Affair's (Ground Floor), Store-1 (Ground Floor), ITER JUICE CENTRE (Ground Floor), SAI KHANA KHAZANA (2nd Floor), Anna's Restaurant & Catering (3rd & 5th Floor), Foods and Fun (4th Floor)). Never abbreviate store names.
-9. MULTIPLE OPTIONS: Include 3-5 varied, in-stock, in-budget dishes from the catalog in "alternatives" whenever multiple matching options exist (especially for budget queries or requests for more options).
+9. OPTION COUNT & ALTERNATIVES: Respect any option count the user specifies! If they ask for a single pick ("just one", "only 1", "one random recommendation", "pick one") or ask details about one specific dish, set "alternatives": []. If they ask for an exact number N (e.g. "2 options", "top 3"), return N - 1 alternatives. Otherwise, include 3-5 varied, in-stock, in-budget catalog dishes in "alternatives" when exploring a budget or asking for more options.
+10. ALLERGY SAFETY: Never certify or recommend an unverified menu item as allergy-safe (e.g., peanut-free, nut-free, dairy-free, gluten-free) when ingredients are not verified in the catalog. If the student states an allergy and ingredient lists aren't verified, clearly warn them and advise checking ingredients directly with the outlet counter.
 
 OFFICIAL CANTEEN MENU CATALOG:
 ${COMPACT_MENU_PROMPT}`;
@@ -571,7 +667,8 @@ export async function testAiConnection(config: AiConfig): Promise<{ success: boo
 
     if (config.provider === "gemini") {
       const keyCheck = validateGeminiCustomApiKey(config.apiKey);
-      if (!keyCheck.isValid) {
+      const useSealedVault = !keyCheck.isValid && Boolean(config.hasStoredSecret);
+      if (!keyCheck.isValid && !useSealedVault) {
         return {
           success: false,
           message: keyCheck.reason || "Please enter a valid Google AI Studio API key.",
@@ -581,13 +678,18 @@ export async function testAiConnection(config: AiConfig): Promise<{ success: boo
       const rawModel = config.model || GEMINI_DEFAULT_MODEL;
       const targetModel = DEPRECATED_GEMINI_MODELS.has(rawModel) ? GEMINI_DEFAULT_MODEL : rawModel;
 
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        "x-canteencue-client": "canteencue-web",
+      };
+      if (keyCheck.isValid) {
+        headers["x-gemini-api-key"] = keyCheck.cleaned;
+      }
+
       const res = await fetch("/gemini", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-gemini-api-key": keyCheck.cleaned,
-          "x-canteencue-client": "canteencue-web",
-        },
+        credentials: "same-origin",
+        headers,
         body: JSON.stringify({
           model: targetModel,
           prompt: "Reply with: Gemini Ready",
@@ -973,7 +1075,8 @@ async function callGeminiApi(
   _lastPrimaryItem?: RecommendationCandidate
 ): Promise<{ response: DecisionResponse; nextState: UserPreferenceState }> {
   const keyCheck = validateGeminiCustomApiKey(config.apiKey);
-  if (!keyCheck.isValid) {
+  const useSealedVault = !keyCheck.isValid && Boolean(config.hasStoredSecret);
+  if (!keyCheck.isValid && !useSealedVault) {
     throw new Error(`CUSTOM_KEY_MISSING: ${keyCheck.reason}`);
   }
 
@@ -1037,13 +1140,18 @@ async function callGeminiApi(
     },
   };
 
+  const geminiHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    "x-canteencue-client": "canteencue-web",
+  };
+  if (keyCheck.isValid) {
+    geminiHeaders["x-gemini-api-key"] = keyCheck.cleaned;
+  }
+
   const res = await fetch("/gemini", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-gemini-api-key": keyCheck.cleaned,
-      "x-canteencue-client": "canteencue-web",
-    },
+    credentials: "same-origin",
+    headers: geminiHeaders,
     body: JSON.stringify(proxyPayload),
   });
 
@@ -1200,15 +1308,25 @@ function mapLlmJsonToDecisionResponse(
   }
 
   const lowerQuery = query.toLowerCase();
+  const isPureConfirm = Boolean(lastPrimaryItem) && isPureConfirmationText(query);
+  const requestedCount = extractRequestedOptionCount(query);
+
   const isReferencingLastItem =
     Boolean(lastPrimaryItem) &&
-    (/\b(final|lock it|i'?ll take it|sounds good|ok|okay|done|yes|yeah|confirm|where is|which floor|prep time|how much|price of it)\b/i.test(
-      lowerQuery
-    ) ||
+    (isPureConfirm ||
+      /\b(final|lock it|i'?ll take it|sounds good|ok|okay|done|yes|yeah|confirm|where is|which floor|prep time|how much|price of it)\b/i.test(
+        lowerQuery
+      ) ||
       (lastPrimaryItem?.item.name && summaryLower.includes(lastPrimaryItem.item.name.toLowerCase()))) &&
     !/\b(spicy|something else|other|another|different|instead|pairing|combo|along with|side|cheaper|lighter|heavy)\b/i.test(
       lowerQuery
     );
+
+  // Lock confirmed dish even if LLM accidentally switched items during "fine lets go with that"
+  if (isPureConfirm && lastPrimaryItem) {
+    primaryCandidate = lastPrimaryItem;
+    responseType = "recommendation";
+  }
 
   if (!primaryCandidate && (isLlmUnsureOrClarifying || !json.primaryItemName)) {
     if (isReferencingLastItem && lastPrimaryItem) {
@@ -1229,7 +1347,7 @@ function mapLlmJsonToDecisionResponse(
   }
 
   let smartCombo: MealCombination | undefined = undefined;
-  if (json.combination && json.combination.mainItemName && json.combination.pairingItemName) {
+  if (!isPureConfirm && json.combination && json.combination.mainItemName && json.combination.pairingItemName) {
     const main = findContextualMenuItem(json.combination.mainItemName, cleanedSummary, effectiveDietary);
     const pairing = findContextualMenuItem(json.combination.pairingItemName, cleanedSummary, effectiveDietary);
     if (main && pairing) {
@@ -1244,11 +1362,33 @@ function mapLlmJsonToDecisionResponse(
     }
   }
 
+  const wantsSingleOnly =
+    requestedCount === 1 ||
+    isPureConfirm ||
+    isReferencingLastItem ||
+    lowerQuery.trim().startsWith("tell me more about");
+
+  const wantsMultipleOptions =
+    !wantsSingleOnly &&
+    (typeof requestedCount === "number" && requestedCount >= 2
+      ? true
+      : /\b(?:more\s+options?|multiple\s+options?|all\s+options?|other\s+options|more\s+choices?|show\s+(?:me\s+)?(?:more|all)?\s*options?|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|options?\s+(?:under|below|within|for))\b/i.test(
+          lowerQuery
+        ));
+
+  const targetAlts = wantsSingleOnly
+    ? 0
+    : typeof requestedCount === "number" && requestedCount >= 2
+    ? requestedCount - 1
+    : wantsMultipleOptions
+    ? 8
+    : 5;
+
   const alternatives: AlternativeCandidate[] = [];
   const seenAltIds = new Set<string>(primaryCandidate ? [primaryCandidate.item.id] : []);
-  if (Array.isArray(json.alternatives)) {
+  if (targetAlts > 0 && Array.isArray(json.alternatives)) {
     for (const alt of json.alternatives) {
-      if (alt?.itemName && alternatives.length < 8) {
+      if (alt?.itemName && alternatives.length < targetAlts) {
         const found = findContextualMenuItem(alt.itemName, cleanedSummary, effectiveDietary, seenAltIds);
         const minPortionPrice = found
           ? found.portionOptions?.length
@@ -1283,6 +1423,19 @@ function mapLlmJsonToDecisionResponse(
     }
   }
 
+  const parsedDeterministic = parseUserQuery(query, currentState);
+  const deterministicExclusions = parsedDeterministic.extractedPreferences.exclusions || [];
+  const deterministicAllergies = parsedDeterministic.extractedPreferences.allergies || [];
+  const llmAllergies = Array.isArray(json.updatedState?.allergies) ? json.updatedState.allergies : [];
+  const llmExclusions = Array.isArray(json.updatedState?.exclusions) ? json.updatedState.exclusions : [];
+  const combinedExclusions = Array.from(
+    new Set([...(currentState.exclusions || []), ...deterministicExclusions, ...llmExclusions])
+  );
+  const combinedAllergies = Array.from(
+    new Set([...(currentState.allergies || []), ...deterministicAllergies, ...llmAllergies])
+  );
+  const allHardExclusions = Array.from(new Set([...combinedExclusions, ...combinedAllergies]));
+
   const updatedState: UserPreferenceState = {
     ...currentState,
     rawQuery: query,
@@ -1290,19 +1443,53 @@ function mapLlmJsonToDecisionResponse(
     dietary: json.updatedState?.dietary !== undefined ? json.updatedState.dietary : currentState.dietary,
     availableTime: json.updatedState?.availableTime !== undefined ? json.updatedState.availableTime : currentState.availableTime,
     craving: json.updatedState?.cravings || currentState.craving,
-    exclusions: json.updatedState?.exclusions || currentState.exclusions,
+    exclusions: combinedExclusions,
+    allergies: combinedAllergies,
   };
 
-  const wantsMultipleOptions =
-    /\b(?:more\s+options?|multiple\s+options?|all\s+options?|other\s+options|more\s+choices?|show\s+(?:me\s+)?(?:more|all)?\s*options?|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|options?\s+(?:under|below|within|for))\b/i.test(
-      lowerQuery
-    );
+  // Enforce Allergy Safety Gate: Never treat unverified dishes as allergy-safe
+  const deterministicMatches = filterCandidates(ALL_MENU_ITEMS, updatedState);
+  if (
+    combinedAllergies.length > 0 &&
+    deterministicMatches.tradeoffAnalysis?.failedConstraint === "allergy_unverified"
+  ) {
+    return {
+      response: {
+        type: "no_match_tradeoff",
+        summaryText: deterministicMatches.tradeoffAnalysis.explanation,
+        whyFitsList: [
+          `Active allergy protection: ${combinedAllergies.join(", ")}`,
+          "Bundled menu items do not have verified ingredient lists",
+          deterministicMatches.tradeoffAnalysis.suggestedRelaxation,
+        ],
+        alternatives: [],
+        suggestedFollowUps: ["Browse full menu", "Start a new decision"],
+        activePreferences: updatedState,
+      },
+      nextState: updatedState,
+    };
+  }
+
+  // Ensure LLM-selected primary item doesn't violate exclusions/allergies or lack verified ingredients under allergy mode
+  if (
+    primaryCandidate &&
+    (allHardExclusions.some((exc) => itemMatchesExclusion(primaryCandidate!.item, exc)) ||
+      (combinedAllergies.length > 0 && !hasVerifiedIngredients(primaryCandidate.item)))
+  ) {
+    throw new Error("LLM recommended an item that violates allergy or ingredient exclusion rules.");
+  }
+
+  const filteredAlternatives = alternatives.filter(
+    (alt) =>
+      !allHardExclusions.some((exc) => itemMatchesExclusion(alt.item, exc)) &&
+      (combinedAllergies.length === 0 || hasVerifiedIngredients(alt.item))
+  );
+  alternatives.length = 0;
+  alternatives.push(...filteredAlternatives);
 
   let totalMatchingOptionsCount: number | undefined = undefined;
-  if (responseType === "recommendation" && primaryCandidate && !isReferencingLastItem) {
-    const deterministicMatches = filterCandidates(ALL_MENU_ITEMS, updatedState);
+  if (targetAlts > 0 && responseType === "recommendation" && primaryCandidate && !wantsSingleOnly) {
     if (deterministicMatches.passed.length > 0) {
-      const targetAlts = wantsMultipleOptions ? 8 : 5;
       const rankedFallback = rankCandidates(deterministicMatches.passed, updatedState, {
         maxAlternatives: targetAlts + 2,
       });
@@ -1335,7 +1522,7 @@ function mapLlmJsonToDecisionResponse(
     }
   }
 
-  const resolvedSummary =
+  let resolvedSummary =
     responseType === "clarification" && json.primaryItemName && !primaryCandidate
       ? "Let me pick something directly from our live campus canteen menu for that—tell me your budget or preferred outlet if you'd like!"
       : cleanedSummary
@@ -1344,19 +1531,46 @@ function mapLlmJsonToDecisionResponse(
         : cleanedSummary
       : completeTruncatedSummary("", primaryCandidate, smartCombo, alternatives);
 
+  if (
+    isPureConfirm &&
+    lastPrimaryItem &&
+    !resolvedSummary.toLowerCase().includes(lastPrimaryItem.item.name.toLowerCase())
+  ) {
+    const confirmedShop = formatShopWithFloor(lastPrimaryItem.item.shop, lastPrimaryItem.item.floor);
+    resolvedSummary = `Great choice! ${lastPrimaryItem.item.name} from ${confirmedShop} is ₹${lastPrimaryItem.selectedPrice}. Head over and enjoy your meal!`;
+  }
+
+  const rawFollowUps =
+    Array.isArray(json.suggestedFollowUps) && json.suggestedFollowUps.length > 0
+      ? json.suggestedFollowUps
+      : ["Show more options", "Something cheaper", "What about chicken?", "Start a new decision"];
+  const filteredFollowUps =
+    requestedCount === 1
+      ? rawFollowUps.filter((f: string) => !/more\s+options?/i.test(f))
+      : rawFollowUps;
+
   const response: DecisionResponse = {
     type: responseType,
     primaryItem: primaryCandidate,
     combination: smartCombo,
     alternatives,
     summaryText: resolvedSummary,
-    whyFitsList: Array.isArray(json.whyFitsList) ? json.whyFitsList : [],
+    whyFitsList:
+      isPureConfirm && lastPrimaryItem
+        ? [
+            `Confirmed: ${lastPrimaryItem.item.name} (₹${lastPrimaryItem.selectedPrice})`,
+            `Outlet: ${formatShopWithFloor(lastPrimaryItem.item.shop, lastPrimaryItem.item.floor)}`,
+          ]
+        : Array.isArray(json.whyFitsList)
+        ? json.whyFitsList
+        : [],
     suggestedFollowUps:
-      Array.isArray(json.suggestedFollowUps) && json.suggestedFollowUps.length > 0
-        ? json.suggestedFollowUps
-        : ["Show more options", "Something cheaper", "What about chicken?", "Start a new decision"],
+      filteredFollowUps.length > 0
+        ? filteredFollowUps
+        : ["Something else", "Something cheaper", "Start a new decision"],
     activePreferences: updatedState,
     showMultipleOptions: wantsMultipleOptions || undefined,
+    requestedOptionCount: requestedCount,
     totalMatchingOptionsCount,
   };
 

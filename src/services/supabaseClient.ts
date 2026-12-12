@@ -158,14 +158,27 @@ async function updateVerifiedUserMetadata(
 }
 
 /**
- * Save AI settings to the account that supplied the draft, using the same
- * access token for verification and the write even if another tab signs in.
+ * Save AI preferences (provider/model/memory) to the account that supplied the draft,
+ * strictly scrubbing any plaintext personal API key before syncing to account metadata.
  */
 export async function syncCustomAiConfigToProfile(
-  config: { provider: string; apiKey: string; model: string; enableMemory: boolean },
+  config: {
+    provider: string;
+    apiKey: string;
+    hasStoredSecret?: boolean;
+    model: string;
+    enableMemory: boolean;
+  },
   ownerId: string
 ): Promise<boolean> {
-  return updateVerifiedUserMetadata(ownerId, { custom_ai_config: config });
+  const metadataSafeConfig = {
+    provider: config.provider,
+    apiKey: "",
+    hasStoredSecret: Boolean(config.apiKey || config.hasStoredSecret),
+    model: config.model,
+    enableMemory: config.enableMemory,
+  };
+  return updateVerifiedUserMetadata(ownerId, { custom_ai_config: metadataSafeConfig });
 }
 
 /**
@@ -424,6 +437,24 @@ export async function fetchAllCloudSessions(
     const effectiveEmail = currentUser.email || (userEmail && userEmail !== "all" && userEmail !== "guest" ? userEmail : null);
 
     const sevenDaysAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Opportunistically purge the signed-in user's own expired cloud sessions beyond 7 days
+    if (currentUser?.id) {
+      void client
+        .from("chat_sessions")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .lt("last_interaction", sevenDaysAgoIso)
+        .then(
+          ({ error: purgeErr }) => {
+            if (purgeErr) {
+              console.warn("Expired cloud chat cleanup notice:", purgeErr.message);
+            }
+          },
+          () => {}
+        );
+    }
+
     let query = client
       .from("chat_sessions")
       .select("*")
@@ -502,21 +533,83 @@ export async function fetchAllCloudSessions(
   }
 }
 
+export interface DeleteCloudSessionResult {
+  ok: boolean;
+  error?: string;
+  retriesAttempted: number;
+}
+
 /**
- * Delete a chat session and its messages from Supabase cloud database.
- * Requires user authentication before executing deletion.
+ * Delete a chat session and its messages from Supabase cloud database with retries.
+ * Reports actual Supabase errors instead of failing silently so stale sessions cannot resurrect.
  */
-export async function deleteCloudChatSession(sessionId: string): Promise<void> {
+export async function deleteCloudChatSession(
+  sessionId: string,
+  maxRetries: number = 3
+): Promise<DeleteCloudSessionResult> {
   const client = getSupabaseClient();
-  if (!client || !sessionId) return;
-
-  try {
-    const { data: sessionData } = await client.auth.getSession();
-    if (!sessionData?.session?.user?.id) return; // Only authenticated users delete cloud sessions
-
-    await client.from("chat_messages").delete().eq("session_id", sessionId);
-    await client.from("chat_sessions").delete().eq("id", sessionId);
-  } catch (err) {
-    console.warn("Failed to delete cloud session from Supabase:", err);
+  if (!client || !sessionId) {
+    return { ok: true, retriesAttempted: 0 };
   }
+
+  let sessionUserId: string | null = null;
+  try {
+    const { data: sessionData, error: authErr } = await client.auth.getSession();
+    if (authErr) {
+      return {
+        ok: false,
+        error: authErr.message || "Unable to verify session before deleting from cloud.",
+        retriesAttempted: 0,
+      };
+    }
+    sessionUserId = sessionData?.session?.user?.id || null;
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message || "Unable to verify session before deleting from cloud.",
+      retriesAttempted: 0,
+    };
+  }
+
+  // Only authenticated users delete cloud sessions
+  if (!sessionUserId) {
+    return { ok: true, retriesAttempted: 0 };
+  }
+
+  let lastError = "Failed to delete decision from cloud database.";
+  const attempts = Math.max(1, maxRetries);
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const { error: msgErr } = await client
+        .from("chat_messages")
+        .delete()
+        .eq("session_id", sessionId);
+
+      const { error: sessionErr } = await client
+        .from("chat_sessions")
+        .delete()
+        .eq("id", sessionId);
+
+      if (!sessionErr && !msgErr) {
+        return { ok: true, retriesAttempted: attempt - 1 };
+      }
+
+      // If chat_messages lacked a direct DELETE policy on legacy DBs but chat_sessions deleted (cascading), treat as success
+      if (!sessionErr) {
+        return { ok: true, retriesAttempted: attempt - 1 };
+      }
+
+      lastError = sessionErr.message || msgErr?.message || lastError;
+    } catch (err: any) {
+      lastError = err?.message || lastError;
+    }
+
+    if (attempt < attempts) {
+      await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+    }
+  }
+
+  console.warn("Failed to delete cloud session from Supabase after retries:", lastError);
+  return { ok: false, error: lastError, retriesAttempted: attempts };
 }

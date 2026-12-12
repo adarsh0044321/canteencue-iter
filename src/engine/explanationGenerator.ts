@@ -15,6 +15,7 @@ export interface ExplanationOutput {
 export interface ExplanationOptions {
   showMultipleOptions?: boolean;
   totalMatchingCount?: number;
+  requestedOptionCount?: number;
 }
 
 export function generateExplanation(
@@ -139,7 +140,9 @@ export function generateExplanation(
     const remainingText =
       alternatives.length > 3 ? `, plus ${alternatives.length - 3} more below` : "";
     const catalogCountPart =
-      totalCount > shownTotal ? ` (showing ${shownTotal} of ${totalCount} matches)` : "";
+      !options.requestedOptionCount && totalCount > shownTotal
+        ? ` (showing ${shownTotal} of ${totalCount} matches)`
+        : "";
     summaryText = `Here are ${shownTotal} matching options${budgetPart}${shopPart}${catalogCountPart}. Top pick: ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}, alongside ${previewItems}${remainingText}.`;
   } else if (reasons.length > 0) {
     summaryText = `I recommend ${item.name}${portionStr} from ${shopWithFloor} at ₹${price}. It ${reasons.join(", ")}.`;
@@ -150,7 +153,7 @@ export function generateExplanation(
   // Generate intelligent contextual follow-up chips
   const suggestedFollowUps: string[] = [];
 
-  if (!options.showMultipleOptions && totalCount > 1) {
+  if (!options.showMultipleOptions && options.requestedOptionCount !== 1 && totalCount > 1) {
     suggestedFollowUps.push("Show more options");
   }
 

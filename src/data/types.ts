@@ -31,6 +31,7 @@ export interface MenuItem {
   dietary: DietaryType;
   tags: string[];
   ingredients?: string[];
+  ingredientsVerified?: boolean;
   estimatedPreparationTime?: number; // In minutes
   availability: boolean; // Live in-stock status
   spiceLevel?: "mild" | "medium" | "spicy";
@@ -48,6 +49,7 @@ export interface UserPreferenceState {
   preferredProtein: string | null;
   preferredFoodType: string | null;
   exclusions: string[];
+  allergies?: string[];
   preferredShop: ShopName | null;
   rawQuery?: string;
 }
@@ -108,6 +110,7 @@ export interface DecisionResponse {
   apiErrorDetails?: ApiErrorDetails;
   showMultipleOptions?: boolean;
   totalMatchingOptionsCount?: number;
+  requestedOptionCount?: number;
 }
 
 export interface ChatMessage {

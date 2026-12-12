@@ -14,11 +14,13 @@ import {
   Clock,
   Sparkles,
   LifeBuoy,
+  RefreshCw,
 } from "lucide-react";
 import {
   ChatSession,
   getAllChatSessions,
   deleteChatSession,
+  retryPendingCloudDeletes,
 } from "../services/chatDatabase";
 import { AvatarGraphic } from "./AvatarGraphic";
 import { CUTE_AVATARS } from "../data/avatars";
@@ -116,6 +118,8 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hoveredTooltip, setHoveredTooltip] = useState<string | null>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState<boolean>(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isRetryingDelete, setIsRetryingDelete] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const profileFooterRef = useRef<HTMLDivElement>(null);
 
@@ -207,14 +211,15 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     });
   }, [sessions, searchQuery]);
 
-  // Handle session deletion
+  // Handle session deletion with cloud failure reporting and retry
   const handleDeleteSession = async (
     e: React.MouseEvent,
     sessionId: string
   ) => {
     e.stopPropagation();
+    setDeleteError(null);
     try {
-      await deleteChatSession(sessionId);
+      const result = await deleteChatSession(sessionId);
       setSessionState((prev) => ({
         ownerKey: prev.ownerKey,
         list: prev.list.filter((s) => s.id !== sessionId),
@@ -222,8 +227,25 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       if (sessionId === currentSessionId) {
         onNewDecision();
       }
-    } catch (err) {
-      console.warn("Failed to delete session:", err);
+      if (!result.ok) {
+        setDeleteError(result.error || "Cloud deletion failed. Decision may reappear until retried.");
+      }
+    } catch (err: any) {
+      setDeleteError(err?.message || "Failed to delete session from cloud.");
+    }
+  };
+
+  const handleRetryCloudDelete = async () => {
+    setIsRetryingDelete(true);
+    try {
+      const retryRes = await retryPendingCloudDeletes();
+      if (retryRes.remaining === 0) {
+        setDeleteError(null);
+      } else {
+        setDeleteError(retryRes.lastError || "Cloud deletion still failing. Please check connection and retry.");
+      }
+    } finally {
+      setIsRetryingDelete(false);
     }
   };
 
@@ -501,6 +523,23 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 {filteredSessions.length}
               </span>
             </div>
+
+            {deleteError && (
+              <div className="sidebar-delete-error" role="alert">
+                <span className="sidebar-delete-error-text" title={deleteError}>
+                  Cloud delete failed
+                </span>
+                <button
+                  type="button"
+                  className="sidebar-delete-retry-btn"
+                  onClick={handleRetryCloudDelete}
+                  disabled={isRetryingDelete}
+                >
+                  <RefreshCw size={11} />
+                  <span>{isRetryingDelete ? "Retrying" : "Retry"}</span>
+                </button>
+              </div>
+            )}
 
             <div className="sidebar-history-list">
               {filteredSessions.length === 0 ? (

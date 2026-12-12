@@ -41,6 +41,7 @@ const PROFILE_STORE = "user_profile";
 const LOCAL_STORAGE_SESSIONS_KEY = "canteencue_chat_sessions";
 const LOCAL_STORAGE_PROFILE_KEY = "canteencue_user_profile";
 const CURRENT_SESSION_ID_KEY = "canteencue_current_session_id";
+const PENDING_CLOUD_DELETES_KEY = "canteencue_pending_cloud_deletes";
 
 // Default user profile
 const DEFAULT_PROFILE: UserPreferencesDatabase = {
@@ -89,19 +90,108 @@ export function isSessionWithin7Days(session: ChatSession, now: number = Date.no
   return now - timestamp <= CHAT_HISTORY_RETENTION_MS;
 }
 
+function readRawSessionsFromLocalStorage(): ChatSession[] {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(LOCAL_STORAGE_SESSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSessionsToLocalStorage(sessions: ChatSession[]): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    if (sessions.length === 0) {
+      localStorage.removeItem(LOCAL_STORAGE_SESSIONS_KEY);
+    } else {
+      localStorage.setItem(LOCAL_STORAGE_SESSIONS_KEY, JSON.stringify(sessions.slice(0, 100)));
+    }
+  } catch {}
+}
+
+export function getPendingCloudDeletes(): string[] {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(PENDING_CLOUD_DELETES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+function addPendingCloudDelete(id: string): void {
+  if (!id) return;
+  try {
+    if (typeof localStorage === "undefined") return;
+    const next = Array.from(new Set([...getPendingCloudDeletes(), id])).slice(-50);
+    localStorage.setItem(PENDING_CLOUD_DELETES_KEY, JSON.stringify(next));
+  } catch {}
+}
+
+function removePendingCloudDelete(id: string): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const next = getPendingCloudDeletes().filter((item) => item !== id);
+    if (next.length === 0) {
+      localStorage.removeItem(PENDING_CLOUD_DELETES_KEY);
+    } else {
+      localStorage.setItem(PENDING_CLOUD_DELETES_KEY, JSON.stringify(next));
+    }
+  } catch {}
+}
+
+/**
+ * Synchronously removes expired (> 7 days) sessions from localStorage fallback storage
+ * and clears stale current-session pointer if its session expired.
+ */
+export function pruneLocalStorageExpiredSessions(now: number = Date.now()): number {
+  if (typeof localStorage === "undefined") return 0;
+  try {
+    const rawSessions = readRawSessionsFromLocalStorage();
+    if (rawSessions.length === 0) return 0;
+
+    const active = rawSessions.filter((s) => isSessionWithin7Days(s, now));
+    const removed = rawSessions.length - active.length;
+
+    if (removed > 0) {
+      writeSessionsToLocalStorage(active);
+      const currentId = getCurrentSessionId();
+      if (currentId && !active.some((s) => s.id === currentId)) {
+        const expiredMatched = rawSessions.some((s) => s.id === currentId && !isSessionWithin7Days(s, now));
+        if (expiredMatched) {
+          clearCurrentSessionId();
+        }
+      }
+    }
+
+    return removed;
+  } catch {
+    return 0;
+  }
+}
+
 /**
  * Automatically purges sessions older than 7 days from IndexedDB and localStorage
  */
-export async function pruneExpiredSessions(): Promise<number> {
-  const cutoff = Date.now() - CHAT_HISTORY_RETENTION_MS;
-  let removedCount = 0;
+export async function pruneExpiredSessions(now: number = Date.now()): Promise<number> {
+  const cutoff = now - CHAT_HISTORY_RETENTION_MS;
+  let removedCount = pruneLocalStorageExpiredSessions(now);
 
-  // 1. Purge from IndexedDB
+  // 2. Purge from IndexedDB cleanly awaiting transaction completion
   try {
     const db = await openIndexedDb();
     const tx = db.transaction(SESSIONS_STORE, "readwrite");
     const store = tx.objectStore(SESSIONS_STORE);
     const req = store.getAll();
+    const expiredCurrentId = getCurrentSessionId();
+    let shouldClearCurrent = false;
+
     await new Promise<void>((resolve) => {
       req.onsuccess = () => {
         const sessions: ChatSession[] = req.result || [];
@@ -110,21 +200,19 @@ export async function pruneExpiredSessions(): Promise<number> {
           if (time < cutoff) {
             store.delete(s.id);
             removedCount++;
+            if (expiredCurrentId && s.id === expiredCurrentId) {
+              shouldClearCurrent = true;
+            }
           }
         }
-        resolve();
       };
       req.onerror = () => resolve();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
     });
-  } catch {}
 
-  // 2. Purge from localStorage fallback
-  try {
-    const all = getAllSessionsFromLocalStorage();
-    const active = all.filter((s) => (s.updatedAt || s.createdAt || 0) >= cutoff);
-    if (active.length !== all.length) {
-      removedCount += (all.length - active.length);
-      localStorage.setItem(LOCAL_STORAGE_SESSIONS_KEY, JSON.stringify(active));
+    if (shouldClearCurrent) {
+      clearCurrentSessionId();
     }
   } catch {}
 
@@ -346,8 +434,11 @@ export async function getAllChatSessions(
 ): Promise<ChatSession[]> {
   const isOwnerFiltered = Boolean(filterUserId && filterUserId !== "all");
   try {
-    // Background prune expired sessions
-    pruneExpiredSessions().catch(() => {});
+    await pruneExpiredSessions().catch(() => 0);
+    const pendingDeleteSet = new Set(getPendingCloudDeletes());
+    if (pendingDeleteSet.size > 0) {
+      retryPendingCloudDeletes().catch(() => {});
+    }
 
     const db = await openIndexedDb();
     const tx = db.transaction(SESSIONS_STORE, "readonly");
@@ -356,8 +447,8 @@ export async function getAllChatSessions(
 
     const localSessions: ChatSession[] = await new Promise((resolve) => {
       req.onsuccess = () => {
-        let results: ChatSession[] = req.result || [];
-        resolve(results.filter((s) => isSessionWithin7Days(s)));
+        const results: ChatSession[] = req.result || [];
+        resolve(results.filter((s) => isSessionWithin7Days(s) && !pendingDeleteSet.has(s.id)));
       };
       req.onerror = () => resolve(getAllSessionsFromLocalStorage(filterUserId, userAltId));
     });
@@ -369,6 +460,7 @@ export async function getAllChatSessions(
       if (cloudSessions.length > 0) {
         const existingIds = new Set(merged.map((s) => s.id));
         for (const cs of cloudSessions) {
+          if (pendingDeleteSet.has(cs.id)) continue;
           if (!existingIds.has(cs.id) && isSessionWithin7Days(cs)) {
             merged.push(cs);
             existingIds.add(cs.id);
@@ -399,20 +491,80 @@ export async function getAllChatSessions(
   }
 }
 
-export async function deleteChatSession(id: string): Promise<void> {
-  // Delete from Supabase cloud
-  try {
-    await deleteCloudChatSession(id);
-  } catch {}
+export interface DeleteSessionResult {
+  ok: boolean;
+  cloudDeleted: boolean;
+  error?: string;
+  retriesAttempted: number;
+}
 
+export async function retryPendingCloudDeletes(): Promise<{
+  succeeded: number;
+  remaining: number;
+  lastError?: string;
+}> {
+  const pending = getPendingCloudDeletes();
+  if (pending.length === 0) {
+    return { succeeded: 0, remaining: 0 };
+  }
+
+  let succeeded = 0;
+  let remaining = 0;
+  let lastError: string | undefined;
+
+  for (const id of pending) {
+    const res = await deleteCloudChatSession(id, 2);
+    if (res.ok) {
+      removePendingCloudDelete(id);
+      succeeded++;
+    } else {
+      remaining++;
+      lastError = res.error;
+    }
+  }
+
+  return { succeeded, remaining, lastError };
+}
+
+export async function deleteChatSession(id: string): Promise<DeleteSessionResult> {
+  // Always clean local IndexedDB & localStorage immediately so UI stays consistent
   try {
     const db = await openIndexedDb();
     const tx = db.transaction(SESSIONS_STORE, "readwrite");
     tx.objectStore(SESSIONS_STORE).delete(id);
-  } catch {
-    const all = getAllSessionsFromLocalStorage().filter((s) => s.id !== id);
-    localStorage.setItem(LOCAL_STORAGE_SESSIONS_KEY, JSON.stringify(all));
+    await new Promise<void>((resolve) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
+
+  try {
+    const remainingLocal = readRawSessionsFromLocalStorage().filter((s) => s.id !== id);
+    writeSessionsToLocalStorage(remainingLocal);
+  } catch {}
+
+  if (getCurrentSessionId() === id) {
+    clearCurrentSessionId();
   }
+
+  // Delete from Supabase cloud with bounded retries and track failures cleanly
+  const cloudRes = await deleteCloudChatSession(id, 3);
+  if (!cloudRes.ok) {
+    addPendingCloudDelete(id);
+    return {
+      ok: false,
+      cloudDeleted: false,
+      error: cloudRes.error || "Failed to delete decision from cloud.",
+      retriesAttempted: cloudRes.retriesAttempted,
+    };
+  }
+
+  removePendingCloudDelete(id);
+  return {
+    ok: true,
+    cloudDeleted: true,
+    retriesAttempted: cloudRes.retriesAttempted,
+  };
 }
 
 export async function clearAllChatSessions(forUserId?: string): Promise<void> {
@@ -462,11 +614,14 @@ export function getCurrentSessionId(): string | null {
 
 function getAllSessionsFromLocalStorage(filterUserId?: string, userAltId?: string): ChatSession[] {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_SESSIONS_KEY);
-    if (!raw) return [];
+    pruneLocalStorageExpiredSessions();
+    const pendingDeleteSet = new Set(getPendingCloudDeletes());
+    const rawSessions = readRawSessionsFromLocalStorage();
+    if (rawSessions.length === 0) return [];
     const isOwnerFiltered = Boolean(filterUserId && filterUserId !== "all");
-    let all: ChatSession[] = JSON.parse(raw);
-    all = all.filter((s) => isSessionWithin7Days(s));
+    let all: ChatSession[] = rawSessions.filter(
+      (s) => isSessionWithin7Days(s) && !pendingDeleteSet.has(s.id)
+    );
     if (isOwnerFiltered && filterUserId) {
       all = all.filter((s) => sessionBelongsToOwner(s.userId, filterUserId, userAltId));
     }

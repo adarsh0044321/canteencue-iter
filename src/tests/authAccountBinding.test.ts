@@ -131,7 +131,17 @@ describe("Auth account binding", () => {
     }
     expect(fetchMock.mock.calls[1][1]).toMatchObject({
       method: "PUT",
-      body: JSON.stringify({ data: { custom_ai_config: config } }),
+      body: JSON.stringify({
+        data: {
+          custom_ai_config: {
+            provider: config.provider,
+            apiKey: "",
+            hasStoredSecret: true,
+            model: config.model,
+            enableMemory: config.enableMemory,
+          },
+        },
+      }),
     });
   });
 

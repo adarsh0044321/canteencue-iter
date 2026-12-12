@@ -41,11 +41,13 @@ import {
   saveChatSession,
   getChatSession,
   clearCurrentSessionId,
+  pruneExpiredSessions,
   ChatSession,
 } from "./services/chatDatabase";
 import {
   syncChatMessageToSupabase,
   syncAvatarPreferenceToProfile,
+  syncCustomAiConfigToProfile,
 } from "./services/supabaseClient";
 import {
   getInitialSession,
@@ -248,6 +250,15 @@ export const App: React.FC = () => {
         setOwnedAiConfig({ ownerId: loggedInUser.id, config: saveAiConfig(config) });
       }
 
+      // Auto-scrub any legacy plaintext API key from account metadata
+      const legacyMetaKey = loggedInUser.user_metadata?.custom_ai_config?.apiKey;
+      if (typeof legacyMetaKey === "string" && legacyMetaKey.trim().length > 0) {
+        void syncCustomAiConfigToProfile(
+          { ...config, apiKey: "", hasStoredSecret: Boolean(config.hasStoredSecret) },
+          loggedInUser.id
+        );
+      }
+
       const metadataAvatar = loadUserAvatarPreferenceFromMetadata(loggedInUser);
       const localAvatar =
         getUserAvatarPreference(loggedInUser.id) ||
@@ -302,6 +313,7 @@ export const App: React.FC = () => {
     };
 
     async function initAuth() {
+      void pruneExpiredSessions().catch(() => {});
       try {
         localStorage.removeItem("canteencue_trial_started_at");
       } catch {}

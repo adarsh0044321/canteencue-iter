@@ -5,6 +5,7 @@ import {
   RecommendationCandidate,
 } from "../data/types";
 import { processUserDecision } from "../engine";
+import { extractRequestedOptionCount } from "../engine/preferenceParser";
 import { processAiDecision, getStoredAiConfig } from "./aiService";
 import { saveChatSession, updateUserProfile, getCurrentSessionId } from "./chatDatabase";
 
@@ -149,6 +150,8 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     "recommend", "recommended", "recommendation", "remember", "liked", "favorite", "favourite",
     "under", "max", "below", "within",
     "amul", "cadbury", "kitkat", "oreo", "bournvita", "horlicks",
+    "allergy", "allergies", "allergic", "intolerant", "peanut", "peanuts", "nut", "nuts",
+    "gluten", "dairy", "lactose", "sesame", "soy", "shellfish", "celiac",
   ];
 
   const hasBudgetOrTimePhrase =
@@ -190,9 +193,12 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
 
   // Open-ended food decision starters and student appetite cues
   const decisionStarterRegex =
-    /\b(?:what\s+(?:should|can|do|shall)\s+(?:i|we)\s+(?:go\s+for|eat|order|have|get|pick|choose)|what\s+to\s+(?:eat|order|have|get)|what'?s\s+good(?:\s+today|\s+to\s+eat)?|suggest\s+(?:me\s+)?(?:something|food|dish|meal)|recommend\s+(?:me\s+)?(?:something|food|dish|meal)|help\s+(?:me\s+)?(?:decide|choose)|confused\s+(?:what|about)|hungry|starving|bhook|surprise\s+me)\b/i;
+    /\b(?:what\s+(?:should|can|do|shall)\s+(?:i|we)\s+(?:go\s+for|eat|order|have|get|pick|choose)|what\s+to\s+(?:eat|order|have|get)|what'?s\s+good(?:\s+today|\s+to\s+eat)?|suggest\s+(?:me\s+)?(?:something|food|dish|meal)|recommend\w*\s+(?:me\s+)?(?:something|food|dish|meal)|help\s+(?:me\s+)?(?:decide|choose)|confused\s+(?:what|about)|hungry|starving|bhook|surprise\s+me)\b/i;
 
-  if (decisionStarterRegex.test(text)) {
+  if (
+    decisionStarterRegex.test(text) ||
+    (!hasNonFoodPattern && (extractRequestedOptionCount(text) !== undefined || /\brecommend\w*/i.test(text)))
+  ) {
     return true;
   }
 

@@ -2,17 +2,17 @@
 
 **AI-assisted college canteen food decision engine & multi-outlet dining platform for ITER campus students.**
 
-CanteenCue connects students with live canteen menus, balancing real-time cravings, budget limits, dietary constraints, and preparation time windows across all ITER campus food outlets.
+CanteenCue connects students with verified ITER campus menus across **9 campus outlets (841 dishes)**, balancing cravings, budget limits, dietary & allergy constraints, and preparation time windows with instant offline determinism and zero-hallucination AI grounding.
 
-> **INPUT CRAVING & BUDGET → NLP PREFERENCE EXTRACTION → CONSTRAINT FILTERING → SMART COMBO PAIRING → DETERMINISTIC RANKING → ZERO-DOWNTIME DECISION**
+> **INPUT CRAVING & BUDGET → NLP PREFERENCE & ALLERGY EXTRACTION → CONSTRAINT & INGREDIENT FILTERING → ADAPTIVE MULTI-OPTION RANKING → ZERO-DOWNTIME DECISION**
 
 [![Live App](https://img.shields.io/badge/Live%20App-canteencue--iter.pages.dev-orange.svg)](https://canteencue-iter.pages.dev)
-[![Release](https://img.shields.io/badge/Release-v1.0-success.svg)](https://github.com/adarsh0044321/canteencue-iter)
+[![Release](https://img.shields.io/badge/Release-v1.1-success.svg)](https://github.com/adarsh0044321/canteencue-iter)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20React%2019%20%7C%20TypeScript-brightgreen.svg)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF.svg)](https://vitejs.dev)
 [![AI Engine](https://img.shields.io/badge/AI%20Engine-Adaption%20AI%20%7C%20Personal%20Gemini%20%7C%20Offline-blue.svg)](https://docs.adaptionlabs.ai)
 [![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)](https://supabase.com)
-[![Tests](https://img.shields.io/badge/Tests-92%2F92%20Passing-success.svg)](https://vitest.dev)
+[![Tests](https://img.shields.io/badge/Tests-154%2F154%20Passing-success.svg)](https://vitest.dev)
 [![Linter](https://img.shields.io/badge/Oxlint-0%20Warnings%20%7C%200%20Errors-brightgreen.svg)](https://oxc.rs)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -20,36 +20,36 @@ CanteenCue connects students with live canteen menus, balancing real-time cravin
 
 ## 📌 Overview & Problem Statement
 
-Collegiate dining across large university campuses like ITER regularly faces acute student pain points:
-* **Severe Lecture Break Time Crunches**: Students have tight 10–15 minute windows between engineering lectures and need rapid answers on what food is fast and currently prepared.
-* **Scattered Physical Food Outlets**: Menus are fragmented across multiple stalls (*Anna's, Mughlai, HALKA PHULKA, MAGGIE POINT, 4TH FLOOR, Iter Juice Centre*), making manual price comparison tedious.
-* **Strict Student Pocket Money Limits**: Balancing ₹40, ₹60, or ₹100 budgets without overspending or sacrificing meal satisfaction.
-* **Strict Dietary & Allergy Boundaries**: Vegetarian, egg-containing, and non-vegetarian dishes must never be cross-recommended or hallucinated.
-* **Cloud AI Downtime & Hallucinations**: Standard chatbots frequently hallucinate non-existent canteen items, invent arbitrary prices, or freeze during cloud API quota exhaustion.
+Collegiate dining across ITER regularly involves tough everyday constraints:
+* **Short Lecture Breaks**: 10–15 minute windows between classes require quick knowledge of what is fast to prepare and on which floor.
+* **Scattered Campus Outlets**: Menus span **9 outlets across Ground, 2nd, 3rd, 4th, and 5th Floors** (*URBAN FLAVOURS, HALKA PHULKA, Maggie Point, Mughlai Affair's, Store-1, ITER JUICE CENTRE, SAI KHANA KHAZANA, Anna's Restaurant & Catering, Foods and Fun*), making manual comparison slow.
+* **Strict Student Budgets**: Finding satisfying meals under ₹50, ₹80, or ₹100 without surprises (and explaining impossible constraints like chicken under ₹50 instead of inventing prices).
+* **Dietary & Allergy Safety**: Strict vegetarian, egg-containing, and non-vegetarian boundaries, plus allergy detection that refuses to certify dishes as allergen-safe until ingredient lists are verified.
+* **Resilient AI Availability**: Cloud models can rate-limit or truncate mid-sentence; CanteenCue detects incomplete responses and degrades seamlessly to its deterministic campus engine.
 
-**CanteenCue ITER** replaces manual indecision with an intelligent, multi-turn conversational food assistant. Built with a **Hybrid AI Architecture**, it pairs the natural dialogue understanding of Google Gemini Flash with a deterministic campus decision engine to ensure zero downtime, verified menu grounding, intelligent meal combos, and 7-day conversation privacy.
+**CanteenCue ITER** combines **Hybrid AI Routing** (Adaption AI System Proxy + optional Personal Google Gemini key + Built-in Deterministic Engine) with Cloudflare Pages Functions, Supabase Auth/Postgres RLS, and privacy-first 7-day chat retention.
 
 ---
 
 ## 📸 Application Interface Tour
 
-Real screenshots captured directly from the live CanteenCue ITER platform:
+Screenshots from the CanteenCue ITER interface (`docs/screenshots/`):
 
 ### 🔐 1. Authentication & Account Continuity
 
-| Desktop Split Dining Login | Instagram-Style "Welcome Back" Switcher | Responsive Mobile Clean Login |
+| Desktop Split Dining Login | "Welcome Back" Switcher | Responsive Mobile Login |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/01_login_dining_desktop.png" width="360" alt="Desktop Login" /> | <img src="docs/screenshots/02_welcome_back_switcher.png" width="360" alt="Welcome Back Switcher" /> | <img src="docs/screenshots/08_login_mobile_view.png" width="360" alt="Mobile Login View" /> |
-| *Immersive banquet aesthetic & credentials* | *Saved account resume with 'Not You?' toggle* | *Isolated, zero-distraction mobile flow* |
+| *Dining UI, Gmail validation & Turnstile support* | *Saved account resume & switcher* | *Focused mobile sign-in flow* |
 
 ---
 
 ### 🍱 2. Decision Workspace & Multi-Outlet Menu Catalog
 
-| Conversational Hero & Guided Criteria | 6-Outlet Campus Menu Catalog | AI Decision Card & Combo Recommendations |
+| Conversational Hero & Guided Criteria | Multi-Outlet Campus Menu Catalog | AI Recommendation & Alternatives |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/03_hero_workspace.png" width="360" alt="Hero Workspace" /> | <img src="docs/screenshots/04_menu_catalog_modal.png" width="360" alt="Menu Catalog Modal" /> | <img src="docs/screenshots/05_ai_decision_recommendation.png" width="360" alt="AI Decision Recommendation" /> |
-| *Natural language prompt & quick filter chips* | *279 dishes across 6 live campus outlets* | *Thinking phase, budget match, why it fits & alternatives* |
+| *Natural prompt, voice input & quick criteria pills* | *841 dishes across 9 campus outlets* | *Primary pick, fit reasons & adaptive alternatives* |
 
 ---
 
@@ -58,128 +58,125 @@ Real screenshots captured directly from the live CanteenCue ITER platform:
 | AI Model Configuration & Diagnostics | 7-Day Auto-Pruned Chat History Drawer |
 | :---: | :---: |
 | <img src="docs/screenshots/06_ai_model_settings.png" width="460" alt="AI Settings Modal" /> | <img src="docs/screenshots/07_chat_history_7days.png" width="460" alt="7-Day History Drawer" /> |
-| *System Settings default, personal Gemini key & offline engine selector* | *Searchable decisions with privacy-first 7-day lifecycle* |
+| *System Settings default, personal Gemini HttpOnly vault & latency log* | *Searchable past decisions with cloud delete retries & 7-day expiry* |
 
 ---
 
-## 🔄 Detailed Operational Flowcharts
+## 🔄 Operational Architecture & Flowcharts
 
 ### 1. End-to-End Decision Lifecycle & Hybrid Routing
-The following diagram illustrates how student queries are parsed, validated, routed through cloud AI or deterministic rules, and surfaced with verified dishes:
-
 ```mermaid
 flowchart TD
     subgraph Student["🎓 Student Food Request"]
-        S1["Enter Natural Prompt or Select Chips<br/>(e.g., 'Mango shake under ₹50')"] --> S2["Check Network & AI Mode"]
+        S1["Enter Prompt or Quick Filters<br/>(Budget, Time, Allergy, Option Count)"] --> S2{"Food / Canteen Guard"}
     end
 
     subgraph Router["⚡ Hybrid Routing Gateway"]
-        S2 --> R1{"Live AI Active<br/>(Adaption System AI / Gemini BYOK)?"}
-        R1 -- "Yes (Cloud AI Proxy)" --> G1["Adaption AI / Gemini 3.5 Flash-Lite<br/>(Grounding with Campus Menu Catalog)"]
-        R1 -- "Offline / Fallback" --> D1["Campus Deterministic Decision Engine"]
-        G1 -- "Stream Response / JSON" --> V1{"Passes Strict Menu Grounding?"}
-        V1 -- "Valid Menu Item" --> U1["Render Recommendation Card"]
-        V1 -- "Hallucinated Item / Error" --> D1
+        S2 -- "Standard Query / Offline" --> D1["Deterministic Campus Engine"]
+        S2 -- "Conversational / Live AI" --> R1{"Active AI Provider"}
+        R1 -- "System Settings" --> A1["/adaption Edge Proxy<br/>(Adaption AI Pool + Truncation Guard)"]
+        R1 -- "Personal Gemini Key" --> G1["/gemini Edge Proxy<br/>(HttpOnly Cookie Vault + Gemini 3.x)"]
+        A1 & G1 --> V1{"Grounded + Safe?"}
+        V1 -- "Yes" --> U1["Render Card & Adaptive Options"]
+        V1 -- "Hallucinated / Unverified Allergy / Timeout" --> D1
     end
 
     subgraph DeterministicEngine["🏛️ Deterministic Engine Core"]
-        D1 --> P1["NLP Preference Parser<br/>(Budget, Time, Craving, Protein, Shop)"]
-        P1 --> F1["Hard Constraint Filter<br/>(Dietary Exclusions, Max Budget, Availability)"]
-        F1 --> K1["Relevance & Keyword Scorer<br/>(+80 Exact Item Match, +20 Shop Match)"]
-        K1 --> C1["Smart Combo Optimizer<br/>(Main Dish + Beverage Pairing)"]
-        C1 --> U1
+        D1 --> P1["NLP Preference, Count & Allergy Parser"]
+        P1 --> F1["Constraint & Ingredient Verification Filter"]
+        F1 --> K1["Deterministic Hash-Seeded Ranker & Combo Pairing"]
+        K1 --> U1
     end
 
-    subgraph Persistence["💾 Session & Database Layer"]
-        U1 --> H1["Sync Turn to Active Session"]
-        H1 --> H2["IndexedDB / LocalStorage Session Store"]
-        H1 --> H3["Supabase Cloud Sync (Optional)"]
-        H2 --> H4["7-Day Conversation Retention Policy<br/>(Auto-purge older entries)"]
+    subgraph Persistence["💾 Privacy & Session Sync"]
+        U1 --> H1["IndexedDB / LocalStorage + Authenticated Supabase Sync"]
+        H1 --> H2["7-Day Expiry Pruning + Cloud Delete Retry Queue"]
     end
 ```
 
 ---
 
-### 2. Modal Mutual-Exclusivity State Machine
-To eliminate stacked dialog bugs, CanteenCue enforces strict mutual exclusivity across modals:
+### 2. Navigation & Profile Modal Architecture
+The left sidebar exposes **Canteen Menu** and **Craving Helper** as primary navigation links, while **Change Avatar**, **Use Your Own API**, and **Support** open from the bottom-left **Profile Menu** popover (with mutually exclusive modal transitions):
 
 ```mermaid
 stateDiagram-v2
-    [*] --> None : Application Initialized
+    [*] --> None : Workspace Ready
 
     None --> MenuModal : Click 'Canteen Menu'
     None --> QuickOptions : Click 'Craving Helper'
-    None --> ApiConfig : Click 'AI Settings'
-    None --> AvatarModal : Click Avatar Mascot
+    None --> ProfileMenu : Click Profile Card
+    ProfileMenu --> AvatarModal : Click 'Change Avatar'
+    ProfileMenu --> ApiConfig : Click 'Use Your Own API'
+    ProfileMenu --> SupportModal : Click 'Support'
 
-    MenuModal --> QuickOptions : Click 'Craving Helper' (Closes Menu)
-    QuickOptions --> MenuModal : Click 'Canteen Menu' (Closes Quick Options)
-    MenuModal --> ApiConfig : Click 'AI Settings' (Closes Menu)
-    ApiConfig --> QuickOptions : Click 'Craving Helper' (Closes AI Settings)
-
-    MenuModal --> None : Press 'Escape' OR Click 'New Decision'
-    QuickOptions --> None : Press 'Escape' OR Click 'New Decision'
-    ApiConfig --> None : Press 'Escape' OR Click 'New Decision'
-    AvatarModal --> None : Select Mascot OR Click 'New Decision'
+    MenuModal --> None : Close / New Decision
+    QuickOptions --> None : Close / New Decision
+    AvatarModal --> None : Close / New Decision
+    ApiConfig --> None : Close / New Decision
+    SupportModal --> None : Close / New Decision
 ```
 
 ---
 
-### 3. 7-Day Conversation Lifecycle & Storage Optimization
+### 3. 7-Day Chat Lifecycle & Deletion Reliability
 ```mermaid
 flowchart LR
-    A["User Conversation Created"] --> B["Stored in Local Tab & IndexedDB"]
-    B --> C["Daily Auto-Pruning Check"]
-    C --> D{"Message Timestamp < 7 Days?"}
-    D -- "Yes (Recent)" --> E["Kept Active in Past Decisions Drawer"]
-    D -- "No (Expired)" --> F["Permanently Purged to Prevent Storage Bloat"]
+    A["Decision Created"] --> B["IndexedDB / LocalStorage + Supabase (Auth Only)"]
+    B --> C["Sync & Startup Pruning (< 7 Days)"]
+    C --> D{"Within 7 Days?"}
+    D -- "Yes" --> E["Shown in Past Decisions"]
+    D -- "No" --> F["Removed from Local Storage + Hourly pg_cron Purge in Postgres"]
+    E --> G["User Deletes Decision"]
+    G --> H{"Cloud Delete Succeeded (3x Retry)?"}
+    H -- "Yes" --> I["Removed Locally & in Cloud"]
+    H -- "No" --> J["Queued in Pending Deletes + Sidebar Retry Alert"]
 ```
 
 ---
 
-## 🏗️ Core Modules & Architectural Features
+## 🏗️ Core Modules & Key Features
 
-### 🎓 1. Conversational Chat & Hero Workspace (`src/components/`)
-- **Conversational Textarea & Speech Input**: Integrated Web Speech API (`webkitSpeechRecognition`) for hands-free voice requests.
-- **Smart Guided Criteria**: Quick toggleable pills for Budget (₹50, ₹100, ₹150), Time (10m, 15m, 20m), Mood (Comfort food, Quick & light), and Craving (Spicy, Filling).
-- **Multi-Statement AI Thinking Indicator**: Real-time rotating telemetry ("Balancing your cravings...", "Scanning 6 campus outlets...", "Optimizing preparation time...") providing smooth perceived latency.
-- **Why This Fits & Alternative Cards**: Transparently explains why a dish was picked and suggests cheaper or cross-shop alternatives without clutter.
+### 🎓 1. Conversational Decision Workspace (`src/components/`)
+- **Voice & Text Prompting (`PromptInput.tsx`)**: Web Speech API voice capture alongside natural-language chat.
+- **Adaptive Option Count & Confirmation Lock (`MoreOptionsPanel.tsx`, `preferenceParser.ts`, `aiService.ts`)**:
+  - Budget exploration (`"I have ₹50"`, `"more options"`) surfaces diverse cross-outlet alternatives with an inline **Hide / Show** toggle and **Explore other matches**.
+  - Explicit single picks (`"just one"`, `"one random recommendation"`, `"surprise me"`), custom counts (`"2 options"`, `"top 3"`), item detail views (`"Tell me more about ..."`), and confirmations (`"fine lets go with that"`) suppress unwanted alternative cards and lock confirmations onto the chosen dish.
+- **Allergy Safety Gate (`constraintFilter.ts`, `preferenceParser.ts`)**: Recognizes peanut/nut, dairy/lactose, gluten/wheat, egg, soy, sesame, and shellfish allergies, inspects `ingredients[]` when present, and refuses to present bundled unverified-ingredient dishes as allergy-safe.
 
-### 🍱 2. Campus Menu Catalog (`src/components/MenuModal.tsx`)
-- **Multi-Outlet Tab Navigation**: Instant tabbed switching across all 6 outlets with live count badges.
-- **Live Search & Fuzzy Matching**: Sub-millisecond filtering across dish titles, categories, ingredients, and tags.
-- **Granular Dietary Filters**: Dedicated toggles for Veg Only, Non-Veg, Egg, and maximum price thresholds.
-- **Direct Assistant Action**: "Ask Assistant" button on every dish row to immediately launch a meal plan inquiry.
+### 🍱 2. 9-Outlet Catalog & Multi-Index Search (`src/data/`)
+- **`MenuCatalogIndex` (`src/data/menuIndex.ts`)**: In-memory $O(1)$ ID & shop hash maps, binary-search budget slicing, inverted keyword index, and single-pass outlet aggregates over **841 dishes**.
+- **`MenuModal.tsx`**: Tabbed browsing across all 9 outlets with live search, Veg / Egg / Non-Veg toggles, price filters, floor tags, and direct *"Ask Assistant"* actions.
 
-### ⚡ 3. Hybrid AI & Deterministic Campus Engine (`src/engine/`)
-- **Strict Menu Grounding**: AI is grounded in the full 279-item menu catalog, forbidding recommendations of external brands or non-campus food.
-- **Graceful Circuit-Breaker Fallback**: Activates deterministic scoring in under 5ms when API rate limits or network dropouts occur.
-- **Impossible Constraint Explanation**: When a user asks for an impossible match (e.g. "Chicken under ₹50"), the engine explicitly explains the trade-off and highlights the nearest viable option instead of fabricating prices.
+### ⚡ 3. Cloudflare Pages Edge Proxies (`functions/`)
+- **`/adaption` (`functions/adaption.js`)**: System AI proxy with server-side key pooling (`ADAPTION_API_KEYS`), model allowlisting, 429 key failover, mid-sentence truncation detection, and anti-DoW token/payload clamping.
+- **`/gemini` (`functions/gemini.js`)**: Personal Google AI Studio key proxy (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash`, `gemini-3.6-flash`) using an **`HttpOnly; Secure; SameSite=Strict` AES-GCM sealed cookie vault (`cc_gemini_vault`)** — personal keys never sit in `localStorage` or account metadata.
+- **`/support` (`functions/support.js`)**: Validated support ticket relay with Telegram Bot delivery, optional Supabase `support_tickets` persistence, honeypot filtering, and Turnstile verification.
 
-### 🥤 4. Smart Meal Combo Optimization (`src/engine/recommender.ts`)
-- Automatically couples hearty dishes (Rolls, Thalis, Rice bowls) with affordable beverage pairings (Juice, Lassi, Soda, Cold Coffee) while strictly honoring total budget caps.
-
-### 🔐 5. Modern Authentication & Account Continuity (`src/services/authService.ts`)
-- **Instagram-Style "Welcome Back" Portal**: Detects stored credentials and displays a one-tap resume card with avatar preview and "Not you?" account switcher.
-- **Input Carry-Over**: Automatically preserves typed emails and passwords when navigating between Sign In and Sign Up.
-- **Guest Student Mode**: Allows immediate access without mandatory account registration.
+### 🔐 4. Auth, Mascots & Dynamic Build Headers
+- **PKCE Google OAuth & Gmail Signup (`authService.ts`, `LoginPage.tsx`, `ResetPasswordModal.tsx`)**: `@gmail.com` enforcement, required full name (`2–60` chars), Cloudflare Turnstile widget support, Google profile photo sync with random foodie mascot fallback, and isolated per-account session/chat binding.
+- **Trusted Build CSP Generation (`src/config/securityHeaders.ts`, `vite.config.ts`)**: Dynamically generates `dist/_headers` (`connect-src`) from build-time `VITE_SUPABASE_URL` / `SUPABASE_URL` so custom Supabase deployments work cleanly under strict Content Security Policy.
 
 ---
 
-## 🏪 Complete Campus Outlets & Menu Directory
+## 🏪 Campus Outlets & Menu Directory (9 Outlets • 841 Dishes)
 
-| Outlet Name | Cuisine & Specialties | Catalog Count | Price Range | Dietary Breakdown |
-| :--- | :--- | :---: | :---: | :--- |
-| **Anna's Restaurant & Catering** | Rolls, South Indian, Meals, Thalis | 52 Items | ₹35 – ₹149 | Veg, Non-Veg & Egg |
-| **Mughlai Affair's** | Mughlai curries, Biryanis, Kebabs | 48 Items | ₹50 – ₹180 | Halal Non-Veg & Veg |
-| **HALKA PHULKA** | Quick snacks, Samosas, Chaats, Parathas | 44 Items | ₹20 – ₹90 | 100% Pure Vegetarian |
-| **MAGGIE POINT** | Classic & Cheese Maggi, Sandwiches, Burgers | 46 Items | ₹25 – ₹110 | Vegetarian & Egg |
-| **4TH FLOOR** | Fried Rice, Noodles, Schezwan Platters | 49 Items | ₹45 – ₹130 | Veg, Non-Veg & Egg |
-| **Iter Juice Centre** | Fresh Juices, Milkshakes, Special Shakes, Fruit Salads | 40 Items | ₹35 – ₹80 | 100% Vegetarian |
+| Outlet Name | Floor | Specialties | Item Count | Price Range | Dietary Coverage |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| **Anna's Restaurant & Catering** | 3rd & 5th Floor | Dosas, Samosas, Thalis, Chinese, Tandoor, Biriyani | 192 | ₹10 – ₹349 | Veg, Egg & Non-Veg |
+| **URBAN FLAVOURS** | Ground Floor | Wraps, Rolls, Pasta, Fried Chicken, Waffles, Pizza, Bao | 149 | ₹60 – ₹170 | Veg, Egg & Non-Veg |
+| **Foods and Fun** | 4th Floor | Burgers, Wraps, Longers, Maggi, Nescafé, Fries, Salads | 138 | ₹25 – ₹249 | Veg & Non-Veg |
+| **SAI KHANA KHAZANA** | 2nd Floor | Starters, Thalis, Biriyani, Soups, Indian Gravies, Rolls | 106 | ₹15 – ₹160 | Veg, Egg & Non-Veg |
+| **Mughlai Affair's** | Ground Floor | Kathi Rolls, Kebabs, Mughlai Curries, Noodles, Biryani | 84 | ₹25 – ₹160 | Veg, Egg & Non-Veg |
+| **HALKA PHULKA** | Ground Floor | Vada Pav, Chhole Bhature, Chaats, Dosas, Savji Combos | 66 | ₹10 – ₹170 | 100% Vegetarian |
+| **Store-1** | Ground Floor | Kwality Wall's Cones, Magnum, Kulfi, Cups & Party Tubs | 51 | ₹10 – ₹399 | 100% Vegetarian |
+| **ITER JUICE CENTRE** | Ground Floor | Fresh Juices, Fruit/Oreo Shakes, Special Shakes, Rasmalai | 42 | ₹35 – ₹65 | 100% Vegetarian |
+| **Maggie Point** | Ground Floor | Sweet Corn, Momos, Veg/Corn/Chicken Sandwiches | 13 | ₹40 – ₹90 | Veg & Non-Veg |
 
-### 🧃 Iter Juice Centre Detailed Catalog Breakdown (40 Items)
-- **Juices & Shakes (26 Items)**: Pineapple (₹80), Grapes (₹40), Orange (₹35), Mousambi (₹35), Apple (₹80), Mix (₹35), Pineapple Shake (₹40), Apple Shake (₹40), Litchi Shake (₹40), Rose Shake (₹40), Badam Shake (₹35), Cold Coffee Shake (₹40), Butter Scotch Shake (₹40), Mango Shake (₹40), Oreo Shake (₹50), Banana Oreo Shake (₹45), Chocolate Banana Shake (₹45), Chocolate Butter Scotch Shake (₹45), Chocolate Coffee Shake (₹45), Apple Banana Shake (₹45), Oreo Coffee Shake (₹40), Oreo Butter Scotch (₹45), Banana Shake (₹40), Chocolate Shake (₹40), Oreo Chocolate Shake (₹45), Black Currant Shake (₹45).
-- **Special Shakes & Desserts (14 Items)**: Special Strawberry Shake (₹55), Special Badam Shake (₹55), Special Cold Coffee Shake (₹55), Special Oreo Shake (₹60), Special Oreo Chocolate Shake (₹65), Special Oreo Butter Scotch Shake (₹65), Special Chocolate Coffee Shake (₹60), Special Chocolate Butter Scotch Shake (₹65), Rasmalai (₹60), Spl Cold Coffee (₹55), Spl Kitkat (₹80), Spl Lassi (₹50), Fruit Salad (₹50), Water Melon (₹35).
+### 🔄 Who Updates Campus Menus & Ingredient Verification
+* **Catalog Maintainers (`@adarsh0044321` & Contributors)**: Bundled menu items, floor labels, portions, and prices are maintained in [`src/data/menu.json`](src/data/menu.json) and indexed automatically at build/load time by `MenuCatalogIndex`.
+* **Live Database Overrides & Verified Ingredients**: When connected to Supabase, `fetchLiveMenuItems()` reads live rows from `public.menu_items` (falling back to the bundled catalog if offline). Populating `ingredients[]` per dish enables ingredient-verified allergy filtering.
+* **Community Menu / Price Fixes**: Students can submit menu corrections, price updates, or availability notices directly inside the app via **Profile → Support → Menu / Price Fix** (or the header **Support** button), which relays tickets through `/support` to Telegram and `public.support_tickets`.
 
 ---
 
@@ -187,72 +184,102 @@ flowchart LR
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Frontend Framework** | React 19.2, TypeScript 6.0 | Modern declarative UI, strict typing, zero runtime regressions |
-| **Build & Dev Tooling** | Vite 8.3, Rolldown bundler | Lightning-fast HMR and optimized production asset minification |
-| **Styling & Design** | Glassmorphic CSS Token System | Banquet visual aesthetic, high-contrast typography, mobile responsive |
-| **Database & Auth** | Supabase (PostgreSQL 15, Auth, RLS) | Cloud session persistence, OAuth authentication, user management |
-| **AI Models** | Adaption AI (System Proxy), Personal Google Gemini 3.5 Flash-Lite / 3.8 Flash | Conversational reasoning, intent extraction, meal plan synthesis |
-| **Local Persistence** | LocalStorage, IndexedDB, SessionStorage | Tab-isolated session memory, 7-day chat retention policy |
-| **Code Quality** | Oxlint (Oxc), Vitest 5.0 | Sub-100ms linting and 92 automated unit, security & scenario test cases |
+| **Frontend Framework** | React 19.2, TypeScript 6.0 | Declarative UI with lazy-loaded modals and strict typing |
+| **Build & Edge Tooling** | Vite 8.3 (Rolldown), Wrangler 4 | Fast builds, chunk splitting, dynamic `_headers` generation & Pages deploy |
+| **Edge Functions** | Cloudflare Pages Functions | `/adaption`, `/gemini` (`HttpOnly` AES-GCM key vault), `/support` proxies |
+| **Database & Auth** | Supabase (PostgreSQL, Auth PKCE, RLS, `pg_cron`) | Owner-isolated chat sync, support tickets, and 7-day SQL purge job |
+| **AI Models** | Adaption AI (`glm-5.3-flash`, etc.), Google Gemini 3.x, Built-in Engine | Multi-turn reasoning grounded in the 841-item catalog |
+| **Local Persistence** | IndexedDB, LocalStorage, SessionStorage | Offline history caching, pending-delete queue, 7-day pruning |
+| **Verification** | Vitest 5.0, Oxlint | 154 passing automated tests across 9 suites; 0 lint warnings/errors |
 
 ---
 
-## 📂 Verified Project Structure
+## 📂 Project Structure
 
 ```text
 canteencue-iter/
-├── docs/                        # Architecture screenshots & media
-│   └── screenshots/             # 8 Production screenshots of the live system
-├── public/                      # Static assets, branding, and icons
-│   ├── banquet.jpg              # Atmospheric background imagery
-│   ├── logo.png                 # Official CanteenCue brand logo
-│   └── login-dining-illustration.png # Hand-crafted dining illustration
+├── docs/
+│   └── screenshots/             # UI screenshots referenced in documentation
+├── functions/                   # Cloudflare Pages serverless functions
+│   ├── _shared/security.js      # CORS allowlist, cf-connecting-ip rate limits, Turnstile, JWT check
+│   ├── adaption.js              # System AI proxy (/adaption) with server key pool & failover
+│   ├── gemini.js                # Personal Gemini proxy (/gemini) + HttpOnly AES-GCM key vault
+│   └── support.js               # Telegram & Supabase ticket relay (/support)
+├── public/                      # Static assets, icons & default _headers template
 ├── src/
-│   ├── components/              # Modular React UI components
-│   │   ├── AiThinkingPhase.tsx  # Dynamic rotating AI status indicator
-│   │   ├── AlternativeCard.tsx  # Budget and cross-shop alternative display
-│   │   ├── ApiConfigModal.tsx   # AI model selection & latency diagnostics
-│   │   ├── AvatarModal.tsx      # Mascot avatar selector modal
-│   │   ├── ChatWorkspace.tsx    # Multi-turn conversation message stream
-│   │   ├── Header.tsx           # Responsive brand header & new decision CTA
-│   │   ├── Hero.tsx             # Conversational landing stage & guided criteria
-│   │   ├── LoginPage.tsx        # Instagram-style welcome & login interface
-│   │   ├── MenuModal.tsx        # 6-Outlet catalog browser & live search
-│   │   ├── PromptInput.tsx      # Audio & text composer bar
-│   │   ├── RecommendationCard.tsx # Primary recommendation display card
-│   │   ├── SidebarNavigation.tsx # Collapsible desktop rail & mobile drawer
-│   │   └── SmartComboCard.tsx   # Multi-item meal combination card
+│   ├── components/              # Modular React UI components & lazy modals
+│   │   ├── AiThinkingPhase.tsx
+│   │   ├── AlternativeCard.tsx
+│   │   ├── ApiConfigModal.tsx
+│   │   ├── AvatarGraphic.tsx
+│   │   ├── AvatarModal.tsx
+│   │   ├── BackgroundAtmosphere.tsx
+│   │   ├── ChatWorkspace.tsx
+│   │   ├── FailureCaseCard.tsx
+│   │   ├── Header.tsx
+│   │   ├── Hero.tsx
+│   │   ├── LoginIllustration.tsx
+│   │   ├── LoginPage.tsx
+│   │   ├── MenuModal.tsx
+│   │   ├── MoreOptionsPanel.tsx
+│   │   ├── PromptInput.tsx
+│   │   ├── QuickChips.tsx
+│   │   ├── QuickOptionsModal.tsx
+│   │   ├── RecommendationCard.tsx
+│   │   ├── ResetPasswordModal.tsx
+│   │   ├── SidebarNavigation.tsx
+│   │   ├── SmartComboCard.tsx
+│   │   ├── SupportModal.tsx
+│   │   ├── TradeoffCard.tsx
+│   │   └── TurnstileWidget.tsx
+│   ├── config/
+│   │   └── securityHeaders.ts   # Build-time CSP & security header generator
 │   ├── data/
-│   │   ├── menu.json            # Verified catalog dataset
-│   │   ├── menuIndex.ts         # Multi-index catalog data structure (O(1) ID/shop maps, binary-search budget, inverted token index)
-│   │   ├── menuService.ts       # In-memory catalog querying & portion pricing
-│   │   └── types.ts             # Strict TypeScript domain interfaces
+│   │   ├── avatars.ts
+│   │   ├── menu.json            # 841-item campus catalog across 9 outlets
+│   │   ├── menuIndex.ts         # O(1) maps, binary-search budget & inverted token index
+│   │   ├── menuService.ts
+│   │   └── types.ts
 │   ├── engine/                  # Deterministic Campus Decision Engine
-│   │   ├── constraintFilter.ts  # Hard filter evaluation (Dietary, Budget, Time)
-│   │   ├── conversationState.ts # Preference state initialization & transitions
-│   │   ├── explanationGenerator.ts # Natural language rationale generation
-│   │   ├── preferenceParser.ts  # NLP preference & intent extractor
-│   │   └── recommender.ts       # Candidate scoring, ranking & combo pairing
+│   │   ├── constraintFilter.ts  # Dietary, budget, exclusions, ingredient & allergy checks
+│   │   ├── conversationState.ts # Preference merging & resets
+│   │   ├── explanationGenerator.ts
+│   │   ├── index.ts
+│   │   ├── preferenceParser.ts  # Intent, option-count, negation, typo & allergy parsing
+│   │   └── recommender.ts
 │   ├── services/
-│   │   ├── aiService.ts         # System AI & custom Gemini key integration
-│   │   ├── authService.ts       # Supabase auth, user registry & guest mode
-│   │   ├── chatDatabase.ts      # 7-Day chat history lifecycle manager
-│   │   ├── hybridRouter.ts      # Cloud AI vs offline engine dispatch logic
-│   │   └── supabaseClient.ts    # Supabase PostgreSQL client configuration
-│   ├── tests/                   # Vitest automated test suites
-│   │   ├── authAndSession.test.ts # Auth, registry, & storage test cases
-│   │   ├── decisionEngine.test.ts # TCS scenario & problem statement tests
-│   │   └── menuCatalogIndex.test.ts # Indexed catalog data structure tests
-│   ├── App.tsx                  # Root component & modal state orchestrator
-│   ├── index.css                # Global design tokens, layout & animations
-│   └── main.tsx                 # Application entry point
+│   │   ├── aiService.ts         # System AI, Gemini vault client & strict catalog grounding
+│   │   ├── authService.ts       # PKCE Google OAuth, Gmail signup, Turnstile & profiles
+│   │   ├── chatDatabase.ts      # 7-day IndexedDB/localStorage retention & delete retry queue
+│   │   ├── hybridRouter.ts      # Food guard + smart AI vs offline dispatch
+│   │   └── supabaseClient.ts    # Supabase client, RLS queries & cloud delete retries
+│   ├── tests/                   # 9 Vitest suites (154 automated tests)
+│   │   ├── authAccountBinding.test.ts
+│   │   ├── authAndSession.test.ts
+│   │   ├── decisionEngine.test.ts
+│   │   ├── hardeningRegressions.test.ts
+│   │   ├── hybridRouterAndAutoSwitch.test.ts
+│   │   ├── menuCatalogIndex.test.ts
+│   │   ├── multipleOptions.test.ts
+│   │   ├── negationAndDecisionStarters.test.ts
+│   │   └── securityAndHardening.test.ts
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── supabase/
+│   ├── functions/               # Supabase Edge Function utilities
+│   ├── retention_and_cleanup.sql # Hourly pg_cron 7-day chat expiry function & schedule
+│   ├── schema_and_menus.sql     # Core database schema & menu seeding
+│   ├── security_patch_rls.sql   # Owner-scoped RLS, signup validation & expiry cleanup
+│   └── support_tickets.sql      # Private support tickets schema (RLS locked to service role)
 ├── .env.example                 # Environment variable template
-├── .gitignore                   # Git exclusion rules (zero secret leaks)
-├── .oxlintrc.json               # Oxlint configuration schema
-├── package.json                 # Project dependencies & scripts
-├── README.md                    # Master Project Documentation
-├── tsconfig.json                # TypeScript compiler configuration
-└── vite.config.ts               # Vite configuration with React plugin
+├── .gitignore
+├── .oxlintrc.json
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts               # Vite React, local proxy middleware & dynamic _headers build plugin
+└── wrangler.jsonc               # Cloudflare Pages configuration
 ```
 
 ---
@@ -260,9 +287,8 @@ canteencue-iter/
 ## 🚀 Getting Started & Local Development
 
 ### Prerequisites
-* **Node.js 18 LTS** or higher
-* **npm 9+** (or `pnpm` / `bun`)
-* Modern Web Browser (Chrome, Firefox, Safari, Edge)
+* **Node.js 18+** (`Node.js 20+` recommended)
+* **npm 9+**
 
 ### 1. Clone & Install
 ```bash
@@ -272,67 +298,55 @@ npm install
 ```
 
 ### 2. Environment Setup
-Copy the sample environment file. The application is designed to operate completely out-of-the-box with built-in fallbacks if credentials are not configured:
+Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```
-*(Configure server-side `ADAPTION_API_KEYS` in `.env` for local proxy testing, and configure them as encrypted secrets in Cloudflare Pages Dashboard for production — never prefix system AI keys with `VITE_`)*
+* Server-side secrets (`ADAPTION_API_KEYS`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`) must **never** use a `VITE_` prefix — configure them only in `.env` locally or in **Cloudflare Pages Dashboard → Settings → Environment variables** for production.
+* `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` configure the client Supabase project and automatically drive the generated `connect-src` CSP header in `dist/_headers` during `npm run build`.
 
-### 3. Launch Development Server
-```bash
-npm run dev
-```
-Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+### 3. Supabase Database Setup (Optional Cloud Sync & Tickets)
+Run these scripts cleanly in your Supabase Dashboard **SQL Editor**:
+1. `supabase/schema_and_menus.sql` — creates core tables (`outlets`, `menu_items`, `chat_sessions`, `chat_messages`, `product_reviews`).
+2. `supabase/security_patch_rls.sql` — applies owner-scoped RLS, signup constraints, chat delete policies, and 7-day purge helpers.
+3. `supabase/retention_and_cleanup.sql` — registers the server-side `purge_expired_chat_sessions` function and hourly `pg_cron` job.
+4. `supabase/support_tickets.sql` — creates the service-role-only `support_tickets` table.
 
-### 4. Build for Production
+### 4. Run Locally & Build
 ```bash
-npm run build
+npm run dev     # Starts Vite dev server + /adaption, /gemini, /support local proxies on :3000
+npm run build   # Runs tsc -b, builds dist/, and generates dist/_headers from build config
 ```
-Generates a minified, production-ready bundle in the `dist/` directory.
 
 ---
 
 ## 🧪 Automated Testing & Verification
 
-CanteenCue ITER includes comprehensive test coverage verifying all decision scenarios, constraints, and authentication flows:
-
 ```bash
-npm test
+npm test        # Runs Vitest suite (154/154 tests passing across 9 test files)
+npm run lint    # Runs Oxlint across 57 files (0 warnings, 0 errors)
 ```
 
-### Test Suite Summary (36/36 Passing)
-- **`src/tests/decisionEngine.test.ts` (25 Scenarios)**:
-  - *Scenario A*: Under ₹100 never returns items above budget.
-  - *Scenario B*: Budget + spicy craving prioritizes spicy items.
-  - *Scenario C*: Vegetarian queries strictly exclude non-veg and egg items.
-  - *Scenario D*: Budget + time + craving simultaneously respected.
-  - *Scenario E*: Chicken requests recommend verified chicken items <= budget.
-  - *Scenario F*: Impossible budget constraint (Chicken under ₹50) explains trade-off without hallucinations.
-  - *Scenario G*: Explicit exclusion ("not noodles") strictly filters out excluded categories.
-  - *Scenario H*: Multi-turn follow-ups retain prior budget while updating protein preference.
-  - *Scenario I*: Shop preferences strictly restrict results to the requested outlet.
-  - *Scenario P*: "Feeling unhealthy" suggests wholesome, nutritious options rather than heavy fried snacks.
-  - *Scenario T*: Smart Meal Combination pairs dish with beverage within student budget.
-  - *Scenario U*: Iter Juice Centre 40-item catalog integrity and natural query resolution.
-- **`src/tests/authAndSession.test.ts` (11 Scenarios)**:
-  - Google OAuth sign-in redirect generation without runtime errors.
-  - 7-Day chat session persistence, retrieval, listing, and deletion.
-  - Known user email registry intelligently switching between Sign In and Sign Up.
-
-### Linter Protocol Check
-```bash
-npm run lint
-```
-*Result: **0 warnings, 0 errors** across 44 files.*
+### Test Suites (`154 / 154 Passing`)
+* `src/tests/securityAndHardening.test.ts` (**41 tests**): Origin/CORS guards, rate-limiting, proxy token clamping, `/adaption`, `/gemini`, `/support` handlers, CSP headers, and truncation failover.
+* `src/tests/decisionEngine.test.ts` (**31 tests**): Campus decision scenarios (budgets, cravings, dietary rules, impossible trade-offs, multi-turn exclusions, and combos).
+* `src/tests/hybridRouterAndAutoSwitch.test.ts` (**25 tests**): Food guard, offline/online dispatch, confirmation locking, custom Gemini failover, and truncation recovery.
+* `src/tests/authAndSession.test.ts` (**18 tests**): OAuth flow, email validation, guest/profile persistence, and 7-day chat lifecycle.
+* `src/tests/hardeningRegressions.test.ts` (**10 tests**): Allergy & ingredient verification gate, expired `localStorage` pruning, cloud delete retries, `HttpOnly` Gemini cookie vault, and dynamic CSP header generation.
+* `src/tests/multipleOptions.test.ts` (**8 tests**): Multi-option budget exploration, exact count control (`1`, `2`, `3`), and detail inquiry behavior.
+* `src/tests/negationAndDecisionStarters.test.ts` (**8 tests**): Hinglish/slang negations and immediate recommendations on open prompts.
+* `src/tests/authAccountBinding.test.ts` (**7 tests**): PKCE callback binding, password recovery retention, and cross-tab metadata/chat write isolation.
+* `src/tests/menuCatalogIndex.test.ts` (**6 tests**): `MenuCatalogIndex` $O(1)$ lookup, binary-search budget range slicing, and inverted token queries.
 
 ---
 
 ## 🔒 Security & Privacy
 
-* **Zero Credential Leaks**: API keys and database admin passwords are fully excluded via `.gitignore` and enforced with GitHub Push Protection.
-* **Row-Level Security (RLS)**: Supabase PostgreSQL tables enforce client-side isolation using authenticated user IDs.
-* **7-Day Chat Storage Hygiene**: User conversation transcripts automatically purge after 7 days to preserve student privacy and eliminate database bloat.
-* **Input Sanitization**: User inputs are stripped of malicious script injection before passing into DOM nodes or AI prompt templates.
+* **Server-Side AI & Support Secrets**: System AI (`ADAPTION_API_KEYS`), Telegram credentials, and Turnstile secrets stay strictly inside Cloudflare Pages Functions runtime (`functions/`).
+* **Protected Personal Key Storage**: Personal Google AI Studio keys are never persisted in plaintext to `localStorage` or Supabase `user_metadata`; they are sealed into an `HttpOnly; SameSite=Strict` AES-GCM cookie vault (`cc_gemini_vault`) via `/gemini`.
+* **Build-Driven Content Security Policy**: `dist/_headers` locks `script-src 'self'` (plus Turnstile) and dynamically binds `connect-src` to the configured `VITE_SUPABASE_URL` at build time.
+* **Row-Level Security & 7-Day Retention**: Owner-scoped Supabase RLS isolates user chats, local expired sessions are actively pruned from browser storage, and `purge_expired_chat_sessions` cleans expired cloud rows server-side.
+* **Allergy Verification Guardrail**: Allergy queries reject unverified menu items instead of assuming dishes are allergen-free without verified ingredients.
 
 ---
 
@@ -344,6 +358,8 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete ter
 
 ## 👥 Core Project Team & Contributors
 
-* **Adarsh Kumar Singh** ([@adarsh0044321](https://github.com/adarsh0044321)) - Project Lead, Full-Stack Architecture, Hybrid AI Routing, Security Hardening & Deterministic Campus Decision Engine.
-* **Ashirvad Kumar Singh** ([@viru015](https://github.com/viru015)) - Core Contributor: Data Structure Engineering, Multi-Index Menu Catalog (`MenuCatalogIndex` with O(1) Partition Maps, O(log N) Binary-Search Budget Slicing, Inverted Token Search & Outlet Aggregation Models).
-* **CanteenCue ITER** ([@canteencue-iter](https://github.com/canteencue-iter)) & **CodeRabbit AI** (`coderabbitai[bot]`) - Automated Security Review, PKCE Auth Flow & Account-Binding Hardening.
+* **Adarsh Kumar Singh** ([@adarsh0044321](https://github.com/adarsh0044321) · [LinkedIn](https://www.linkedin.com/in/adarsh-kumar-singh-166b76317/) · [Portfolio](https://adarshsingh.is-a.dev/)) — Project Lead & Maintainer: Full-Stack Architecture, Campus Menu Updates, Hybrid AI Routing, Cloudflare Edge Proxies, Security Hardening (`cc_gemini_vault`, Allergy Safety, 7-Day Retention & Dynamic CSP) & Deterministic Decision Engine.
+* **Ashirvad Kumar Singh** ([@viru015](https://github.com/viru015)) — Data Structure Engineering: `MenuCatalogIndex` ($O(1)$ Partition Maps, $O(\log N)$ Binary-Search Budget Slicing, Inverted Token Search & Outlet Aggregates).
+* **Ujjawal Singh Rajput** ([@ujjawalsinghrajput123](https://github.com/ujjawalsinghrajput123)) — Multi-Option Recommendation Exploration & `MoreOptionsPanel` UX (`#4`).
+* **Nayam Raj** ([@Nayamraj-2K30](https://github.com/Nayamraj-2K30)) — Documentation Improvements (`#5`).
+* **CanteenCue ITER** ([@canteencue-iter](https://github.com/canteencue-iter)) & **CodeRabbit AI** (`coderabbitai[bot]`) — Security Review, PKCE Auth & Account-Binding Hardening.

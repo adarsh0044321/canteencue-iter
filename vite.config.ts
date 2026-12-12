@@ -1,12 +1,15 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import fs from 'node:fs'
+import path from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { buildSecurityHeadersContent } from './src/config/securityHeaders.ts'
 
 async function proxyToCloudflareHandler(
   moduleRelativePath: string,
   req: IncomingMessage,
   res: ServerResponse,
-  env: Record<string, string>
+  env: Record<string, string | undefined>
 ) {
   try {
     const chunks: Buffer[] = []
@@ -62,11 +65,20 @@ async function proxyToCloudflareHandler(
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
   return {
     plugins: [
       react(),
+      {
+        name: 'vite-plugin-security-headers',
+        closeBundle() {
+          const distDir = path.resolve(process.cwd(), 'dist')
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.join(distDir, '_headers'), buildSecurityHeadersContent(env), 'utf-8')
+          }
+        },
+      },
       {
         name: 'vite-plugin-local-ai-proxies',
         configureServer(server) {

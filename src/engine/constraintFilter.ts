@@ -1,5 +1,6 @@
 import { MenuItem, UserPreferenceState, PortionType } from "../data/types";
 import { getAllPortionsForMenuItem } from "../data/menuService";
+import { expandAllergenTerms } from "./preferenceParser";
 
 export interface EvaluatedPortionItem {
   item: MenuItem;
@@ -11,11 +12,86 @@ export interface FilterResult {
   passed: EvaluatedPortionItem[];
   allCandidatesCount: number;
   tradeoffAnalysis?: {
-    failedConstraint: "budget" | "dietary" | "protein" | "exclusion" | "shop";
+    failedConstraint: "budget" | "dietary" | "protein" | "exclusion" | "shop" | "allergy_unverified";
     explanation: string;
     suggestedRelaxation: string;
     relaxedCandidates: EvaluatedPortionItem[];
   };
+}
+
+export function hasVerifiedIngredients(item: MenuItem): boolean {
+  return (
+    item.ingredientsVerified !== false &&
+    Array.isArray(item.ingredients) &&
+    item.ingredients.length > 0
+  );
+}
+
+function textMatchesTerm(text: string, term: string): boolean {
+  if (!text || !term) return false;
+  if (term.length <= 4) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(text);
+  }
+  return text.includes(term);
+}
+
+export function itemMatchesExclusion(item: MenuItem, rawExclusion: string): boolean {
+  const excLower = (rawExclusion || "").trim().toLowerCase();
+  if (!excLower) return false;
+
+  const name = item.name.toLowerCase();
+  const cat = item.category.toLowerCase();
+  const ft = (item.foodType || "").toLowerCase();
+  const tags = (item.tags || []).map((t) => t.toLowerCase());
+  const ingredients = (item.ingredients || []).map((ing) => ing.toLowerCase());
+
+  if (excLower === "spicy" || excLower === "spice" || excLower === "hot") {
+    if (
+      item.spiceLevel === "spicy" ||
+      tags.includes("spicy") ||
+      name.includes("spicy") ||
+      name.includes("schezwan") ||
+      name.includes("chilli") ||
+      name.includes("chilly") ||
+      ingredients.some((ing) => ing.includes("chilli") || ing.includes("chilly") || ing.includes("pepper"))
+    ) {
+      return true;
+    }
+  }
+
+  if (excLower === "sweet" || excLower === "sugar") {
+    if (
+      tags.includes("sweet") ||
+      cat.includes("dessert") ||
+      cat.includes("desserts") ||
+      name.includes("sweet") ||
+      name.includes("sugar") ||
+      ingredients.some((ing) => ing.includes("sugar") || ing.includes("syrup"))
+    ) {
+      return true;
+    }
+  }
+
+  if (excLower === "heavy" || excLower === "filling") {
+    if (item.fillingLevel === "heavy") {
+      return true;
+    }
+  }
+
+  const expandedTerms = expandAllergenTerms(excLower);
+  if (expandedTerms.includes("egg") && item.dietary === "contains_egg") {
+    return true;
+  }
+
+  return expandedTerms.some(
+    (term) =>
+      textMatchesTerm(name, term) ||
+      textMatchesTerm(cat, term) ||
+      textMatchesTerm(ft, term) ||
+      tags.some((t) => textMatchesTerm(t, term)) ||
+      ingredients.some((ing) => textMatchesTerm(ing, term))
+  );
 }
 
 export function filterCandidates(
@@ -75,59 +151,34 @@ export function filterCandidates(
     }
   }
 
-  // D. Exclusions (Hard constraint)
-  if (state.exclusions && state.exclusions.length > 0) {
-    for (const exc of state.exclusions) {
-      const excLower = exc.toLowerCase();
-      currentCandidates = currentCandidates.filter((c) => {
-        const name = c.item.name.toLowerCase();
-        const cat = c.item.category.toLowerCase();
-        const ft = (c.item.foodType || "").toLowerCase();
-        const tags = (c.item.tags || []).map((t) => t.toLowerCase());
-
-        // Specialized check for spicy exclusion
-        if (excLower === "spicy" || excLower === "spice" || excLower === "hot") {
-          if (
-            c.item.spiceLevel === "spicy" ||
-            tags.includes("spicy") ||
-            name.includes("spicy") ||
-            name.includes("schezwan") ||
-            name.includes("chilli") ||
-            name.includes("chilly")
-          ) {
-            return false;
-          }
-        }
-
-        // Specialized check for sweet exclusion
-        if (excLower === "sweet" || excLower === "sugar") {
-          if (
-            tags.includes("sweet") ||
-            cat.includes("dessert") ||
-            cat.includes("desserts") ||
-            name.includes("sweet") ||
-            name.includes("sugar")
-          ) {
-            return false;
-          }
-        }
-
-        // Specialized check for heavy exclusion
-        if (excLower === "heavy" || excLower === "filling") {
-          if (c.item.fillingLevel === "heavy") {
-            return false;
-          }
-        }
-
-        // General substring match on item attributes
-        return (
-          !name.includes(excLower) &&
-          !cat.includes(excLower) &&
-          !ft.includes(excLower) &&
-          !tags.some((t) => t.includes(excLower))
-        );
-      });
+  // D. Exclusions & Allergies (Hard constraint checking name, category, tags, AND ingredients)
+  const allExclusionTerms = Array.from(
+    new Set([...(state.exclusions || []), ...(state.allergies || [])])
+  );
+  if (allExclusionTerms.length > 0) {
+    for (const exc of allExclusionTerms) {
+      currentCandidates = currentCandidates.filter((c) => !itemMatchesExclusion(c.item, exc));
     }
+  }
+
+  // D.1 Allergy safety gate: Do NOT treat dishes without verified ingredient lists as allergy-safe
+  const activeAllergies = (state.allergies || []).filter(Boolean);
+  if (activeAllergies.length > 0) {
+    const verifiedSafeCandidates = currentCandidates.filter((c) => hasVerifiedIngredients(c.item));
+    if (verifiedSafeCandidates.length === 0) {
+      const allergenLabel = activeAllergies.join(", ");
+      return {
+        passed: [],
+        allCandidatesCount: allPortions.length,
+        tradeoffAnalysis: {
+          failedConstraint: "allergy_unverified",
+          explanation: `I cannot verify any dish as safe for a ${allergenLabel} allergy because the canteen menu items do not have verified ingredient lists (cooking oils, sauces, or cross-contact are unverified).`,
+          suggestedRelaxation: `Please verify ingredients and preparation directly with the canteen outlet counter before ordering.`,
+          relaxedCandidates: [],
+        },
+      };
+    }
+    currentCandidates = verifiedSafeCandidates;
   }
 
   // E. Shop preference (if user explicitly requested one shop)
@@ -156,10 +207,17 @@ export function filterCandidates(
     );
     const closestOverBudget = cheapestWithPriorConstraints[0];
 
-    // Find non-constraint candidates that DO fit the budget
-    const budgetOnlyCandidates = allPortions
-      .filter((c) => c.price <= maxBudget)
-      .sort((a, b) => b.price - a.price);
+    // Find non-constraint candidates that DO fit the budget (still strictly honoring allergies/exclusions!)
+    const budgetOnlyCandidates =
+      activeAllergies.length > 0
+        ? currentCandidates.filter((c) => c.price <= maxBudget).sort((a, b) => b.price - a.price)
+        : allPortions
+            .filter(
+              (c) =>
+                c.price <= maxBudget &&
+                allExclusionTerms.every((exc) => !itemMatchesExclusion(c.item, exc))
+            )
+            .sort((a, b) => b.price - a.price);
 
     let explanation = `I couldn't find an option that satisfies all constraints under ₹${state.budget}.`;
     let suggestedRelaxation = "";

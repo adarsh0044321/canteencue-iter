@@ -90,9 +90,11 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
   if (!isOpen) return null;
 
   const isCustomGemini = aiConfig.provider === "gemini";
+  const hasExistingVaultSecret = Boolean(aiConfig.hasStoredSecret);
   const keyValidation = isCustomGemini
     ? validateGeminiCustomApiKey(aiConfig.apiKey)
     : { isValid: true, cleaned: "" };
+  const canUseGeminiConfig = !isCustomGemini || keyValidation.isValid || hasExistingVaultSecret;
 
   const handleProviderChange = (provider: AiProvider) => {
     if (provider === "system") {
@@ -158,15 +160,19 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
 
   const handleSaveAll = () => {
     if (aiConfig.provider === "gemini") {
-      const check = validateGeminiCustomApiKey(aiConfig.apiKey);
-      if (!check.isValid) {
-        setAiTestResult({
-          success: false,
-          message: check.reason || "Please enter a valid Google AI Studio API key (AIza... or AQ....).",
-        });
-        return;
+      if (!aiConfig.apiKey.trim() && hasExistingVaultSecret) {
+        onConfigSaved({ ...aiConfig, apiKey: "", hasStoredSecret: true });
+      } else {
+        const check = validateGeminiCustomApiKey(aiConfig.apiKey);
+        if (!check.isValid) {
+          setAiTestResult({
+            success: false,
+            message: check.reason || "Please enter a valid Google AI Studio API key (AIza... or AQ....).",
+          });
+          return;
+        }
+        onConfigSaved({ ...aiConfig, apiKey: check.cleaned, hasStoredSecret: true });
       }
-      onConfigSaved({ ...aiConfig, apiKey: check.cleaned });
     } else {
       onConfigSaved(aiConfig);
     }
@@ -293,7 +299,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
               </div>
               <div style={{ fontSize: "11px", color: "#cbd5e1", lineHeight: 1.4 }}>
                 {aiConfig.provider === "gemini"
-                  ? "Using your personal Google AI Studio key saved across your devices."
+                  ? "Using your personal Google AI Studio key sealed in a protected HttpOnly vault."
                   : aiConfig.provider === "builtin"
                   ? "Instant offline canteen menu recommendations with zero external requests."
                   : "Ready out of the box. You can switch to your own API key anytime."}
@@ -570,7 +576,11 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
                     setAiConfig({ ...aiConfig, apiKey: e.target.value });
                     setAiTestResult(null);
                   }}
-                  placeholder="Paste your Google AI Studio key (AIzaSy... or AQ....)"
+                  placeholder={
+                    hasExistingVaultSecret
+                      ? "Sealed in protected HttpOnly vault (paste new key to replace)"
+                      : "Paste your Google AI Studio key (AIzaSy... or AQ....)"
+                  }
                   style={{
                     width: "100%",
                     padding: "10px 40px 10px 14px",
@@ -651,7 +661,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
               </div>
 
               <p style={{ margin: 0, fontSize: "11px", color: "#94a3b8", lineHeight: 1.45 }}>
-                🔒 Your Google AI Studio key is sent securely in encrypted request headers and saved to your signed-in profile.
+                🔒 When entered, your personal key stays in memory while sent over HTTPS to the /gemini proxy and sealed into a protected HttpOnly cookie vault — it is never written to browser localStorage or Supabase profile metadata.
               </p>
             </div>
 
@@ -832,7 +842,9 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
           }}
         >
           <ShieldCheck size={16} color="#2dd4bf" style={{ flexShrink: 0 }} />
-          <span>System credentials remain protected server-side. No plaintext keys are ever exposed in the browser.</span>
+          <span>
+            System AI credentials remain server-side only. Personal Gemini keys entered here are kept only in active memory, sealed into an HttpOnly proxy cookie over HTTPS, and never stored in plaintext in localStorage or account metadata.
+          </span>
         </div>
 
         {/* Modal Actions */}
@@ -843,10 +855,7 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
                 type="button"
                 className="chip"
                 onClick={handleAiTest}
-                disabled={
-                  isAiTesting ||
-                  (aiConfig.provider === "gemini" && !keyValidation.isValid)
-                }
+                disabled={isAiTesting || !canUseGeminiConfig}
                 style={{ padding: "8px 16px", fontSize: "13px" }}
               >
                 {isAiTesting ? "Testing AI..." : "Test AI Connection"}
@@ -874,16 +883,16 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
             <button
               type="button"
               onClick={handleSaveAll}
-              disabled={aiConfig.provider === "gemini" && !keyValidation.isValid}
+              disabled={!canUseGeminiConfig}
               style={{
-                background: aiConfig.provider === "gemini" && !keyValidation.isValid ? "#334155" : "#2dd4bf",
-                color: aiConfig.provider === "gemini" && !keyValidation.isValid ? "#94a3b8" : "#000000",
+                background: !canUseGeminiConfig ? "#334155" : "#2dd4bf",
+                color: !canUseGeminiConfig ? "#94a3b8" : "#000000",
                 border: "none",
                 borderRadius: "999px",
                 padding: "8px 22px",
                 fontSize: "13px",
                 fontWeight: 600,
-                cursor: aiConfig.provider === "gemini" && !keyValidation.isValid ? "not-allowed" : "pointer",
+                cursor: !canUseGeminiConfig ? "not-allowed" : "pointer",
               }}
             >
               Save &amp; Sync Settings

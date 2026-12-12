@@ -6,7 +6,7 @@ import {
 } from "../data/types";
 import { getMenuItems, getItemById, formatShopWithFloor } from "../data/menuService";
 import { parseUserQuery } from "./preferenceParser";
-import { filterCandidates, EvaluatedPortionItem } from "./constraintFilter";
+import { filterCandidates, EvaluatedPortionItem, hasVerifiedIngredients, itemMatchesExclusion } from "./constraintFilter";
 import { rankCandidates } from "./recommender";
 import { generateExplanation } from "./explanationGenerator";
 import { mergePreferences, INITIAL_PREFERENCE_STATE } from "./conversationState";
@@ -353,7 +353,16 @@ export function processUserDecision(
       filterResult.passed.length > 0
         ? filterResult.passed
         : filterCandidates(allItems, { ...stateWithExclusions, budget: null, craving: [] }).passed;
-    const ranked = rankCandidates(candidatePool, stateWithExclusions);
+    const requestedCount = parsed.requestedOptionCount;
+    const switchMaxAlts =
+      requestedCount === 1
+        ? 0
+        : typeof requestedCount === "number" && requestedCount >= 2
+        ? requestedCount - 1
+        : 4;
+    const ranked = rankCandidates(candidatePool, stateWithExclusions, {
+      maxAlternatives: switchMaxAlts,
+    });
 
     const newPrimary: RecommendationCandidate | undefined =
       ranked.primary ||
@@ -383,7 +392,10 @@ export function processUserDecision(
             `Priced at ₹${price} at ${newShopDisplay}`,
             `Preparation time: ~${newPrimary.item.estimatedPreparationTime || 10} minutes`,
           ],
-          alternatives: ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, 4),
+          alternatives:
+            requestedCount === 1
+              ? []
+              : ranked.alternatives.filter((a) => a.item.id !== newPrimary.item.id).slice(0, switchMaxAlts),
           suggestedFollowUps: [
             `Why did you choose ${newName}?`,
             "Something cheaper",
@@ -391,7 +403,8 @@ export function processUserDecision(
             "Start a new decision",
           ],
           activePreferences: stateWithExclusions,
-          totalMatchingOptionsCount: ranked.totalMatchingCount,
+          requestedOptionCount: requestedCount,
+          totalMatchingOptionsCount: requestedCount === 1 ? undefined : ranked.totalMatchingCount,
         },
         nextState: stateWithExclusions,
       };
@@ -407,10 +420,11 @@ export function processUserDecision(
             `Top recommendation: ${newPrimary.item.name}`,
             `Priced at ₹${price} from ${newShopDisplay}`,
           ],
-          alternatives: ranked.alternatives.slice(0, 4),
+          alternatives: requestedCount === 1 ? [] : ranked.alternatives.slice(0, switchMaxAlts),
           suggestedFollowUps: ["Something cheaper", "Vegetarian food", "What about chicken?"],
           activePreferences: stateWithExclusions,
-          totalMatchingOptionsCount: ranked.totalMatchingCount,
+          requestedOptionCount: requestedCount,
+          totalMatchingOptionsCount: requestedCount === 1 ? undefined : ranked.totalMatchingCount,
         },
         nextState: stateWithExclusions,
       };
@@ -544,6 +558,35 @@ export function processUserDecision(
   // 7.5 Handle Specific Item Inquiry (e.g. from MenuModal "Ask assistant" or AlternativeCard "Ask about this")
   if (parsed.matchedMenuItem && parsed.intentType === "specific_item") {
     const item = parsed.matchedMenuItem;
+    const activeAllergies = currentState.allergies || [];
+    if (
+      activeAllergies.length > 0 &&
+      (!hasVerifiedIngredients(item) ||
+        activeAllergies.some((a) => itemMatchesExclusion(item, a)))
+    ) {
+      const allergenListStr = activeAllergies.join(", ");
+      const containsMatch = activeAllergies.some((a) => itemMatchesExclusion(item, a));
+      return {
+        response: {
+          type: "no_match_tradeoff",
+          summaryText: containsMatch
+            ? `${item.name} conflicts with your ${allergenListStr} allergy restriction. Please avoid it and check ingredient preparation directly with the outlet counter.`
+            : `${item.name} cannot be verified as safe for your ${allergenListStr} allergy because ingredient lists are not verified in the canteen menu. Please confirm all ingredients and cooking oil directly with the outlet staff before ordering.`,
+          whyFitsList: [
+            `Active allergy protection: ${allergenListStr}`,
+            containsMatch
+              ? `Item matches your declared allergen (${allergenListStr})`
+              : `Ingredient list for ${item.name} is not verified`,
+            "Do not assume allergy safety without staff verification",
+          ],
+          alternatives: [],
+          suggestedFollowUps: ["Browse full menu", "Start a new decision"],
+          activePreferences: currentState,
+        },
+        nextState: currentState,
+      };
+    }
+
     const price = item.portionOptions?.[0]?.price || item.price;
     const allItems = getMenuItems();
 
@@ -613,24 +656,30 @@ export function processUserDecision(
       ],
     };
 
-    // Find cross-canteen or category alternatives
-    const otherAlternatives: AlternativeCandidate[] = allItems
-      .filter((other) => other.id !== item.id && other.availability !== false)
-      .filter((other) => other.category === item.category || other.shop !== item.shop)
-      .slice(0, 2)
-      .map((alt) => {
-        const altShopDisplay = formatShopWithFloor(alt.shop, alt.floor);
-        return {
-          item: alt,
-          selectedPrice: alt.price,
-          selectedPortion: alt.portion || "standard",
-          reason:
-            alt.shop !== item.shop
-              ? `From ${altShopDisplay} at ₹${alt.price} as a cross-canteen option.`
-              : `Another option from ${altShopDisplay} at ₹${alt.price}.`,
-          type: alt.price < price ? "cheaper" : alt.shop !== item.shop ? "other_shop" : "relaxed_constraint",
-        };
-      });
+    const isDetailLookup =
+      parsed.requestedOptionCount === 1 ||
+      query.trim().toLowerCase().startsWith("tell me more about");
+
+    // Find cross-canteen or category alternatives only when appropriate
+    const otherAlternatives: AlternativeCandidate[] = isDetailLookup
+      ? []
+      : allItems
+          .filter((other) => other.id !== item.id && other.availability !== false)
+          .filter((other) => other.category === item.category || other.shop !== item.shop)
+          .slice(0, 2)
+          .map((alt) => {
+            const altShopDisplay = formatShopWithFloor(alt.shop, alt.floor);
+            return {
+              item: alt,
+              selectedPrice: alt.price,
+              selectedPortion: alt.portion || "standard",
+              reason:
+                alt.shop !== item.shop
+                  ? `From ${altShopDisplay} at ₹${alt.price} as a cross-canteen option.`
+                  : `Another option from ${altShopDisplay} at ₹${alt.price}.`,
+              type: alt.price < price ? "cheaper" : alt.shop !== item.shop ? "other_shop" : "relaxed_constraint",
+            };
+          });
 
     const prepText = item.estimatedPreparationTime ? ` It takes about ~${item.estimatedPreparationTime} mins to prepare.` : "";
     const dietText = item.dietary === "vegetarian" ? "a vegetarian choice" : "a non-vegetarian choice";
@@ -691,9 +740,10 @@ export function processUserDecision(
     }
   }
 
-  // 10. Handle Trade-offs (e.g. Chicken under ₹50 per Section 23, 40, 41)
+  // 10. Handle Trade-offs (e.g. Chicken under ₹50 or unverified allergens)
   if (filterResult.passed.length === 0) {
     const analysis = filterResult.tradeoffAnalysis;
+    const isAllergyBlocked = analysis?.failedConstraint === "allergy_unverified";
     const alternatives: AlternativeCandidate[] = (analysis?.relaxedCandidates || []).map((rc) => ({
       item: rc.item,
       selectedPortion: rc.portion,
@@ -706,17 +756,25 @@ export function processUserDecision(
       response: {
         type: "no_match_tradeoff",
         summaryText: analysis?.explanation || "I couldn't find an exact match satisfying all constraints in the current canteen menu.",
-        whyFitsList: [
-          `No item in menu matches all active constraints simultaneously`,
-          ...(analysis?.suggestedRelaxation ? [analysis.suggestedRelaxation] : []),
-        ],
+        whyFitsList: isAllergyBlocked
+          ? [
+              `Active allergy protection: ${(updatedState.allergies || []).join(", ")}`,
+              "Bundled menu items do not have verified ingredient lists",
+              analysis?.suggestedRelaxation || "Please confirm ingredients directly with counter staff",
+            ]
+          : [
+              `No item in menu matches all active constraints simultaneously`,
+              ...(analysis?.suggestedRelaxation ? [analysis.suggestedRelaxation] : []),
+            ],
         alternatives,
-        suggestedFollowUps: [
-          updatedState.preferredProtein === "chicken" ? "Increase budget to ₹100" : "Increase budget",
-          "Remove protein requirement",
-          "Browse vegetarian options",
-          "Start a new decision",
-        ],
+        suggestedFollowUps: isAllergyBlocked
+          ? ["Browse full menu", "Start a new decision"]
+          : [
+              updatedState.preferredProtein === "chicken" ? "Increase budget to ₹100" : "Increase budget",
+              "Remove protein requirement",
+              "Browse vegetarian options",
+              "Start a new decision",
+            ],
         activePreferences: updatedState,
       },
       nextState: updatedState,
@@ -724,8 +782,18 @@ export function processUserDecision(
   }
 
   // 11. Rank valid candidates and select primary + combination + alternatives
+  const requestedCount = parsed.requestedOptionCount;
+  const maxAlternatives =
+    requestedCount === 1
+      ? 0
+      : typeof requestedCount === "number" && requestedCount >= 2
+      ? requestedCount - 1
+      : isMoreOptionsRequest
+      ? 8
+      : 6;
+
   const ranked = rankCandidates(filterResult.passed, updatedState, {
-    maxAlternatives: isMoreOptionsRequest ? 8 : 6,
+    maxAlternatives,
   });
   if (!ranked.primary) {
     return {
@@ -741,6 +809,11 @@ export function processUserDecision(
     };
   }
 
+  const showMultipleOptions =
+    requestedCount === 1
+      ? false
+      : Boolean(isMoreOptionsRequest || (typeof requestedCount === "number" && requestedCount >= 2));
+
   // 12. Generate grounded explanation
   const explanation = generateExplanation(
     ranked.primary,
@@ -748,8 +821,9 @@ export function processUserDecision(
     ranked.alternatives,
     ranked.combination,
     {
-      showMultipleOptions: isMoreOptionsRequest,
-      totalMatchingCount: ranked.totalMatchingCount,
+      showMultipleOptions,
+      totalMatchingCount: requestedCount === 1 ? undefined : ranked.totalMatchingCount,
+      requestedOptionCount: requestedCount,
     }
   );
 
@@ -763,8 +837,9 @@ export function processUserDecision(
       whyFitsList: explanation.whyFitsList,
       suggestedFollowUps: explanation.suggestedFollowUps,
       activePreferences: updatedState,
-      showMultipleOptions: isMoreOptionsRequest,
-      totalMatchingOptionsCount: ranked.totalMatchingCount,
+      showMultipleOptions,
+      requestedOptionCount: requestedCount,
+      totalMatchingOptionsCount: requestedCount === 1 ? undefined : ranked.totalMatchingCount,
     },
     nextState: updatedState,
   };

@@ -10,6 +10,7 @@ export const INITIAL_PREFERENCE_STATE: UserPreferenceState = {
   preferredProtein: null,
   preferredFoodType: null,
   exclusions: [],
+  allergies: [],
   preferredShop: null,
   rawQuery: "",
 };
@@ -19,6 +20,7 @@ export function mergePreferences(
   updates: Partial<UserPreferenceState>
 ): UserPreferenceState {
   const mergedExclusions = Array.from(new Set([...(current.exclusions || []), ...(updates.exclusions || [])]));
+  const mergedAllergies = Array.from(new Set([...(current.allergies || []), ...(updates.allergies || [])]));
 
   let mergedCravings = Array.from(new Set([...(current.craving || []), ...(updates.craving || [])]));
   // If an attribute is in exclusions (e.g. 'spicy', 'sweet', 'heavy'), prune it from active cravings
@@ -31,6 +33,7 @@ export function mergePreferences(
     ...updates,
     craving: mergedCravings,
     exclusions: mergedExclusions,
+    allergies: mergedAllergies,
   };
 
   // If user explicitly asked for a vegetarian dietary restriction or excluded non-veg/chicken, clear conflicting non-veg protein

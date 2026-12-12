@@ -24,11 +24,261 @@ export interface ParsedIntent {
     | "greeting";
   extractedPreferences: Partial<UserPreferenceState>;
   wantsMultipleOptions?: boolean;
+  requestedOptionCount?: number;
   specificItemQuery?: string;
   matchedMenuItem?: MenuItem;
   comparisonItems?: { itemA: string; itemB: string };
   targetOverBudgetItem?: { name: string; price: number };
   isUnrelated?: boolean;
+}
+
+export function extractRequestedOptionCount(rawQuery: string): number | undefined {
+  const text = (rawQuery || "").trim().toLowerCase();
+  if (!text) return undefined;
+
+  const isSinglePick =
+    /\b(?:just|only)\s+(?:one|1)\b(?!\s*(?:min(?:ute)?s?|hrs?|hours?|pc|pcs|piece|pieces|floor|rs\.?|rupees?|₹))/i.test(
+      text
+    ) ||
+    /\b(?:one|1|a\s+single|single)\s+(?:random\s+|quick\s+|veg\w*\s+|non[- ]?veg\s+|best\s+|top\s+)?(?:output|option|dish|item|pick|recommendation\w*|recommendaton\w*|choice|suggestion)\b/i.test(
+      text
+    ) ||
+    /\b(?:pick|choose|give|suggest)\s+(?:me\s+)?(?:just\s+|only\s+)?(?:one|1)\b(?!\s*(?:min|hr|pc|floor|rs|rupee|₹))/i.test(
+      text
+    ) ||
+    /\b(?:surprise\s+me|random\s+(?:recommendation\w*|recommendaton\w*|pick|dish|option))\b/i.test(text) ||
+    /\b(?:no\s+(?:more|other|extra)\s+options?|no\s+alternatives?|don'?t\s+(?:show|give|need|want)\s+(?:more|other|extra)\s+options?|without\s+(?:other\s+)?alternatives?)\b/i.test(
+      text
+    );
+
+  if (isSinglePick) {
+    return 1;
+  }
+
+  const countMatch = text.match(
+    /\b(?:only\s+|just\s+|top\s+|best\s+|give\s+(?:me\s+)?|show\s+(?:me\s+)?)?(2|two|couple\s+of|3|three|4|four|5|five|6|six|7|seven|8|eight)\s+(?:more\s+|random\s+|other\s+|best\s+|top\s+|veg\w*\s+|non[- ]?veg\s+|spicy\s+|quick\s+)?(?:outputs?|options?|choices?|dishes?|items?|picks?|recommendations?|recommendatons?|suggestions?)\b/i
+  );
+
+  if (!countMatch) return undefined;
+
+  const token = countMatch[1].toLowerCase().replace(/\s+/g, " ");
+  const wordToNum: Record<string, number> = {
+    "2": 2,
+    two: 2,
+    "couple of": 2,
+    "3": 3,
+    three: 3,
+    "4": 4,
+    four: 4,
+    "5": 5,
+    five: 5,
+    "6": 6,
+    six: 6,
+    "7": 7,
+    seven: 7,
+    "8": 8,
+    eight: 8,
+  };
+  return wordToNum[token];
+}
+
+export function isPureConfirmationText(rawQuery: string): boolean {
+  const text = (rawQuery || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u201A\u201B]/g, "'");
+  if (!text) return false;
+
+  const hasModificationOrRejection =
+    /\b(not|no|nah+|nope|else|instead|different|other|cheaper|better|budget|why|switch|change|cancel|stop|avoid|without|veg|non-?veg|chicken|paneer|egg|spicy|sweet|light|heavy|under|below|options?|choices?|multiple|list|random|combo|pairing|along\s+with)\b/i.test(
+      text
+    ) || /\d/.test(text);
+
+  if (hasModificationOrRejection) return false;
+
+  return (
+    /\b(it'?s?\s+final(?:\s+now)?|final\s+now|finalize(?:d)?|lock\s+it\s+in|i'?ll\s+(?:take|have|go\s+with|order)\s+(?:this|it|that)|(?:let'?s|lets)\s+go\s+with\s+(?:this|it|that)|go\s+with\s+(?:this|it|that)|sounds\s+good|that\s+works|this\s+works|perfect|cool\s*,?\s*(?:thanks?|thank\s+you)|settled|sorted)\b/i.test(
+      text
+    ) ||
+    /^(?:yeah|yes|yep|yup|ok|okay|fine|sure|great|nice|awesome|cool|done|thanks|thank\s+you|thx|ty|final)[\s!.,]*(?:ig|i\s+guess|maybe|now|bro|yaar|please)?[\s!.,]*$/i.test(
+      text
+    )
+  );
+}
+
+const NON_FOOD_EXCLUSION_STOPWORDS = new Set([
+  "food",
+  "meal",
+  "meals",
+  "dish",
+  "dishes",
+  "eat",
+  "gibberish",
+  "anything",
+  "something",
+  "nothing",
+  "budget",
+  "limit",
+  "problem",
+  "issue",
+  "rush",
+  "hurry",
+  "idea",
+  "clues",
+  "clue",
+  "thanks",
+  "thank",
+  "matter",
+  "worries",
+  "worry",
+  "preferences",
+  "preference",
+  "options",
+  "option",
+  "alternatives",
+  "alternative",
+  "extras",
+  "extra",
+  "time",
+  "wait",
+  "more",
+  "other",
+]);
+
+const ALLERGEN_SYNONYM_MAP: Record<string, string[]> = {
+  peanut: ["peanut", "peanuts", "groundnut", "groundnuts", "satay", "peanut butter"],
+  nut: [
+    "nut",
+    "nuts",
+    "peanut",
+    "peanuts",
+    "groundnut",
+    "almond",
+    "almonds",
+    "cashew",
+    "cashews",
+    "walnut",
+    "walnuts",
+    "pistachio",
+    "pistachios",
+    "hazelnut",
+    "kaju",
+    "badam",
+    "dryfruit",
+    "dry fruit",
+    "dryfruits",
+    "pista",
+    "nutella",
+    "biscoff",
+    "munch nuts",
+  ],
+  dairy: [
+    "dairy",
+    "milk",
+    "lactose",
+    "paneer",
+    "cheese",
+    "cheesy",
+    "butter",
+    "cream",
+    "creamy",
+    "ghee",
+    "curd",
+    "dahi",
+    "lassi",
+    "raita",
+    "kulfi",
+    "ice cream",
+    "icecream",
+    "milkshake",
+    "malai",
+    "rabri",
+    "rasmalai",
+    "cappuccino",
+    "latte",
+    "mocha",
+    "frappe",
+    "cold coffee",
+    "mozzarella",
+  ],
+  gluten: [
+    "gluten",
+    "wheat",
+    "maida",
+    "flour",
+    "bread",
+    "roti",
+    "paratha",
+    "naan",
+    "kulcha",
+    "bhature",
+    "puri",
+    "poori",
+    "pasta",
+    "macaroni",
+    "pazzta",
+    "noodles",
+    "maggi",
+    "sandwich",
+    "burger",
+    "pizza",
+    "waffle",
+    "wrap",
+    "roll",
+    "samosa",
+    "momo",
+    "momos",
+    "patties",
+    "spring roll",
+    "corn dog",
+    "brownie",
+    "cake",
+    "vada pav",
+    "pav bhaji",
+    "chowmein",
+    "bhatura",
+  ],
+  egg: ["egg", "eggs", "anda", "omelette", "omlette", "bhurji"],
+  shellfish: ["shellfish", "prawn", "prawns", "shrimp", "crab", "lobster", "seafood"],
+  seafood: ["seafood", "fish", "prawn", "prawns", "shrimp", "crab", "lobster", "shellfish"],
+  soy: ["soy", "soya", "soybean", "soybeans", "tofu", "edamame"],
+  sesame: ["sesame", "til", "tahini"],
+};
+
+export function normalizeAllergenToken(rawToken: string): string {
+  const clean = (rawToken || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return "";
+  if (/(?:peanut|groundnut)/i.test(clean)) return "peanut";
+  if (/(?:tree\s*nuts?|almond|cashew|walnut|pistachio|hazelnut|\bnuts?\b)/i.test(clean)) return "nut";
+  if (/(?:dairy|milk|lactose)/i.test(clean)) return "dairy";
+  if (/(?:gluten|wheat|celiac|maida)/i.test(clean)) return "gluten";
+  if (/(?:shellfish|prawns?|shrimp)/i.test(clean)) return "shellfish";
+  if (/(?:seafood)/i.test(clean)) return "seafood";
+  if (/^(?:soy|soya|soybeans?)$/i.test(clean)) return "soy";
+  if (/^sesame$/i.test(clean)) return "sesame";
+  if (/^eggs?$/i.test(clean)) return "egg";
+  if (clean.endsWith("s") && !["noodles", "desserts", "chips", "fries"].includes(clean) && clean.length > 3) {
+    return clean.slice(0, -1);
+  }
+  return clean;
+}
+
+export function expandAllergenTerms(term: string): string[] {
+  const normalized = normalizeAllergenToken(term);
+  const terms = new Set<string>();
+  if (term && term.trim()) terms.add(term.trim().toLowerCase());
+  if (normalized) {
+    terms.add(normalized);
+    const mapped = ALLERGEN_SYNONYM_MAP[normalized];
+    if (mapped) {
+      for (const m of mapped) terms.add(m);
+    }
+  }
+  return Array.from(terms);
 }
 
 /**
@@ -297,9 +547,10 @@ export function findMatchingMenuItem(cleanQuery: string, preferredShop?: ShopNam
     return undefined;
   }
 
-  // If the query contains conversational negation or dissatisfaction, let exclusion filters process it
+  // If the query contains conversational negation, allergies, or dissatisfaction, let exclusion filters process it
   if (
-    /\b(isn'?t|is\s+not|not|no|don'?t|dont|hate|avoid|dislike|dam+n+|wth|wtf)\b/i.test(cleanQuery)
+    /\b(isn'?t|is\s+not|not|no|don'?t|dont|hate|avoid|without|allergy|allergies|allergic|dislike|dam+n+|wth|wtf)\b/i.test(cleanQuery) ||
+    /-\s*free\b/i.test(cleanQuery)
   ) {
     return undefined;
   }
@@ -591,21 +842,8 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
-  // Check for confirmation / finalization (e.g. "its final now", "yeah ig its final now", "done", "sounds good")
-  const hasModificationOrRejection =
-    /\b(not|no|nah+|nope|else|instead|different|other|cheaper|better|budget|why|switch|change|cancel|stop|avoid|without|veg|non-?veg|chicken|paneer|egg|spicy|sweet|light|heavy|under|below|options?|choices?|multiple|list)\b/i.test(
-      text
-    ) || /\d/.test(text);
-
-  const isConfirmationQuery =
-    !hasModificationOrRejection &&
-    !findMatchingMenuItem(text) &&
-    (/\b(it'?s?\s+final(?:\s+now)?|final\s+now|finalize(?:d)?|lock\s+it\s+in|i'?ll\s+(?:take|have|go\s+with|order)\s+(?:this|it|that)|go\s+with\s+(?:this|it|that)|sounds\s+good|that\s+works|this\s+works|perfect|cool\s*,?\s*(?:thanks?|thank\s+you)|settled|sorted)\b/i.test(
-      text
-    ) ||
-      /^(?:yeah|yes|yep|yup|ok|okay|sure|great|nice|awesome|cool|done|thanks|thank\s+you|thx|ty|final)[\s!.,]*(?:ig|i\s+guess|maybe|now|bro|yaar|please)?[\s!.,]*$/i.test(
-        text
-      ));
+  // Check for confirmation / finalization (e.g. "its final now", "fine lets go with that", "done", "sounds good")
+  const isConfirmationQuery = !findMatchingMenuItem(text) && isPureConfirmationText(text);
 
   if (isConfirmationQuery) {
     return {
@@ -614,11 +852,16 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     };
   }
 
+  const requestedOptionCount = extractRequestedOptionCount(text);
+
   // Check if the user is explicitly asking to see multiple/more options (e.g. "more options", "options under 50", "what else do you have")
   const wantsMultipleOptions =
-    /\b(?:more\s+options?|multiple\s+options?|all\s+options?|few\s+(?:more\s+)?options?|some\s+(?:more\s+)?options?|other\s+options|more\s+choices?|other\s+choices|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|show\s+(?:me\s+)?(?:more|all|the)?\s*options?|give\s+(?:me\s+)?(?:more|multiple|some|all)?\s*options?|list\s+(?:of\s+)?(?:dishes|items|options?)|know\s+multiple|multiple\s+(?:dishes|items|things)|what\s+else\s+(?:do\s+you\s+have|is\s+there|can\s+i\s+(?:get|eat|have)|under|below|within)|more\s+(?:dishes|items|things)|show\s+(?:me\s+)?more|options?\s+(?:under|below|within|for|at|from|in))\b/i.test(
-      text
-    );
+    requestedOptionCount !== 1 &&
+    (typeof requestedOptionCount === "number" && requestedOptionCount >= 2
+      ? true
+      : /\b(?:more\s+options?|multiple\s+options?|all\s+options?|few\s+(?:more\s+)?options?|some\s+(?:more\s+)?options?|other\s+options|more\s+choices?|other\s+choices|what\s+(?:are\s+)?(?:the\s+|my\s+)?options?|show\s+(?:me\s+)?(?:more|all|the)?\s*options?|give\s+(?:me\s+)?(?:more|multiple|some|all)?\s*options?|list\s+(?:of\s+)?(?:dishes|items|options?)|know\s+multiple|multiple\s+(?:dishes|items|things)|what\s+else\s+(?:do\s+you\s+have|is\s+there|can\s+i\s+(?:get|eat|have)|under|below|within)|more\s+(?:dishes|items|things)|show\s+(?:me\s+)?more|options?\s+(?:under|below|within|for|at|from|in))\b/i.test(
+          text
+        ));
 
   // Check for switching / alternative request (e.g. "nahh something else would be better", "not this", "something else")
   const isSwitchAlternative =
@@ -632,6 +875,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     return {
       intentType: "switch_alternative",
       extractedPreferences: extracted,
+      requestedOptionCount,
     };
   }
 
@@ -647,6 +891,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     return {
       intentType: "cheaper",
       extractedPreferences: { budget: newBudget, maxBudget: true },
+      requestedOptionCount,
     };
   }
 
@@ -929,27 +1174,66 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     extracted.availableTime = 10;
   }
 
-  // Extract Exclusions
+  // Extract Exclusions & Allergies
   const exclusionList: string[] = [...(currentState.exclusions || [])];
+  const allergyList: string[] = [...(currentState.allergies || [])];
+
+  const pushExclusion = (rawVal: string, isAllergy: boolean = false) => {
+    const normalized = normalizeAllergenToken(rawVal);
+    if (!normalized || NON_FOOD_EXCLUSION_STOPWORDS.has(normalized)) return;
+    if (!exclusionList.includes(normalized)) {
+      exclusionList.push(normalized);
+    }
+    if (isAllergy && !allergyList.includes(normalized)) {
+      allergyList.push(normalized);
+    }
+  };
+
   if (isExplicitVeg && /\bvegan\b/i.test(text)) {
     for (const dairyTerm of ["paneer", "cheese", "butter", "cream", "milk", "curd", "lassi", "dahi", "malai", "ghee"]) {
-      if (!exclusionList.includes(dairyTerm)) {
-        exclusionList.push(dairyTerm);
-      }
+      pushExclusion(dairyTerm, false);
     }
   }
+
+  // Detect explicit allergy declarations (e.g. "peanut allergy", "allergic to peanuts/nuts/dairy and gluten", "nut-free", "lactose intolerant", "celiac")
+  const allergyPrefixRegex =
+    /\b(?:allergic\s+to|allergy\s+to|intolerant\s+to)\s+(?:the\s+|any\s+)?([a-z][a-z\s,-]{1,45}?)(?=(?:\s*(?:\.|!|\?|so\b|what\b|can\b|for\b|under\b|with\b|please\b|bro\b|yaar\b)|$))/gi;
+  let allergyMatch;
+  while ((allergyMatch = allergyPrefixRegex.exec(text)) !== null) {
+    const parts = allergyMatch[1].split(/\s+(?:and|or)\s+|,/i);
+    for (const p of parts) pushExclusion(p, true);
+  }
+
+  const allergySuffixRegex =
+    /\b([a-z]+(?:\s+[a-z]+)?)\s+(?:allerg(?:y|ies)|intoleran(?:t|ce))\b/gi;
+  while ((allergyMatch = allergySuffixRegex.exec(text)) !== null) {
+    const candidate = allergyMatch[1]
+      .replace(/^(?:a|an|the|my|have|severe|food|mild|have\s+a|got\s+a)\s+/i, "")
+      .trim();
+    if (candidate && !/^(?:have|a|an|my|food|severe|mild)$/i.test(candidate)) {
+      pushExclusion(candidate, true);
+    }
+  }
+
+  const freeSuffixRegex =
+    /\b(peanut|peanuts|nut|nuts|dairy|milk|lactose|gluten|wheat|soy|sesame|egg|eggs|shellfish|seafood|sugar|onion|garlic)[-\s]+free\b/gi;
+  while ((allergyMatch = freeSuffixRegex.exec(text)) !== null) {
+    pushExclusion(allergyMatch[1], allergyMatch[1].toLowerCase() !== "sugar");
+  }
+
+  if (/\bceliac\b/i.test(text)) {
+    pushExclusion("gluten", true);
+  }
+
   const exclusionPatterns = [
-    /(?:not|no|don't want|dont want|without|exclude|avoid|never)\s+(?:any\s+)?(noodles?|rice|rolls?|thali|chicken|paneer|gravy|mushrooms?|egg|eggs?|meat|fish|curd|dosa|sandwich|burger|pizza|pasta|spicy|sweet|fried|oily|sugar|heavy)/gi,
+    /(?:not|no|don't want|dont want|without|exclude|avoid|never|skip)\s+(?:any\s+|added\s+)?(peanuts?|nuts?|groundnuts?|dairy|milk|gluten|wheat|soy|soya|sesame|shellfish|seafood|noodles?|rice|rolls?|thali|chicken|paneer|gravy|mushrooms?|eggs?|meat|fish|prawns?|curd|dosa|sandwich|burger|pizza|pasta|spicy|spice|sweet|fried|oily|sugar|heavy|onion|garlic|corn|cheese|butter|cream|mayo|mayonnaise)/gi,
+    /(?:without|avoid|exclude)\s+(?:any\s+)?([a-z]{3,18})\b/gi,
   ];
 
   for (const regex of exclusionPatterns) {
     let match;
     while ((match = regex.exec(text)) !== null) {
-      const item = match[1].toLowerCase();
-      const normalized = item.endsWith("s") && !["noodles", "desserts"].includes(item) ? item.slice(0, -1) : item;
-      if (!exclusionList.includes(normalized)) {
-        exclusionList.push(normalized);
-      }
+      pushExclusion(match[1], false);
     }
   }
 
@@ -979,6 +1263,9 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
 
   if (exclusionList.length > 0) {
     extracted.exclusions = exclusionList;
+  }
+  if (allergyList.length > 0) {
+    extracted.allergies = allergyList;
   }
 
   // Extract Cravings
@@ -1179,6 +1466,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     extracted.availableTime !== undefined ||
     extracted.mood !== undefined ||
     (extracted.exclusions && extracted.exclusions.length > 0) ||
+    (extracted.allergies && extracted.allergies.length > 0) ||
     extracted.preferredShop !== undefined;
 
   const explicitRecommendationPrompts = [
@@ -1240,9 +1528,11 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
   ];
 
   const isExplicitRecommendationAsk =
+    requestedOptionCount !== undefined ||
     explicitRecommendationPrompts.some((phrase) => text.includes(phrase)) ||
     /\bwhat\s+(?:should|can|to)\s+(?:i|we)?\s*(?:go\s+for|order|eat|have|pick|choose)\b/i.test(text) ||
-    /\b(suggest|recommend|pick)\s+(?:something|food|dish|meal)\b/i.test(text) ||
+    /\b(suggest|recommend\w*|pick)\s+(?:something|food|dish|meal|one)\b/i.test(text) ||
+    /\brandom\s+(?:recommend\w*|pick|dish|option)\b/i.test(text) ||
     (text.includes("eat") && (text.includes("want") || text.includes("what") || text.includes("something") || text.includes("like"))) ||
     (text.includes("food") && (text.includes("want") || text.includes("get") || text.includes("some")));
 
@@ -1250,6 +1540,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
     return {
       intentType: "more_options",
       wantsMultipleOptions: true,
+      requestedOptionCount,
       extractedPreferences: extracted,
     };
   }
@@ -1268,6 +1559,7 @@ export function parseUserQuery(query: string, currentState: UserPreferenceState)
 
   return {
     intentType: text.startsWith("what about") || text.startsWith("how about") ? "followup" : "recommend",
+    requestedOptionCount,
     extractedPreferences: extracted,
   };
 }

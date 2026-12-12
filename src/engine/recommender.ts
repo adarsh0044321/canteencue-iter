@@ -25,7 +25,7 @@ export function rankCandidates(
   state: UserPreferenceState,
   options: RankOptions = {}
 ): RankedResults {
-  const maxAlternatives = Math.max(1, options.maxAlternatives ?? 6);
+  const maxAlternatives = Math.max(0, options.maxAlternatives ?? 6);
   if (candidates.length === 0) {
     return { alternatives: [], totalMatchingCount: 0 };
   }
@@ -329,46 +329,48 @@ export function rankCandidates(
     };
   };
 
-  // 1. Prioritize a high-scoring option from another campus outlet
-  const otherShopCand = uniqueScored.find(
-    (c) => !chosenAltIds.has(c.item.id) && c.item.shop !== primary.item.shop
-  );
-  if (otherShopCand) {
-    alternatives.push(buildAlternative(otherShopCand, "other_shop"));
-    chosenAltIds.add(otherShopCand.item.id);
-    coveredShops.add(otherShopCand.item.shop);
-    coveredCategories.add(otherShopCand.item.category);
-  }
+  if (maxAlternatives > 0) {
+    // 1. Prioritize a high-scoring option from another campus outlet
+    const otherShopCand = uniqueScored.find(
+      (c) => !chosenAltIds.has(c.item.id) && c.item.shop !== primary.item.shop
+    );
+    if (otherShopCand) {
+      alternatives.push(buildAlternative(otherShopCand, "other_shop"));
+      chosenAltIds.add(otherShopCand.item.id);
+      coveredShops.add(otherShopCand.item.shop);
+      coveredCategories.add(otherShopCand.item.category);
+    }
 
-  // 2. Prioritize a cheaper budget-saver option
-  const cheaperCand = uniqueScored.find(
-    (c) => !chosenAltIds.has(c.item.id) && c.selectedPrice < primary.selectedPrice
-  );
-  if (cheaperCand && alternatives.length < maxAlternatives) {
-    alternatives.push(buildAlternative(cheaperCand, "cheaper"));
-    chosenAltIds.add(cheaperCand.item.id);
-    coveredShops.add(cheaperCand.item.shop);
-    coveredCategories.add(cheaperCand.item.category);
-  }
+    // 2. Prioritize a cheaper budget-saver option
+    const cheaperCand = uniqueScored.find(
+      (c) => !chosenAltIds.has(c.item.id) && c.selectedPrice < primary.selectedPrice
+    );
+    if (cheaperCand && alternatives.length < maxAlternatives) {
+      alternatives.push(buildAlternative(cheaperCand, "cheaper"));
+      chosenAltIds.add(cheaperCand.item.id);
+      coveredShops.add(cheaperCand.item.shop);
+      coveredCategories.add(cheaperCand.item.category);
+    }
 
-  // 3. Surface diverse outlets & categories first so students can compare multiple real options
-  for (const cand of uniqueScored) {
-    if (alternatives.length >= maxAlternatives) break;
-    if (chosenAltIds.has(cand.item.id)) continue;
-    if (!coveredShops.has(cand.item.shop) || !coveredCategories.has(cand.item.category)) {
+    // 3. Surface diverse outlets & categories first so students can compare multiple real options
+    for (const cand of uniqueScored) {
+      if (alternatives.length >= maxAlternatives) break;
+      if (chosenAltIds.has(cand.item.id)) continue;
+      if (!coveredShops.has(cand.item.shop) || !coveredCategories.has(cand.item.category)) {
+        alternatives.push(buildAlternative(cand));
+        chosenAltIds.add(cand.item.id);
+        coveredShops.add(cand.item.shop);
+        coveredCategories.add(cand.item.category);
+      }
+    }
+
+    // 4. Fill any remaining slots with the next highest-scoring unique dishes
+    for (const cand of uniqueScored) {
+      if (alternatives.length >= maxAlternatives) break;
+      if (chosenAltIds.has(cand.item.id)) continue;
       alternatives.push(buildAlternative(cand));
       chosenAltIds.add(cand.item.id);
-      coveredShops.add(cand.item.shop);
-      coveredCategories.add(cand.item.category);
     }
-  }
-
-  // 4. Fill any remaining slots with the next highest-scoring unique dishes
-  for (const cand of uniqueScored) {
-    if (alternatives.length >= maxAlternatives) break;
-    if (chosenAltIds.has(cand.item.id)) continue;
-    alternatives.push(buildAlternative(cand));
-    chosenAltIds.add(cand.item.id);
   }
 
   return {

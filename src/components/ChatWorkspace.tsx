@@ -184,6 +184,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                             alternatives={decision.alternatives}
                             budget={decision.activePreferences?.budget}
                             totalMatchingCount={decision.totalMatchingOptionsCount}
+                            requestedOptionCount={decision.requestedOptionCount}
                             defaultExpanded={Boolean(decision.showMultipleOptions)}
                             onSelectAlternative={(alt: AlternativeCandidate) =>
                               onSubmit(`Tell me more about ${alt.item.name} from ${alt.item.shop}`)

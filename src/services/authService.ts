@@ -915,27 +915,30 @@ export function removeStoredAccountProfile(): void {
 }
 
 /**
- * Loads custom AI config from Supabase user_metadata if available.
+ * Loads non-secret AI preferences from Supabase user_metadata if available.
+ * Plaintext API keys are intentionally ignored and scrubbed from metadata storage.
  */
 export function loadUserCustomAiConfigFromMetadata(user: User): {
   provider: "system" | "gemini" | "builtin";
   apiKey: string;
+  hasStoredSecret?: boolean;
   model: string;
   enableMemory: boolean;
 } | null {
   try {
     const customConfig = user.user_metadata?.custom_ai_config;
-    if (customConfig && typeof customConfig === "object" && (customConfig.apiKey || customConfig.provider)) {
+    if (customConfig && typeof customConfig === "object" && (customConfig.apiKey || customConfig.hasStoredSecret || customConfig.provider)) {
       const rawProv = customConfig.provider;
       const rawKey = typeof customConfig.apiKey === "string" ? customConfig.apiKey.trim() : "";
       if (
         rawProv === "openai" ||
         rawProv === "system" ||
-        (rawProv === "gemini" && (!rawKey || rawKey === "backend-proxy" || rawKey.startsWith("pt_live_")))
+        (rawProv === "gemini" && (rawKey === "backend-proxy" || rawKey.startsWith("pt_live_")))
       ) {
         return {
           provider: "system",
           apiKey: "",
+          hasStoredSecret: false,
           model: "glm-5.3-flash",
           enableMemory: customConfig.enableMemory !== false,
         };
@@ -944,16 +947,20 @@ export function loadUserCustomAiConfigFromMetadata(user: User): {
         return {
           provider: "builtin",
           apiKey: "",
+          hasStoredSecret: false,
           model: "built-in-neural",
           enableMemory: customConfig.enableMemory !== false,
         };
       }
-      return {
-        provider: "gemini",
-        apiKey: rawKey,
-        model: customConfig.model || "gemini-3.5-flash-lite",
-        enableMemory: customConfig.enableMemory !== false,
-      };
+      if (rawProv === "gemini") {
+        return {
+          provider: "gemini",
+          apiKey: "",
+          hasStoredSecret: Boolean(customConfig.hasStoredSecret),
+          model: customConfig.model || "gemini-3.5-flash-lite",
+          enableMemory: customConfig.enableMemory !== false,
+        };
+      }
     }
   } catch {}
   return null;

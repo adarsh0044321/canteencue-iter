@@ -75,6 +75,7 @@ ALTER TABLE public.chat_sessions
 
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_id ON public.chat_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_name ON public.chat_sessions(user_name);
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_last_interaction ON public.chat_sessions(last_interaction);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session_id ON public.chat_messages(session_id);
 
 -- 3. DROP LEGACY POLICIES (Safe now because tables are guaranteed to exist)
@@ -156,6 +157,16 @@ CREATE POLICY "Users can select own chat messages" ON public.chat_messages
 CREATE POLICY "Users can insert own chat messages" ON public.chat_messages
     FOR INSERT TO authenticated
     WITH CHECK (
+        EXISTS (
+            SELECT 1 FROM public.chat_sessions cs
+            WHERE cs.id = chat_messages.session_id
+            AND (cs.user_id = auth.uid() OR (cs.user_id IS NULL AND cs.user_name = auth.jwt()->>'email'))
+        )
+    );
+
+CREATE POLICY "Users can delete own chat messages" ON public.chat_messages
+    FOR DELETE TO authenticated
+    USING (
         EXISTS (
             SELECT 1 FROM public.chat_sessions cs
             WHERE cs.id = chat_messages.session_id
@@ -247,3 +258,41 @@ CREATE TRIGGER trg_enforce_canteencue_auth_rules
     BEFORE INSERT ON auth.users
     FOR EACH ROW
     EXECUTE FUNCTION public.enforce_canteencue_auth_rules();
+
+-- 11. SERVER-SIDE 7-DAY CHAT EXPIRY JOB
+CREATE OR REPLACE FUNCTION public.purge_expired_chat_sessions(
+    retention_interval INTERVAL DEFAULT INTERVAL '7 days'
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    deleted_count INTEGER := 0;
+BEGIN
+    DELETE FROM public.chat_sessions
+    WHERE COALESCE(last_interaction, created_at) < (NOW() - retention_interval);
+
+    GET DIAGNOSTICS deleted_count = ROW_COUNT;
+    RETURN deleted_count;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.purge_expired_chat_sessions(INTERVAL) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.purge_expired_chat_sessions(INTERVAL) TO service_role;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+        IF NOT EXISTS (
+            SELECT 1 FROM cron.job WHERE jobname = 'canteencue-purge-expired-chats'
+        ) THEN
+            PERFORM cron.schedule(
+                'canteencue-purge-expired-chats',
+                '0 * * * *',
+                'SELECT public.purge_expired_chat_sessions();'
+            );
+        END IF;
+    END IF;
+END $$;
