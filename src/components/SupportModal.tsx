@@ -232,11 +232,18 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               borderTop: "1px solid rgba(255,255,255,0.07)",
               fontSize: "12px",
               color: "var(--muted)",
-              lineHeight: 1.5,
+              lineHeight: 1.6,
             }}
           >
             <strong style={{ color: "var(--text)" }}>Contributors:</strong>{" "}
-            <span>Adarsh Kumar Singh (@adarsh0044321)</span>
+            <a
+              href="https://github.com/adarsh0044321"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
+            >
+              Adarsh Kumar Singh (@adarsh0044321)
+            </a>
             {" • "}
             <a
               href="https://github.com/viru015"
@@ -248,15 +255,31 @@ export const SupportModal: React.FC<SupportModalProps> = ({
             </a>
             {" • "}
             <a
+              href="https://github.com/ujjawalsinghrajput123"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
+            >
+              Ujjawal Singh Rajput (@ujjawalsinghrajput123)
+            </a>
+            {" • "}
+            <a
+              href="https://github.com/Nayamraj-2K30"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
+            >
+              Nayam Raj (@Nayamraj-2K30)
+            </a>
+            {" • "}
+            <a
               href="https://github.com/canteencue-iter"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
             >
-              @canteencue-iter
+              CanteenCue ITER (@canteencue-iter)
             </a>
-            {" • "}
-            <span>coderabbitai[bot]</span>
           </div>
         </div>
 

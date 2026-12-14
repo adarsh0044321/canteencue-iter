@@ -362,4 +362,4 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete ter
 * **Ashirvad Kumar Singh** ([@viru015](https://github.com/viru015)) — Data Structure Engineering: `MenuCatalogIndex` ($O(1)$ Partition Maps, $O(\log N)$ Binary-Search Budget Slicing, Inverted Token Search & Outlet Aggregates).
 * **Ujjawal Singh Rajput** ([@ujjawalsinghrajput123](https://github.com/ujjawalsinghrajput123)) — Multi-Option Recommendation Exploration & `MoreOptionsPanel` UX (`#4`).
 * **Nayam Raj** ([@Nayamraj-2K30](https://github.com/Nayamraj-2K30)) — Documentation Improvements (`#5`).
-* **CanteenCue ITER** ([@canteencue-iter](https://github.com/canteencue-iter)) & **CodeRabbit AI** (`coderabbitai[bot]`) — Security Review, PKCE Auth & Account-Binding Hardening.
+* **CanteenCue ITER** ([@canteencue-iter](https://github.com/canteencue-iter)) — Automated Security & Account-Binding Fixes.
