@@ -110,7 +110,7 @@ ALTER TABLE public.outlets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.menu_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_reviews ENABLE ROW LEVEL SECURITY;
 
--- 5. SECURE CHAT SESSIONS POLICIES: Owner-only access
+-- 5. SECURE CHAT SESSIONS POLICIES: Strict owner-only writes, legacy read/delete support
 CREATE POLICY "Users can select own chat sessions" ON public.chat_sessions
     FOR SELECT TO authenticated
     USING (
@@ -120,21 +120,12 @@ CREATE POLICY "Users can select own chat sessions" ON public.chat_sessions
 
 CREATE POLICY "Users can insert own chat sessions" ON public.chat_sessions
     FOR INSERT TO authenticated
-    WITH CHECK (
-        auth.uid() = user_id 
-        OR (user_id IS NULL AND user_name = auth.jwt()->>'email')
-    );
+    WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Users can update own chat sessions" ON public.chat_sessions
     FOR UPDATE TO authenticated
-    USING (
-        auth.uid() = user_id 
-        OR (user_id IS NULL AND user_name = auth.jwt()->>'email')
-    )
-    WITH CHECK (
-        auth.uid() = user_id 
-        OR (user_id IS NULL AND user_name = auth.jwt()->>'email')
-    );
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Users can delete own chat sessions" ON public.chat_sessions
     FOR DELETE TO authenticated
@@ -174,34 +165,60 @@ CREATE POLICY "Users can delete own chat messages" ON public.chat_messages
         )
     );
 
--- 7. CATALOG SECURITY: Public read-only
+-- 7. CATALOG SECURITY: Public read-only + explicit write revocations
 CREATE POLICY "Allow public read access on outlets" ON public.outlets
     FOR SELECT USING (true);
 
 CREATE POLICY "Allow public read access on menu items" ON public.menu_items
     FOR SELECT USING (true);
 
--- 8. REVIEWS SECURITY: Public read, verified rating insert
+REVOKE INSERT, UPDATE, DELETE ON public.outlets FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.menu_items FROM anon, authenticated;
+REVOKE UPDATE ON public.chat_messages FROM anon, authenticated;
+
+-- 8. REVIEWS SECURITY: Owner-bound write reviews, deduplicated per user+item
+ALTER TABLE public.product_reviews
+    ADD COLUMN IF NOT EXISTS user_id UUID DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'uidx_product_reviews_user_item') THEN
+        CREATE UNIQUE INDEX uidx_product_reviews_user_item
+            ON public.product_reviews (menu_item_id, user_id)
+            WHERE user_id IS NOT NULL;
+    END IF;
+END $$;
+
+DROP POLICY IF EXISTS "Allow verified write reviews" ON public.product_reviews;
+DROP POLICY IF EXISTS "Allow owner delete reviews" ON public.product_reviews;
+
 CREATE POLICY "Allow public read reviews" ON public.product_reviews
     FOR SELECT USING (true);
 
 CREATE POLICY "Allow verified write reviews" ON public.product_reviews
     FOR INSERT TO authenticated
     WITH CHECK (
-        rating >= 1.0
+        auth.uid() = user_id
+        AND menu_item_id IS NOT NULL
+        AND rating >= 1.0
         AND rating <= 5.0
         AND char_length(trim(user_name)) BETWEEN 1 AND 80
         AND char_length(coalesce(comment, '')) <= 1000
     );
 
--- 9. STORAGE ABUSE GUARDS ON CHAT TABLES (Idempotent CHECK constraints)
+CREATE POLICY "Allow owner delete reviews" ON public.product_reviews
+    FOR DELETE TO authenticated
+    USING (auth.uid() = user_id);
+
+-- 9. STORAGE & ID FORMAT GUARDS ON CHAT TABLES (Idempotent CHECK constraints)
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_chat_sessions_size') THEN
         ALTER TABLE public.chat_sessions
             ADD CONSTRAINT chk_chat_sessions_size
             CHECK (
-                char_length(coalesce(user_name, '')) <= 120
+                id ~ '^[a-zA-Z0-9_-]{1,128}$'
+                AND char_length(coalesce(user_name, '')) <= 120
                 AND char_length(coalesce(session_name, '')) <= 160
                 AND pg_column_size(preferences) <= 8192
             );
@@ -211,7 +228,9 @@ BEGIN
         ALTER TABLE public.chat_messages
             ADD CONSTRAINT chk_chat_messages_size
             CHECK (
-                char_length(coalesce(text, '')) <= 8000
+                id ~ '^[a-zA-Z0-9_-]{1,128}$'
+                AND session_id ~ '^[a-zA-Z0-9_-]{1,128}$'
+                AND char_length(coalesce(text, '')) <= 8000
                 AND pg_column_size(decision) <= 32768
             );
     END IF;
@@ -222,6 +241,7 @@ CREATE OR REPLACE FUNCTION public.enforce_canteencue_auth_rules()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
     provider_name TEXT;
@@ -252,6 +272,8 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.enforce_canteencue_auth_rules() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_enforce_canteencue_auth_rules ON auth.users;
 CREATE TRIGGER trg_enforce_canteencue_auth_rules

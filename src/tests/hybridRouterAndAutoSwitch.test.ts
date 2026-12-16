@@ -65,6 +65,8 @@ describe("Hybrid Router & Auto-Switching to Online AI", () => {
       expect(isFoodRelatedQuery("something quick in 5 minutes")).toBe(true);
       expect(isFoodRelatedQuery("my name is jai singh")).toBe(true);
       expect(isFoodRelatedQuery("do u remember what u recommended me last time I liked it")).toBe(true);
+      expect(isFoodRelatedQuery("heyy ther suggest me somntng")).toBe(true);
+      expect(isFoodRelatedQuery("heyy ther")).toBe(true);
     });
 
     it("avoids locking every broad budget/time query onto Korean Paneer Wrap", () => {

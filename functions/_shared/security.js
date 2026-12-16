@@ -182,7 +182,7 @@ export function validateCampusFoodProxyPayload({ prompt = "", texts = [], instru
   const combinedUserText = [p, ...(Array.isArray(texts) ? texts : [])]
     .filter(Boolean)
     .join(" ")
-    .slice(0, 3000)
+    .slice(0, 18000)
     .toLowerCase();
 
   const abusePatterns = [
@@ -199,21 +199,58 @@ export function validateCampusFoodProxyPayload({ prompt = "", texts = [], instru
     };
   }
 
-  const rawInst = String(instructions || "").trim();
-  if (rawInst && !rawInst.startsWith("You are CanteenCue")) {
-    const instLower = rawInst.toLowerCase();
-    if (
-      /\b(ignore|bypass|hack|exploit|python|sql|malware|bitcoin|essay|translate)\b/i.test(instLower)
-    ) {
+  const rawInst = String(instructions || "").trim().slice(0, 30000);
+  if (rawInst) {
+    if (abusePatterns.some((re) => re.test(rawInst.toLowerCase()))) {
       return {
         ok: false,
         status: 403,
         message: "Unauthorized system instruction override rejected.",
       };
     }
+    if (!rawInst.startsWith("You are CanteenCue")) {
+      const instLower = rawInst.toLowerCase();
+      if (
+        /\b(ignore|bypass|hack|exploit|python|sql|malware|bitcoin|essay|translate)\b/i.test(instLower)
+      ) {
+        return {
+          ok: false,
+          status: 403,
+          message: "Unauthorized system instruction override rejected.",
+        };
+      }
+    }
   }
 
   return { ok: true };
+}
+
+/**
+ * Optional Cloudflare KV distributed daily quota check when env.RATE_LIMIT_KV is bound.
+ */
+export async function checkDistributedDailyQuota(env, bucketKey, { maxPerDay = 80 } = {}) {
+  const kv = env?.RATE_LIMIT_KV;
+  if (!kv || typeof kv.get !== "function" || typeof kv.put !== "function") {
+    return { allowed: true, persistent: false };
+  }
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const kvKey = `quota:${day}:${bucketKey}`;
+    const rawCount = await kv.get(kvKey);
+    const current = Number.parseInt(String(rawCount || "0"), 10) || 0;
+    if (current >= maxPerDay) {
+      return {
+        allowed: false,
+        persistent: true,
+        retryAfterSec: 3600,
+        reason: "Daily AI quota reached. Offline Campus Engine remains unlimited and ready!",
+      };
+    }
+    await kv.put(kvKey, String(current + 1), { expirationTtl: 86400 });
+    return { allowed: true, persistent: true, count: current + 1 };
+  } catch {
+    return { allowed: true, persistent: false };
+  }
 }
 
 /**

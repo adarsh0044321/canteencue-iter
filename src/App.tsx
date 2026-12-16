@@ -817,6 +817,11 @@ export const App: React.FC = () => {
               (currentUser?.email ? currentUser.email.split("@")[0] : "")
             }
             defaultEmail={currentUser?.email || ""}
+            isAuthenticated={Boolean(currentUser) && !isGuest}
+            onRequireLogin={() => {
+              closeAllModals();
+              openLogin();
+            }}
           />
         )}
 

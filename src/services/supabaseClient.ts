@@ -49,16 +49,24 @@ export function isValidSupabaseUrl(urlStr: string): boolean {
 }
 
 export function getStoredSupabaseConfig(): SupabaseConfig {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.url && parsed.anonKey && isValidSupabaseUrl(parsed.url)) {
-        return parsed;
+  const currentHost =
+    typeof window !== "undefined" ? String(window.location?.hostname || "").toLowerCase() : "";
+  const isHostedProduction =
+    currentHost === "canteencue-iter.pages.dev" ||
+    currentHost.endsWith(".canteencue-iter.pages.dev");
+
+  if (!isHostedProduction) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.url && parsed.anonKey && isValidSupabaseUrl(parsed.url)) {
+          return parsed;
+        }
       }
+    } catch (e) {
+      console.error("Failed to parse stored Supabase config:", e);
     }
-  } catch (e) {
-    console.error("Failed to parse stored Supabase config:", e);
   }
 
   // Verified project credentials with fallback to env variables
@@ -204,10 +212,10 @@ export async function testSupabaseConnection(
   const targetUrl = (url ?? getStoredSupabaseConfig().url).trim();
   const targetKey = (anonKey ?? getStoredSupabaseConfig().anonKey).trim();
 
-  if (!targetUrl || !targetKey) {
+  if (!targetUrl || !targetKey || !isValidSupabaseUrl(targetUrl)) {
     return {
       success: false,
-      message: "Please enter both Project URL and Anon/Public Key.",
+      message: "Please enter a valid Supabase HTTPS URL and Anon/Public Key.",
     };
   }
 
@@ -342,8 +350,8 @@ export async function syncChatMessageToSupabase(
     const { error: sessionError } = await client.from("chat_sessions").upsert({
       id: sessionId,
       user_id: currentUser.id,
-      user_name: displayName,
-      session_name: sessionTitle || "Campus Food Decision",
+      user_name: String(displayName).slice(0, 80),
+      session_name: String(sessionTitle || "Campus Food Decision").slice(0, 120),
       last_interaction: new Date().toISOString(),
     });
 
@@ -360,7 +368,7 @@ export async function syncChatMessageToSupabase(
           id: message.id,
           session_id: sessionId,
           sender: message.sender,
-          text: message.text || "",
+          text: String(message.text || "").slice(0, 6000),
           decision: message.decision ? JSON.parse(JSON.stringify(message.decision)) : null,
           timestamp: message.timestamp,
         },

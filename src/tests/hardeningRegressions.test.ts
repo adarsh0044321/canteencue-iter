@@ -293,8 +293,10 @@ describe("Security, Safety & Reliability Hardening Regressions", () => {
 
       const cookiePair = setCookie.split(";")[0];
       let capturedApiUrl = "";
-      vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (url: any) => {
+      let capturedHeaders: Record<string, string> = {};
+      vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (url: any, init: any) => {
         capturedApiUrl = String(url);
+        capturedHeaders = (init?.headers as Record<string, string>) || {};
         return new Response(
           JSON.stringify({ candidates: [{ content: { parts: [{ text: "{\"type\":\"clarification\"}" }] } }] }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -315,7 +317,8 @@ describe("Security, Safety & Reliability Hardening Regressions", () => {
 
       const inferenceRes = await geminiMod.onRequestPost({ request: inferenceReq, env });
       expect(inferenceRes.status).toBe(200);
-      expect(capturedApiUrl).toContain("key=AIzaSyVaultedPersonalKey12345678901");
+      expect(capturedApiUrl).not.toContain("AIzaSyVaultedPersonalKey");
+      expect(capturedHeaders["x-goog-api-key"]).toBe("AIzaSyVaultedPersonalKey12345678901");
     });
 
     it("does not display the misleading plaintext-never-reaches-browser notice in ApiConfigModal", () => {

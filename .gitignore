@@ -16,6 +16,10 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+*service-account*.json
+*credentials*.json
 
 # Editor directories and files
 .vscode/*
@@ -41,13 +45,10 @@ supabase/.temp/
 *.cert
 *.pfx
 *.p12
+*.jks
+*.keystore
 
-# Untracked project files & Gradle artifacts
-.gradle/
-.kotlin/
-app-customer/
-app-delivery/
-core-shared/
-gradle/
-gradlew
-gradlew.bat
+# Android application (kept local-only; website-only repo pushes)
+android/
+*.apk
+*.aab

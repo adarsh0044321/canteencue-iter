@@ -182,7 +182,7 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
 
   // Greetings, conversational introductions, help, or platform commands are allowed
   if (
-    /^(hi|hello|hey|greetings|good morning|good afternoon|good evening|howdy)[\s!.,?\\/]*$/i.test(text) ||
+    /^(?:h+i+|h+e+l+o+|h+e+y+|greetings|good morning|good afternoon|good evening|howdy)(?:\s+(?:there|ther|bro|dude|buddy|canteencue))?[\s!.,?\\/]*$/i.test(text) ||
     /^my\s+name\s+is\s+[a-z]/i.test(text) ||
     /^(?:how\s+are\s+you|is\s+everything|are\s+you\s+(?:working|there|up))/i.test(text) ||
     /^(help|reset|clear|start over|new decision)[\s!.,?]*$/i.test(text) ||
@@ -191,13 +191,13 @@ export function isFoodRelatedQuery(query: string, history: ChatMessage[] = []): 
     return true;
   }
 
-  // Open-ended food decision starters and student appetite cues
+  // Open-ended food decision starters and student appetite cues (tolerant of casual typos like "somntng")
   const decisionStarterRegex =
-    /\b(?:what\s+(?:should|can|do|shall)\s+(?:i|we)\s+(?:go\s+for|eat|order|have|get|pick|choose)|what\s+to\s+(?:eat|order|have|get)|what'?s\s+good(?:\s+today|\s+to\s+eat)?|suggest\s+(?:me\s+)?(?:something|food|dish|meal)|recommend\w*\s+(?:me\s+)?(?:something|food|dish|meal)|help\s+(?:me\s+)?(?:decide|choose)|confused\s+(?:what|about)|hungry|starving|bhook|surprise\s+me)\b/i;
+    /\b(?:what\s+(?:should|can|do|shall)\s+(?:i|we)\s+(?:go\s+for|eat|order|have|get|pick|choose)|what\s+to\s+(?:eat|order|have|get)|what'?s\s+good(?:\s+today|\s+to\s+eat)?|suggest\s+(?:me\b|(?:me\s+)?(?:som\w*|smth\w*|anything|one|food|dish|meal))|recommend\w*\s+(?:me\b|(?:me\s+)?(?:som\w*|smth\w*|anything|one|food|dish|meal))|help\s+(?:me\s+)?(?:decide|choose)|confused\s+(?:what|about)|hungry|starving|bhook|surprise\s+me)\b/i;
 
   if (
-    decisionStarterRegex.test(text) ||
-    (!hasNonFoodPattern && (extractRequestedOptionCount(text) !== undefined || /\brecommend\w*/i.test(text)))
+    (!hasNonFoodPattern && decisionStarterRegex.test(text)) ||
+    (!hasNonFoodPattern && (extractRequestedOptionCount(text) !== undefined || /\b(?:recommend\w*|suggest)\b/i.test(text)))
   ) {
     return true;
   }

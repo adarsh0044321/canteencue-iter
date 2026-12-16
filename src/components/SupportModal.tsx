@@ -11,15 +11,19 @@ import {
   AlertCircle,
   MessageSquareHeart,
   Briefcase,
+  Lock,
 } from "lucide-react";
 
 import { TurnstileWidget } from "./TurnstileWidget";
+import { getSupabaseClient } from "../services/supabaseClient";
 
 interface SupportModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultName?: string;
   defaultEmail?: string;
+  isAuthenticated?: boolean;
+  onRequireLogin?: () => void;
 }
 
 const SUPPORT_LINKS = {
@@ -41,6 +45,8 @@ export const SupportModal: React.FC<SupportModalProps> = ({
   onClose,
   defaultName = "",
   defaultEmail = "",
+  isAuthenticated = false,
+  onRequireLogin,
 }) => {
   const [name, setName] = useState<string>(defaultName);
   const [email, setEmail] = useState<string>(defaultEmail);
@@ -70,6 +76,13 @@ export const SupportModal: React.FC<SupportModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      setFeedback({
+        type: "error",
+        text: "Please sign in with your registered account before sending a support ticket.",
+      });
+      return;
+    }
     const cleanEmail = email.trim();
     const cleanMsg = message.trim();
 
@@ -90,12 +103,28 @@ export const SupportModal: React.FC<SupportModalProps> = ({
     setFeedback(null);
 
     try {
+      let accessToken = "";
+      try {
+        const client = getSupabaseClient();
+        if (client) {
+          const { data: sess } = await client.auth.getSession();
+          accessToken = sess?.session?.access_token || "";
+        }
+      } catch {
+        accessToken = "";
+      }
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        "x-canteencue-client": "canteencue-web",
+      };
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
+
       const res = await fetch("/support", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-canteencue-client": "canteencue-web",
-        },
+        headers,
         body: JSON.stringify({
           name: name.trim() || "Campus Student",
           email: cleanEmail,
@@ -110,7 +139,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
       if (res.ok && data?.ok) {
         setFeedback({
           type: "success",
-          text: data.message || "Support ticket sent! Adarsh will review it shortly.",
+          text: data.message || "Support ticket sent! Thank you for reaching out.",
         });
         setMessage("");
       } else {
@@ -283,8 +312,63 @@ export const SupportModal: React.FC<SupportModalProps> = ({
           </div>
         </div>
 
-        {/* Support Form */}
-        <form onSubmit={handleSubmit} className="support-form">
+        {/* Support Form (Authenticated Users Only) */}
+        {!isAuthenticated ? (
+          <div
+            style={{
+              marginTop: "14px",
+              padding: "20px",
+              borderRadius: "16px",
+              background: "rgba(255, 255, 255, 0.04)",
+              border: "1px solid rgba(245, 158, 11, 0.35)",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                width: "44px",
+                height: "44px",
+                borderRadius: "999px",
+                background: "rgba(245, 158, 11, 0.16)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#fbbf24",
+              }}
+            >
+              <Lock size={20} />
+            </div>
+            <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--text)" }}>
+              Sign In Required to Send Tickets
+            </div>
+            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.5, color: "var(--muted)" }}>
+              Guest users cannot submit support tickets. Please sign in with your account so we
+              can verify your request and reply safely.
+            </p>
+            <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
+              <button type="button" className="support-cancel-btn" onClick={onClose}>
+                Close
+              </button>
+              {onRequireLogin && (
+                <button
+                  type="button"
+                  className="support-submit-btn"
+                  onClick={() => {
+                    onClose();
+                    onRequireLogin();
+                  }}
+                >
+                  Sign In to Submit Ticket
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="support-form">
           {/* Silent honeypot field */}
           <div style={{ display: "none" }} aria-hidden="true">
             <input
@@ -415,7 +499,8 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
             </button>
           </div>
-        </form>
+          </form>
+        )}
       </div>
     </div>
   );

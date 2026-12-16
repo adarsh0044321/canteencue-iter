@@ -14,6 +14,7 @@ import {
   buildCorsHeaders,
   validateRequestOriginAndHeaders,
   extractClientIp,
+  resolveVerifiedAuthUser,
   verifyTurnstileToken,
   checkRateLimits,
   readValidatedJsonBody,
@@ -106,8 +107,23 @@ export async function onRequestPost(context) {
 
   const body = bodyResult.body;
 
-  // Optional zero-cost Cloudflare Turnstile check if TURNSTILE_SECRET_KEY is configured
-  const turnstileCheck = await verifyTurnstileToken(request, body, env);
+  // In production (service role present or explicit enforcement), require verified Supabase auth
+  let verifiedEmail = null;
+  if (env?.SUPABASE_SERVICE_ROLE_KEY || env?.SUPPORT_REQUIRE_AUTH === "true") {
+    const authContext = await resolveVerifiedAuthUser(request, env);
+    if (!authContext.authenticated || !authContext.userId) {
+      return new Response(
+        JSON.stringify({ error: { message: "Please sign in with your account before submitting a support ticket." } }),
+        { status: 401, headers: corsHeaders }
+      );
+    }
+    verifiedEmail = authContext.email || null;
+  }
+
+  // Enforce Turnstile when secret key is configured
+  const turnstileCheck = await verifyTurnstileToken(request, body, env, {
+    required: Boolean(typeof env?.TURNSTILE_SECRET_KEY === "string" && env.TURNSTILE_SECRET_KEY.trim()),
+  });
   if (!turnstileCheck.ok) {
     return new Response(
       JSON.stringify({ error: { message: turnstileCheck.message } }),
@@ -125,7 +141,8 @@ export async function onRequestPost(context) {
 
   const rawName = typeof body.name === "string" ? body.name.trim() : "";
   const name = (rawName || "Campus Student").slice(0, 80);
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = verifiedEmail || requestedEmail;
   const category = ALLOWED_CATEGORIES.has(body.category) ? body.category : "General Contact";
   const message = typeof body.message === "string" ? body.message.trim() : "";
 

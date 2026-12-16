@@ -57,9 +57,9 @@ async function proxyToCloudflareHandler(
     res.writeHead(webRes.status, outHeaders)
     const text = await webRes.text()
     res.end(text)
-  } catch (err: any) {
+  } catch {
     res.writeHead(500, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify({ error: { message: err?.message || 'Local proxy middleware error.' } }))
+    res.end(JSON.stringify({ error: { message: 'Local proxy middleware error.' } }))
   }
 }
 
@@ -108,11 +108,21 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3000,
-      host: true,
+      host: '127.0.0.1',
+      headers: {
+        'X-Frame-Options': 'DENY',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      },
     },
     preview: {
       port: 3000,
-      host: true,
+      host: '127.0.0.1',
+      headers: {
+        'X-Frame-Options': 'DENY',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      },
     },
   }
 })
