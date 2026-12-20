@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://canteencue-iter.pages.dev/sitemap.xml
+Sitemap: https://canteencue.xyz/sitemap.xml

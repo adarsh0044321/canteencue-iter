@@ -23,7 +23,9 @@ export function isOriginAllowed(originOrUrl) {
 
     if (
       url.protocol === "https:" &&
-      (host === "canteencue-iter.pages.dev" ||
+      (host === "canteencue.xyz" ||
+        host === "www.canteencue.xyz" ||
+        host === "canteencue-iter.pages.dev" ||
         host.endsWith(".canteencue-iter.pages.dev"))
     ) {
       return true;

@@ -6,7 +6,7 @@ CanteenCue connects students with verified ITER campus menus across **9 campus o
 
 > **INPUT CRAVING & BUDGET → NLP PREFERENCE & ALLERGY EXTRACTION → CONSTRAINT & INGREDIENT FILTERING → ADAPTIVE MULTI-OPTION RANKING → ZERO-DOWNTIME DECISION**
 
-[![Live App](https://img.shields.io/badge/Live%20App-canteencue--iter.pages.dev-orange.svg)](https://canteencue-iter.pages.dev)
+[![Live App](https://img.shields.io/badge/Live%20App-canteencue.xyz-orange.svg)](https://canteencue.xyz)
 [![Release](https://img.shields.io/badge/Release-v1.1-success.svg)](https://github.com/adarsh0044321/canteencue-iter)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20React%2019%20%7C%20TypeScript-brightgreen.svg)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF.svg)](https://vitejs.dev)

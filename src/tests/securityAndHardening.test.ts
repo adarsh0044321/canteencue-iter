@@ -230,7 +230,7 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
       const content = fs.readFileSync(htmlPath, "utf-8");
       expect(content).toContain('"@type": "WebSite"');
       expect(content).toContain('"name": "CanteenCue ITER"');
-      expect(content).toContain('"url": "https://canteencue-iter.pages.dev/"');
+      expect(content).toContain('"url": "https://canteencue.xyz/"');
     });
   });
 
@@ -616,6 +616,8 @@ describe("CanteenCue Security Audit & Hardening Suite", () => {
     it("blocks untrusted third-party *.pages.dev subdomains in isOriginAllowed", async () => {
       // @ts-ignore JS edge module runtime import
       const secMod = await import("../../functions/_shared/security.js");
+      expect(secMod.isOriginAllowed("https://canteencue.xyz")).toBe(true);
+      expect(secMod.isOriginAllowed("https://www.canteencue.xyz")).toBe(true);
       expect(secMod.isOriginAllowed("https://canteencue-iter.pages.dev")).toBe(true);
       expect(secMod.isOriginAllowed("https://preview-abc.canteencue-iter.pages.dev")).toBe(true);
       expect(secMod.isOriginAllowed("https://evil-clone.pages.dev")).toBe(false);

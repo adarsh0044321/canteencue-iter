@@ -52,6 +52,8 @@ export function getStoredSupabaseConfig(): SupabaseConfig {
   const currentHost =
     typeof window !== "undefined" ? String(window.location?.hostname || "").toLowerCase() : "";
   const isHostedProduction =
+    currentHost === "canteencue.xyz" ||
+    currentHost === "www.canteencue.xyz" ||
     currentHost === "canteencue-iter.pages.dev" ||
     currentHost.endsWith(".canteencue-iter.pages.dev");
 
